@@ -1,0 +1,44 @@
+name: homelauncher
+services:
+  homelauncher:
+    image: ghcr.io/ijoaum/homelauncher-app:1.0.0
+    restart: unless-stopped
+    ports:
+      - "18590:8090"
+    volumes:
+      - /DATA/AppData/$AppID/config:/config:ro
+    environment:
+      CASA_HA: ""
+      CASA_TOKEN: ""
+    x-casaos:
+      envs:
+        - container: CASA_HA
+          description:
+            en_US: Home Assistant address, such as http://192.168.1.10:8123
+            pt_BR: Endereço do Home Assistant, por exemplo http://192.168.1.10:8123
+        - container: CASA_TOKEN
+          description:
+            en_US: Home Assistant long-lived access token (stays on the server)
+            pt_BR: Token de longa duração do Home Assistant (fica só no servidor)
+x-casaos:
+  id: info.casa.homelauncher
+  main: homelauncher
+  port_map: "18590"
+  version: "1.0.0"
+  architectures: [amd64, arm64]
+  author: ijoaum
+  developer: ijoaum
+  category: Home
+  icon: https://raw.githubusercontent.com/ijoaum/homelauncher/main/Apps/homelauncher/icon.svg
+  title:
+    en_US: HomeLauncher
+  tagline:
+    en_US: Wall dashboard for Home Assistant
+    pt_BR: Painel da casa para o Home Assistant
+  description:
+    en_US: Lights and air conditioners by room, for a wall tablet, phone or computer. The Home Assistant token stays on the server.
+    pt_BR: Luzes e ar-condicionado por cômodo, para tablet na parede, celular ou computador. O token do Home Assistant fica só no servidor.
+  tips:
+    before_install:
+      en_US: In Home Assistant, open your profile, Security, and create a long-lived access token. There is no sign-in on the dashboard, so anyone on your home network can use it.
+      pt_BR: No Home Assistant, abra seu perfil, Segurança, e crie um token de longa duração. O painel não pede login, então qualquer pessoa na sua rede de casa consegue usar.

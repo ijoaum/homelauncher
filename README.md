@@ -1,0 +1,90 @@
+# HomeLauncher
+
+Painel da casa para o Home Assistant: luzes e ar-condicionado por cômodo, geladeira e lavadora LG, cenas e planta. Feito para tablet na parede, mas funciona em celular e computador.
+
+Luzes, ares, aparelhos e cômodos aparecem sozinhos, com o nome e a área que têm no Home Assistant.
+
+> **Sem login:** quem estiver na sua rede de casa consegue abrir o painel e mexer nas luzes e nos ares. Não exponha o painel na internet.
+
+## O que você precisa criar depois de clonar
+
+Nada disto vem no repositório:
+
+| O quê | Para quê | Obrigatório |
+|---|---|---|
+| Token do Home Assistant | o servidor ler os estados e mandar comandos | Sim |
+| `tablet/.env` e `tablet/chave.jks` | gerar e assinar o app Android | Só se for gerar o app |
+| `casa.json` | planta, apelidos e ordem dos cômodos | Não |
+
+Nunca coloque token, senha ou chave no código. O `.gitignore` já ignora esses arquivos.
+
+## Instalar pela loja do LarOS
+
+1. No LarOS, abra a **Loja** e entre em **Fontes**.
+2. Em **Adicionar loja**, use o nome `HomeLauncher` e o endereço `https://github.com/ijoaum/homelauncher/archive/refs/heads/main.zip`.
+3. Procure por **HomeLauncher** e instale. Preencha `CASA_HA` com o endereço do Home Assistant, usando o IP da máquina, e `CASA_TOKEN` com o token.
+
+O painel abre na porta 18590. A planta é opcional: coloque o `casa.json` na pasta `AppData/<id do app>/config` e reinicie o app.
+
+## Servidor
+
+Crie o token no Home Assistant: seu perfil, **Segurança**, **Tokens de acesso de longa duração**. Ele fica só no servidor e não vai para o navegador.
+
+Com Docker:
+
+```sh
+docker build -t homelauncher .
+docker run -d --name homelauncher -p 18590:8090 \
+  -e CASA_HA=http://192.168.1.10:8123 \
+  -e CASA_TOKEN=cole-o-token-aqui \
+  -v "$PWD/config:/config:ro" \
+  homelauncher
+```
+
+Depois abra `http://IP-do-servidor:18590`.
+
+### Variáveis do servidor
+
+| Variável | O que é | Padrão sem Docker | Padrão na imagem |
+|---|---|---|---|
+| `CASA_HA` | Endereço do Home Assistant, `http` ou `https` | `http://127.0.0.1:8123` | igual; **defina**, porque dentro do contêiner esse endereço é o próprio contêiner |
+| `CASA_TOKEN` | **Segredo.** Token do Home Assistant | nenhum | nenhum |
+| `CASA_REDE` | Redes que podem abrir o painel, separadas por espaço | redes privadas comuns | igual |
+| `CASA_CONFIG` | Caminho do `casa.json` | `/opt/casa-dash/casa.json` | `/config/casa.json` |
+| `CASA_PORTA` | Porta do servidor | `8090` | `8090` |
+| `CASA_WEB` | Pasta com `index.html` e `fonts` | `/opt/casa-dash/web` | `/app/web` |
+| `CASA_LAROS` | Porta do LarOS na mesma máquina, se o painel ficar na frente dele na porta 80 | desligado | desligado |
+| `CASA_NOMES` | Com `CASA_LAROS`, outros nomes da máquina onde o painel abre em `/casa/` | nenhum | nenhum |
+
+Sem `CASA_TOKEN`, o servidor procura o token num arquivo chamado `token`, na pasta de `CREDENTIALS_DIRECTORY` (o `LoadCredential` do systemd preenche essa variável) ou em `/run/secrets`. Sem token em nenhum dos dois, ele não inicia.
+
+### Planta e apelidos
+
+Copie [`casa.exemplo.json`](casa.exemplo.json) para `config/casa.json` e troque pelos seus cômodos. Os nomes em `comodos` são os das áreas do Home Assistant. Reinicie o servidor depois de mudar. Sem esse arquivo, tudo funciona, mas a aba Mapa não aparece.
+
+## App do tablet (opcional)
+
+App Android que só abre o painel em tela cheia. Ele usa `http://DASH_IP/casa/`, na porta 80.
+
+Precisa do Android SDK (platform 34 e build-tools), de um JDK e de bash (no Windows, o Git Bash).
+
+```sh
+cp tablet/.env.example tablet/.env   # preencha antes de seguir
+bash tablet/monta.sh                 # gera tablet/dash.apk
+```
+
+| Variável | O que é | Padrão |
+|---|---|---|
+| `DASH_IP` | IP do servidor do painel | obrigatória |
+| `DASH_CHAVE_SENHA` | **Segredo.** Senha da chave que assina o app | obrigatória |
+| `DASH_CHAVE` | Caminho da chave | `chave.jks`, em `tablet/` |
+| `ANDROID_HOME` | Pasta do Android SDK | `%LOCALAPPDATA%\Android\Sdk`; fora do Windows, defina |
+| `ANDROID_BUILD_TOOLS` | Versão do build-tools | `34.0.0` |
+
+O que estiver no `tablet/.env` vale mais que a variável de mesmo nome no ambiente. Se a chave não existir, o primeiro uso cria uma com a senha que você escolheu.
+
+**Guarde uma cópia da `chave.jks` e da senha num lugar seguro.** Sem as duas, não dá para atualizar o app por cima: só desinstalando e instalando de novo.
+
+## Fontes
+
+Sora e Manrope são distribuídas sob a SIL Open Font License; os textos estão em `fonts/`.

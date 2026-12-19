@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="info.casa.dash" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="29"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <application android:label="Dash da casa" android:icon="@mipmap/ic" android:usesCleartextTraffic="true" android:allowBackup="false" android:theme="@style/T">
+    <activity android:name=".Dash" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

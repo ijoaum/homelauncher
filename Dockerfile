@@ -1,0 +1,12 @@
+FROM python:3.13-alpine
+WORKDIR /app
+COPY servidor/casa.py ./
+COPY index.html web/
+COPY fonts web/fonts
+ENV CASA_WEB=/app/web CASA_PORTA=8090 \
+    PYTHONUNBUFFERED=1
+ENV CASA_CONFIG=/config/casa.json
+USER nobody
+EXPOSE 8090
+HEALTHCHECK --interval=30s --timeout=5s CMD wget -q -O /dev/null http://127.0.0.1:8090/ || exit 1
+CMD ["python", "-I", "casa.py"]

@@ -1,0 +1,1793 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Casa</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0e12">
+<link rel="icon" href="data:,">
+<style>
+/* Fontes servidas daqui mesmo: a tela funciona sem internet. */
+@font-face { font-family: "Sora"; font-weight: 400; font-display: swap; src: url("fonts/Sora_400Regular.ttf"); }
+@font-face { font-family: "Sora"; font-weight: 500; font-display: swap; src: url("fonts/Sora_500Medium.ttf"); }
+@font-face { font-family: "Sora"; font-weight: 600; font-display: swap; src: url("fonts/Sora_600SemiBold.ttf"); }
+@font-face { font-family: "Sora"; font-weight: 700; font-display: swap; src: url("fonts/Sora_700Bold.ttf"); }
+@font-face { font-family: "Manrope"; font-weight: 400; font-display: swap; src: url("fonts/Manrope_400Regular.ttf"); }
+@font-face { font-family: "Manrope"; font-weight: 500; font-display: swap; src: url("fonts/Manrope_500Medium.ttf"); }
+@font-face { font-family: "Manrope"; font-weight: 600; font-display: swap; src: url("fonts/Manrope_600SemiBold.ttf"); }
+@font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("fonts/Manrope_700Bold.ttf"); }
+/* Layout: tela fixa 16:10 (1920×1200 no tablet = 1280×800 px CSS a 1,5x), grade 5×3; escala para caber em qualquer janela. */
+:root {
+  --bg: #0c0e12;
+  --surface: #161a20;
+  --surface-2: #232932;
+  --fg: #eef2f5;
+  --muted: #8b95a1;
+  --line: #2a313a;
+  --ray-off: #2b323c;
+  --light: #ffb547;
+  --cool: #8fb8ff;
+  --danger: #ff6b57;
+  --shadow: none;
+  --f-display: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --f-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gap: 14px;
+  --radius: 26px;
+  color-scheme: dark;
+}
+/* Sempre escuro: o tablet fica na parede, independente do tema do sistema. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { position: fixed; inset: 0; touch-action: manipulation; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+/* Contorno só para quem navega com Tab: no toque ele ficava marcado depois de cada clique. */
+:focus { outline: none; }
+.teclado :focus { outline: 2px solid var(--light); outline-offset: 3px; }
+
+.app {
+  position: fixed; left: 0; top: 0;
+  width: var(--cw, 1280px); height: var(--ch, 800px);
+  transform: scale(var(--s, 1)); transform-origin: 0 0;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 24px;
+}
+
+/* ---------- barra superior ---------- */
+.top { display: flex; align-items: center; gap: 12px; }
+.top > button { flex: none; white-space: nowrap; }
+.brand { font-family: var(--f-display); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; margin-right: auto; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.brand small { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--f-body); font-weight: 500; font-size: 13px; color: var(--muted); letter-spacing: 0; }
+.tabs { display: flex; padding: 4px; background: var(--surface); border-radius: 99px; box-shadow: var(--shadow); position: relative; }
+.tabs { flex: none; }
+.tab { position: relative; z-index: 1; padding: 9px 13px; white-space: nowrap; border-radius: 99px; font-weight: 600; color: var(--muted); transition: color .25s; }
+.tab[aria-selected="true"] { color: var(--bg); }
+.tab-pill { position: absolute; top: 4px; bottom: 4px; border-radius: 99px; background: var(--fg); transition: left .35s cubic-bezier(.3,1.3,.5,1), width .35s cubic-bezier(.3,1.3,.5,1); }
+.edit-btn { padding: 10px 16px; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow); font-weight: 600; }
+.edit-btn[aria-pressed="true"] { background: var(--light); color: var(--ink); }
+
+/* ---------- grade ---------- */
+.board { flex: 1; min-height: 0; container-type: inline-size; }
+.grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);   /* widget a mais aperta as linhas, nunca some nem rola */
+  grid-auto-flow: row dense;
+  gap: var(--gap);
+}
+.w2 { grid-column: span 2; } .w3 { grid-column: span 3; } .w4 { grid-column: span 4; }
+.h2 { grid-row: span 2; } .h3 { grid-row: span 3; }
+
+.w {
+  position: relative; min-width: 0; min-height: 0;
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 14px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform .25s, box-shadow .25s, opacity .2s;
+}
+.w-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- modo edição ---------- */
+.editing .w { animation: jiggle .32s ease-in-out infinite alternate; cursor: grab; }
+.editing .w:nth-child(2n) { animation-delay: -.16s; }
+@keyframes jiggle { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+.editing .w > *:not(.w-tools) { pointer-events: none; }
+.w.lifted { animation: none !important; z-index: 20; box-shadow: 0 24px 50px rgba(0,0,0,.45); opacity: .92; cursor: grabbing; transition: none; }
+.w.target { outline: 2px dashed var(--light); outline-offset: 3px; }
+.w-tools { display: none; position: absolute; inset: 8px 8px auto 8px; justify-content: space-between; z-index: 5; }
+.editing .w-tools { display: flex; }
+.tool { width: 30px; height: 30px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+.tool.rm { background: var(--danger); color: #fff; }
+.tool.size { width: auto; padding: 0 10px; border-radius: 99px; font-size: 12px; font-variant-numeric: tabular-nums; }
+/* ---------- interruptor dimmer ---------- */
+.dimmer { padding: 10px; align-items: center; justify-content: center; touch-action: none; cursor: pointer; }
+.dimmer::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, var(--lc) 0%, transparent 62%);
+  opacity: calc(var(--level) * .22); transition: opacity .4s;
+}
+.dimmer svg { width: 100%; flex: 1; min-height: 0; overflow: visible; }
+.ray {
+  stroke: var(--ray-off); stroke-width: 7; stroke-linecap: round;
+  transform-box: fill-box; transform-origin: 50% 100%;
+  transform: scaleY(.42);
+  transition: transform .45s cubic-bezier(.3,1.7,.45,1) calc(var(--i) * 14ms), stroke .3s calc(var(--i) * 14ms);
+}
+.ray.lit { stroke: var(--lc); transform: scaleY(1); }
+.ray.edge { stroke-width: 9; }
+.dimmer.dragging .ray { transition-delay: 0s; transition-duration: .18s; }
+.dimmer.dragging .ray.lit { animation: wave 1s ease-in-out infinite; animation-delay: calc(var(--i) * -55ms); }
+.dimmer.dragging .ray.edge { animation: none; transform: scaleY(1.32); }
+@keyframes wave { 50% { transform: scaleY(1.2); } }
+.core { fill: var(--surface-2); transition: fill .3s; }
+.on .core { fill: var(--lc); }
+.bulb { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
+.on .bulb { stroke: var(--ink); }
+.dimmer.dragging .core-g { transform: scale(.94); }
+.core-g { transform-box: fill-box; transform-origin: center; transition: transform .2s; }
+.d-meta { display: flex; justify-content: space-between; align-items: baseline; width: 100%; gap: 6px; padding: 0 4px; }
+.d-name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d-pct { font-family: var(--f-display); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; transition: color .3s; }
+.on .d-pct { color: var(--fg); }
+.dimmer.dragging .d-pct { color: var(--lc); }
+.color-dot { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--lc); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line); z-index: 2; }
+.d-pw { position: absolute; top: 8px; left: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); color: var(--muted); display: grid; place-items: center; z-index: 2; }
+.d-pw .ic { width: 20px !important; height: 20px; flex: none !important; }
+.on .d-pw { color: var(--lc); }
+.d-pw:active { opacity: .6; }
+.big-pct { font-family: var(--f-display); font-weight: 600; fill: var(--fg); font-size: 30px; text-anchor: middle; dominant-baseline: central; opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
+.dimmer.dragging .big-pct { opacity: 1; }
+.dimmer.dragging .bulb { opacity: 0; }
+
+/* ---------- relógio ---------- */
+.clock { justify-content: space-between; }
+.clock .time { font-family: var(--f-display); font-weight: 600; font-size: 64px; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock .date { color: var(--muted); font-weight: 500; }
+.clock .date::first-letter { text-transform: uppercase; }
+.clock .wx { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.clock .wx b { font-family: var(--f-display); font-size: 22px; }
+.wx svg { width: 28px; height: 28px; fill: none; stroke: #a9b7cc; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sun { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #ffd27a 40%, transparent 42%), repeating-conic-gradient(#ffd27a 0 8deg, transparent 8deg 30deg); }
+
+/* ---------- cenas ---------- */
+.scenes-list { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: 10px; }
+.scene {
+  border-radius: 18px; background: var(--surface-2); display: flex; flex-direction: column; justify-content: space-between;
+  align-items: flex-start; padding: 10px 12px; text-align: left; font-weight: 600; transition: background .25s, color .25s, transform .15s;
+}
+.scene:active { transform: scale(.96); }
+.scene { font-size: 16px; }
+.scene i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-size: 20px; }
+.scene[aria-pressed="true"] { background: var(--light); color: var(--ink); }
+.scene[aria-pressed="true"] i { background: rgba(0,0,0,.12); }
+
+/* ---------- mapa (miniatura) ---------- */
+.mapw { padding: 14px; gap: 8px; cursor: pointer; }
+.mapw .hd { display: flex; justify-content: space-between; align-items: center; }
+.mapw .open { font-weight: 600; font-size: 13px; color: var(--muted); }
+.mapw svg { flex: 1; min-height: 0; width: 100%; }
+.plan-room { fill: var(--surface-2); stroke: var(--bg); stroke-width: 10; transition: fill .4s; }
+.plan-room.out { fill: var(--surface); }
+.plan-glow { transition: opacity .4s; pointer-events: none; }
+
+.plan-aqui { fill: var(--fg); fill-opacity: .16; stroke: var(--fg); stroke-width: 9; stroke-linejoin: round; pointer-events: none; }
+.mapw.w1 .open { display: none; }
+
+/* ---------- ar inteiro dentro do cômodo ---------- */
+.w.acw { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible; }
+.acw .ac { flex: 1; min-width: 0; }
+.acw.h3 .ac { padding: 22px; } .acw.h3 .chips button { height: 46px; font-size: 14px; }
+
+/* ---------- geladeira e lavadora ---------- */
+.apar { gap: 10px; }
+.apar .topo { display: flex; align-items: center; gap: 16px; flex: 1; min-height: 0; }
+.apar .topo .ic { width: 84px; height: 84px; flex: none; color: var(--ico, var(--light)); }
+.apar .topo b { display: block; font-family: var(--f-display); font-size: 26px; font-weight: 600; line-height: 1.15; }
+.apar.alerta .topo b { color: var(--danger); }
+.apar dl { margin: 0; display: grid; gap: 6px; }
+.apar dl div { display: flex; justify-content: space-between; gap: 10px; background: var(--surface-2); border-radius: calc(var(--key-r) * .8); padding: 9px 12px; font-weight: 600; }
+.apar dt { color: var(--muted); } .apar dd { margin: 0; }
+
+/* ---------- cor ---------- */
+.swatches { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 10px; }
+.w2 .swatches { grid-template-columns: repeat(4, 1fr); }
+.sw { border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; transition: transform .15s, box-shadow .2s; }
+.sw i { width: 34px; height: 34px; border-radius: 50%; background: var(--c); }
+.sw:active { transform: scale(.94); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c) inset; }
+.gone { opacity: .45; }
+
+/* ---------- apagar tudo ---------- */
+.master { align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+.master .pw { width: 56%; aspect-ratio: 1; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; transition: background .3s, transform .15s; }
+.master.lit .pw { background: var(--light); }
+.master.lit .pw svg { stroke: var(--ink); }
+.master:active .pw { transform: scale(.94); }
+.master .pw svg { width: 40%; stroke: var(--fg); fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.master .count { font-weight: 600; text-align: center; }
+.master .count small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+
+/* ---------- tela do mapa ---------- */
+.mapview { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.mapview svg { flex: 1; width: 100%; min-height: 0; }
+.mapview .plan-room { cursor: pointer; }
+.mapview .lbl { font-family: var(--f-body); font-size: 24px; font-weight: 600; fill: var(--muted); text-anchor: middle; pointer-events: none; }
+.mapview .lbl.on { fill: var(--fg); }
+.note { color: var(--muted); font-size: 13px; text-align: center; }
+
+/* ---------- ares ---------- */
+.acview { flex: 1; min-height: 0; display: grid; gap: var(--gap); }
+.ac { --ac: var(--cool); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 0; }
+.ac header { display: flex; justify-content: space-between; align-items: center; }
+.ac header b { font-family: var(--f-display); font-size: 18px; font-weight: 600; display: block; }
+.ac small { color: var(--muted); font-weight: 500; font-size: 13px; }
+.ac-pw { width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; transition: background .25s; }
+.ac-pw svg { width: 22px; fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; }
+.ac.on .ac-pw { background: var(--ac); } .ac.on .ac-pw svg { stroke: var(--ink); }
+.ac-t { display: flex; align-items: center; justify-content: space-between; }
+.ac-t .num { font-family: var(--f-display); font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--muted); }
+.ac.on .num { color: var(--fg); }
+.ac-t button { width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2); font-size: 26px; font-weight: 600; }
+.ac button { transition: background .2s, transform .15s, opacity .2s; } .ac button:active { transform: scale(.95); }
+.ac button:disabled { opacity: .4; cursor: default; transform: none; }
+.chips { display: flex; gap: 5px; }
+.chips button { flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 4px; border-radius: 12px; background: var(--surface-2); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.chips button[aria-pressed="true"] { background: var(--ac); color: var(--ink); }
+.ac-all { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 12px; padding: 0; }
+.ac-all b { font-family: var(--f-display); font-size: 18px; font-weight: 600; }
+.ac-all:disabled { opacity: .5; }
+.acs { gap: 10px; }
+.acs .hd { display: flex; justify-content: space-between; align-items: center; }
+.acs .open { font-weight: 600; font-size: 13px; color: var(--muted); }
+.ac-list { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.acs.w2 .ac-list { grid-template-columns: 1fr 1fr; }
+.ac-list button { border-radius: 16px; background: var(--surface-2); padding: 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; text-align: left; font-weight: 600; min-width: 0; transition: background .25s, color .25s; }
+.ac-list span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-list small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+.ac-list b { font-family: var(--f-display); font-size: 20px; font-weight: 600; color: var(--muted); }
+.ac-list button[aria-pressed="true"] { background: var(--ac); color: var(--ink); }
+.ac-list button[aria-pressed="true"] :is(small, b) { color: inherit; }
+
+/* ---------- avisos e entrada ---------- */
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--fg); color: var(--bg); font-weight: 600; padding: 12px 20px; border-radius: 99px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 60; }
+.ray:not(.lit) .fio { opacity: 0; }
+.semrosto .on .d-pct { display: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.gate { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px; text-align: center; }
+.gate b { font-family: var(--f-display); font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.gate p { margin: 0; color: var(--muted); font-size: 16px; max-width: 34ch; }
+.offline .brand small { color: var(--danger); }
+
+/* ---------- folha de adicionar ---------- */
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: end center; z-index: 50; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+.sheet { width: min(560px, 100%); background: var(--surface); border-radius: 28px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.4); animation: up .3s cubic-bezier(.3,1.3,.5,1); }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.sheet h2 { margin: 0; font-family: var(--f-display); font-size: 18px; font-weight: 600; }
+.sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.sheet-grid button { background: var(--surface-2); border-radius: 16px; padding: 12px 14px; text-align: left; font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+.sheet-grid button small { color: var(--muted); font-weight: 500; }
+
+/* ================= painel de LED =================
+ * Tudo é ponto aceso em cor chapada. Sem brilho, transparência nem animação contínua: o tablet da parede é fraco.
+ * O movimento vem do relógio de quadros (bate), poucos desenhos por segundo, como num joguinho antigo. */
+.px { display: block; fill: currentColor !important; stroke: none !important; overflow: visible; }
+.edit-btn:active, .tab:active { opacity: .7; }
+.snd { padding: 9px 11px; display: grid; place-items: center; }
+.snd svg { width: 20px; height: 20px; fill: none; stroke: var(--fg); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.snd .no, .snd[aria-pressed="false"] .wv { opacity: 0; }
+.snd[aria-pressed="false"] .no { opacity: 1; }
+.snd[aria-pressed="true"] { background: var(--surface); color: var(--fg); }
+/* Teclas: têm espessura e afundam no dedo. */
+.scene, .master .pw, .ac-pw, .ac-t button, .chips button, .ac-list button, .sw { box-shadow: 0 4px 0 var(--edge); transition: none; }
+.scene:active, .master:active .pw, .ac button:not(:disabled):not(.ac-all):active, .ac-list button:active, .sw:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+
+/* ---------- lâmpada: uma cabeça com cara de LED ---------- */
+.dimmer::before { content: none; }
+.ray { stroke-width: 9; stroke-linecap: butt; stroke-dasharray: 6 3; transform: none; transition: stroke 0s calc(var(--i) * 12ms); }
+.ray.lit { transform: none; }
+.ray.edge { stroke-width: 12; }
+.dimmer.dragging .ray, .dimmer.dragging .ray.lit, .dimmer.dragging .ray.edge { animation: none; transform: none; transition: none; }
+.core, .core-g { transition: none; }
+.dimmer.dragging .core-g { transform: none; }
+.face { fill: var(--muted); }
+.on .face { fill: var(--ink); }
+.d-pct { font-size: 16px; font-weight: 600; transition: none; }
+.on .d-pct { color: var(--pct, var(--lc)); }
+.color-dot { border-radius: 8px; width: 28px; height: 28px; box-shadow: 0 4px 0 var(--edge); }
+
+/* ---------- relógio ---------- */
+.clock .time { color: var(--fg); height: 74px; margin-bottom: 12px; }
+.clock .time svg { height: 100%; max-width: 100%; }
+.time .seg { padding: 3px 0; }
+.clock .time .offd { fill: var(--off-dot); }
+.clock .wx svg { width: 44px; height: 44px; }
+.clock.w1 .time { height: 56px; }
+
+/* ---------- cenas ---------- */
+.scene { border-radius: 16px; }
+.scene i, .scene[aria-pressed="true"] i { background: none; border-radius: 0; width: 48px; height: 48px; color: var(--ico, var(--sc)); }
+.scene i svg { width: 100%; }
+.scene[aria-pressed="true"] { background: var(--sc); color: var(--ink); }
+.scene[aria-pressed="true"] i { color: var(--ink); }
+
+/* ---------- apagar tudo ---------- */
+.master .pw { border-radius: 26%; transition: none; color: var(--fg); box-shadow: 0 7px 0 var(--edge); }
+.master .pw svg { width: 58%; }
+.master.lit .pw { background: var(--amb, var(--light)); color: var(--ink); }
+.master:active .pw { transform: translateY(5px); box-shadow: 0 2px 0 var(--edge); }
+
+/* ---------- planta ---------- */
+.plan-room { stroke: var(--bg); stroke-width: 8; transition: none; }
+.plan-glow { transition: none; stroke: var(--bg); stroke-width: 8; }
+.plan-face { fill: var(--ink); pointer-events: none; }
+.mapview .lbl.on { fill: var(--ink); }
+
+/* ---------- ares ---------- */
+.ac button { transition: none; }
+.ac-list button { justify-content: flex-start; gap: 8px; padding: 0 10px; }
+.ac-list button > b { margin-left: auto; }
+.ac-list button > .ic { width: 28px; height: 28px; flex: none; color: var(--off-ico); }
+.ac-list button[aria-pressed="true"] > .ic { color: var(--ink); }
+.ac-pick button.cur { box-shadow: 0 0 0 3px var(--fg) !important; }
+.ac header > .ic { width: 42px; height: 42px; flex: none; margin-right: 12px; color: var(--off-ico); }
+.ac header > div { margin-right: auto; min-width: 0; }
+.ac.on header > .ic { color: var(--num-on); }
+.ac-pw { border-radius: 14px; } .ac-t button { border-radius: 16px; }
+.ac-t { gap: 10px; }
+.ruler { flex: 1; min-width: 0; text-align: center; touch-action: none; cursor: ew-resize; }
+.ac-t .num { display: block; height: 42px; }
+.ac-t .num svg { height: 100%; margin: 0 auto; max-width: 100%; }
+.ac.on .num { color: var(--num-on); }
+.tk { display: flex; align-items: flex-end; justify-content: space-between; height: 16px; margin-top: 6px; }
+.tk i { width: 6px; height: 6px; background: var(--ray-off); }
+.tk i.room { background: var(--muted); }
+.ac.on .tk i.lit { background: var(--ac); }
+.ac.on .tk i.cur { height: 16px; background: var(--fg); }
+
+/* ================= temas =================
+ * O painel de LED é a base; cada tema troca cores, letras, forma das teclas, desenhos e sons (ver TEMAS no script).
+ * As variáveis ficam na classe para a amostra do seletor usar as mesmas. Fundos são desenhos parados, pintados uma vez. */
+:root { --ink: #14161a; --edge: #0a0c0f; --off-ico: #3a434f; --off-dot: #20252d; --bd: 0 solid transparent; --num-on: var(--ac); --key-r: 16px; --iw: 1.9; --if: .28; --core-st: none; --face-off: var(--muted); }
+body { font-family: var(--f-body); color: var(--fg); background: var(--wall, radial-gradient(circle, #1a1f27 1.2px, transparent 1.4px) 0 0 / 16px 16px); background-color: var(--bg); }
+.tab[aria-selected="true"] { color: var(--tab-ink, var(--bg)); }
+.time .seg { display: block; }
+.w, .ac, .tabs, .edit-btn, .sheet { border: var(--bd); }
+.scene, .ac-t button, .ac-pw, .sw, .master .pw { border-radius: var(--key-r) !important; }
+.chips button, .ac-list button { border-radius: calc(var(--key-r) * .8) !important; }
+.scene, .chips button, .ac-list button, .ac-t button, .ac-pw, .sw, .master .pw, .sheet-grid button { border: var(--kbd, 0 solid transparent); }
+.vi { display: block; overflow: visible; fill: currentColor; fill-opacity: var(--if); stroke: currentColor; stroke-width: var(--iw); stroke-linecap: round; stroke-linejoin: round; }
+.vi .n { fill: none; }
+.master .pw svg.vi, .wx svg.vi { fill: currentColor; stroke: currentColor; stroke-width: var(--iw); }
+.wx svg.vi { color: var(--wx, #a9b7cc); }
+.tx { font-family: var(--f-num, var(--f-display)); font-weight: var(--f-num-w, 700); white-space: nowrap; line-height: 1; font-size: var(--n, 74px); letter-spacing: -.02em; display: block; }
+.clock.w1 .tx { --n: 56px; } .ac-t .num .tx { --n: 44px; }
+:is(.tall, .low) .clock .tx { --n: 32px; } :is(.tall, .low) .ac-t .num .tx { --n: 32px; } .low .ac-t .num .tx { --n: 26px; }
+.core { stroke: var(--core-st); stroke-width: 3; }
+g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; transition: fill 0s calc(var(--i) * 12ms); }
+:is(g.ray, .ray.shape).lit { fill: var(--cor, var(--lc)); }
+.ray.pen { stroke-width: 5; stroke-linecap: round; stroke-dasharray: none; fill: none; }
+.face { --fc: var(--face-off); } .on .face { --fc: var(--face-on, var(--ink)); }
+.face .s { fill: none; stroke: var(--fc); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.face .f { fill: var(--fc); }
+
+/* ---------- seletor ---------- */
+.theme-btn .vi { width: 20px; height: 20px; --iw: 1.8; --if: 0; }
+.theme-bg { background: none; }
+.themes { width: min(1180px, 100%); padding: 14px; gap: 10px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.15); color: var(--fg); }
+.themes h2 { display: flex; justify-content: space-between; align-items: center; }
+.themes h2 button { padding: 8px 14px; border-radius: 12px; background: var(--surface-2); font: 600 14px var(--f-body); }
+.themes-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; max-height: 56vh; overflow-y: auto; padding: 4px; }
+.th { background: var(--wall, none); background-color: var(--bg); color: var(--fg); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 12px var(--f-body); min-width: 0; }
+.th svg { width: 100%; height: 66px; overflow: visible; }
+.th span { background: var(--surface); border-radius: 8px; padding: 3px 4px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.th[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--lc); }
+.tall .themes-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .low .themes-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.tall, .low) .th svg { height: 46px; } :is(.tall, .low) .th { font-size: 11px; }
+
+/* temas extras: css */
+
+/* Espaço: painel de nave, mostrador de sete segmentos */
+.t-espaco { --bg: #05060f; --surface: #10132a; --surface-2: #1c2145; --fg: #eef0ff; --muted: #959cc9; --line: #2d3468; --ray-off: #272d58; --edge: #03040a; --off-ico: #474f8a; --off-dot: #1a1f40; --light: #ffd166; --bd: 1.5px solid #2d3468; --radius: 26px; --key-r: 18px; --wx: #b9c3ff; --if: .2;
+  --f-body: "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, sans-serif; --f-display: var(--f-body);
+  --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23aab4ff'%3E%3Ccircle cx='20' cy='30' r='1.4'/%3E%3Ccircle cx='90' cy='14' r='.9'/%3E%3Ccircle cx='150' cy='60' r='1.7'/%3E%3Ccircle cx='60' cy='96' r='1'/%3E%3Ccircle cx='120' cy='130' r='1.2'/%3E%3Ccircle cx='28' cy='156' r='1.6'/%3E%3C/svg%3E"); }
+
+/* Vinil: sala de som dos anos 70 */
+.t-vinil { --bg: #e9d5ae; --surface: #fbf1db; --surface-2: #efdcb7; --fg: #3b2012; --muted: #85634a; --line: #d3b78a; --ray-off: #dcc59a; --edge: #b98f5c; --off-ico: #b79a74; --off-dot: #eddcbb; --ink: #2c170c; --light: #e98a2b; --num-on: #a8401a; --ico: #a8401a; --pct: #a8401a; --wx: #a8401a; --radius: 30px; --key-r: 14px; --if: .3;
+  --f-display: Georgia, "Noto Serif", serif; --f-num: Georgia, "Noto Serif", serif;
+  --wall: linear-gradient(115deg, transparent 56%, #6b3318 56% 62%, #c2501d 62% 68%, #e98a2b 68% 74%, #f2bd4b 74% 80%, transparent 80%); }
+.t-vinil .tx { font-style: italic; }
+
+/* ---- futuristas ---- */
+/* Interface: linha fina sobre azul quase preto, borda dupla de instrumento */
+.t-hud { --bg: #02090f; --surface: #061520; --surface-2: #0a2130; --fg: #d8f6ff; --muted: #6fa3b5; --line: #17465a; --ray-off: #143546; --edge: transparent; --off-ico: #2b6076; --off-dot: #0c2836; --ink: #02131c; --light: #4fdcff; --bd: 1px solid #123a4c; --kbd: 1px solid #17465a; --radius: 28px; --key-r: 20px; --iw: 1.3; --if: 0; --wx: #4fdcff; --ico: #4fdcff; --f-num-w: 300;
+  --f-body: "Bahnschrift", "Roboto Condensed", sans-serif-condensed, "Avenir Next Condensed", sans-serif; --f-display: var(--f-body); --f-num: "Segoe UI Light", sans-serif-light, "Helvetica Neue", sans-serif;
+  --wall: linear-gradient(#071a26 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, #071a26 1px, transparent 1px) 0 0 / 40px 40px; }
+.t-hud :is(.w, .ac) { border: 1.5px solid #2b89a3; box-shadow: inset 0 0 0 4px #061520, inset 0 0 0 5px #103344; }
+.t-hud .w-label { letter-spacing: .18em; }
+:is(.t-hud, .t-neon) :is(.ac-list, .chips) button[aria-pressed="true"], :is(.t-hud, .t-neon) .ac.on .ac-pw { background: var(--surface-2); color: var(--ac); border-color: var(--ac); }
+:is(.t-hud, .t-neon) .ac-list button[aria-pressed="true"] :is(.ic, small, b) { color: var(--ac); } :is(.t-hud, .t-neon) .ac-list button[aria-pressed="true"] span { color: var(--fg); }
+:is(.t-hud, .t-neon) .ac.on .ac-pw svg { stroke: var(--ac); }
+.t-hud .scene[aria-pressed="true"] { background: #4fdcff; }
+.t-hud .master.lit .pw { background: var(--surface-2); color: var(--amb, var(--light)); border-color: currentColor; }
+
+/* Lunar: cápsula branca, cinza frio e um ponto de laranja */
+.t-lunar { --bg: #d9dee3; --surface: #f4f6f8; --surface-2: #e4e8ec; --fg: #20262d; --muted: #68727d; --line: #cbd2d9; --ray-off: #d3d9df; --edge: transparent; --off-ico: #a5afb9; --off-dot: #e6eaee; --ink: #20262d; --light: #ff5a1f; --num-on: #20262d; --ico: #20262d; --wx: #20262d; --radius: 44px; --key-r: 30px; --iw: 1.3; --if: 0; --f-num-w: 200;
+  --f-num: "Segoe UI Light", sans-serif-thin, "Helvetica Neue", sans-serif; --wall: linear-gradient(#e8ecef, #cfd5db); }
+.t-lunar :is(.w, .ac) { border: 2px solid #fff; padding: 18px 20px; }
+.t-lunar:is(.tall, .low) :is(.w, .ac) { padding: 10px 14px; }
+.t-lunar .tab-pill { background: #ff5a1f; } .t-lunar { --tab-ink: #20262d; }
+.t-lunar .scene[aria-pressed="true"] { background: #ff5a1f; }
+
+/* ---- neon ---- */
+/* Neon: tubo de vidro rosa e ciano na parede escura. O brilho é um contorno fraco em volta, sem desfoque. */
+.t-neon { --bg: #0c0616; --surface: #150b24; --surface-2: #211238; --fg: #fff0fb; --muted: #b294cf; --line: #43246b; --ray-off: #2f1b4d; --edge: transparent; --off-ico: #65458c; --off-dot: #1f1233; --ink: #14061f; --light: #ff2fa0; --num-on: var(--ac); --ico: #22e6ff; --wx: #22e6ff; --bd: 2px solid #ff2fa0; --radius: 40px; --key-r: 26px; --iw: 1.6; --if: 0; --f-num: "Sora", sans-serif; --f-num-w: 600; --tab-ink: #14061f;
+  --wall: radial-gradient(circle, #1d0f33 1.5px, transparent 2px) 0 0 / 26px 26px; }
+.t-neon :is(.w, .ac) { box-shadow: 0 0 0 4px rgba(255,47,160,.16); }
+.t-neon :is(.w:nth-child(even), .ac:nth-child(even)) { border-color: #22e6ff; box-shadow: 0 0 0 4px rgba(34,230,255,.14); }
+.t-neon .time { color: #ff6fbe; } .t-neon .tab-pill { background: #22e6ff; }
+.t-neon .scene[aria-pressed="true"] { background: var(--surface-2); color: #fff; box-shadow: inset 0 0 0 2px #22e6ff, 0 0 0 4px rgba(34,230,255,.18); } .t-neon .scene[aria-pressed="true"] i { color: #22e6ff; }
+.t-neon .master.lit .pw { background: var(--surface-2); color: var(--amb, var(--light)); box-shadow: inset 0 0 0 4px currentColor; }
+
+/* Ácido: blocos redondos de cor cheia, limão, violeta e ciano */
+.t-acido { --bg: #08080d; --surface: #15151f; --surface-2: #252534; --fg: #f7f7ff; --muted: #a1a1ba; --line: #34344a; --ray-off: #2d2d40; --edge: transparent; --off-ico: #5b5b78; --off-dot: #a8ee24; --ink: #08080d; --light: #b8ff2e; --num-on: var(--ac); --ico: #fff; --wx: #08080d; --pct: #b8ff2e; --radius: 46px; --key-r: 32px; --iw: 2.2; --if: 0; --f-num: "Sora", sans-serif; --f-num-w: 700; --tab-ink: #08080d; --wall: linear-gradient(#08080d, #08080d); }
+.t-acido .clock { --surface: #b8ff2e; --fg: #08080d; --muted: #39520a; color: var(--fg); }
+.t-acido .scenes { --surface: #7a3cff; --surface-2: #5f22e0; --muted: #e6dbff; }
+.t-acido .master { --surface: #16e0ff; --surface-2: #08080d; --muted: #04495a; color: #08080d; } .t-acido .master .pw { color: #16e0ff; }
+.t-acido .master.lit .pw { color: #08080d; }
+.t-acido .tab-pill { background: #b8ff2e; }
+.t-acido .scene[aria-pressed="true"] { background: #b8ff2e; color: #08080d; } .t-acido .scene[aria-pressed="true"] i { color: #08080d; }
+.t-acido:is(.tall, .low) .clock .wx b { color: var(--muted); }
+
+/* ---- modernos ---- */
+/* Grafite: cinza neutro, quase sem cor; a única cor é a que está ligada */
+.t-grafite { --bg: #151516; --surface: #1f1f21; --surface-2: #2a2a2d; --fg: #f1f1f0; --muted: #96969a; --line: #37373b; --ray-off: #3a3a3e; --edge: transparent; --off-ico: #5c5c62; --off-dot: #27272a; --ink: #151516; --light: #f1f1f0; --num-on: #f1f1f0; --ico: #f1f1f0; --wx: #f1f1f0; --radius: 18px; --key-r: 12px; --iw: 1.4; --if: 0; --f-num-w: 400; --f-num: "Manrope", sans-serif; --f-display: "Manrope", sans-serif; --wall: linear-gradient(#151516, #151516); }
+.t-grafite .ac-list button[aria-pressed="true"] { background: linear-gradient(90deg, var(--ac) 4px, var(--surface-2) 4px); color: var(--fg); }
+.t-grafite .ac-list button[aria-pressed="true"] > .ic { color: var(--ac); } .t-grafite .ac-list button[aria-pressed="true"] small { color: var(--muted); }
+.t-grafite .chips button[aria-pressed="true"] { background: var(--fg); }
+.t-grafite .scene[aria-pressed="true"] { background: var(--fg); }
+
+/* Areia: casa contemporânea, linho, argila e sálvia */
+.t-areia { --bg: #e6ddd0; --surface: #f6f1e9; --surface-2: #eae1d4; --fg: #3b352e; --muted: #7d7265; --line: #d8ccbb; --ray-off: #dcd1c1; --edge: transparent; --off-ico: #b3a692; --off-dot: #ebe3d7; --ink: #3b352e; --light: #b8643f; --num-on: #3b352e; --ico: #7c8a68; --wx: #7c8a68; --radius: 28px; --key-r: 20px; --iw: 1.5; --if: .18; --f-num-w: 400; --tab-ink: #f6f1e9; --f-num: "Sora", sans-serif; --wall: linear-gradient(#e6ddd0, #e6ddd0); }
+.t-areia .scene[aria-pressed="true"] { background: #7c8a68; color: #fff; } .t-areia .scene[aria-pressed="true"] i { color: #fff; }
+
+/* Números no centro da lâmpada (temas sem personagem) */
+.face text { fill: var(--fc); font-family: var(--f-num); font-weight: var(--f-num-w); text-anchor: middle; letter-spacing: -.03em; }
+.lin { fill: none; stroke: var(--line); }
+.on .acc { fill: none; stroke: var(--lc); } .acc { fill: none; stroke: var(--ray-off); }
+
+/* Acabamentos dos temas claros */
+:is(.t-vinil, .t-areia, .t-lunar) { color-scheme: light; }
+.t-vinil .core { --core-st: var(--ink); }
+.t-vinil .ray.lit { stroke: var(--ink); stroke-width: 1.5; }
+:is(.t-vinil, .t-areia, .t-lunar) .plan-room { stroke: var(--surface); }
+:is(.t-vinil, .t-areia, .t-lunar) .plan-glow { stroke: var(--ink); stroke-width: 4; }
+.t-hud .plan-room { stroke: #2b6076; stroke-width: 3; }
+.t-vinil .mapview { background: var(--surface); border-radius: var(--radius); padding: 12px; }
+.tall .brand { flex: 1 1 0; align-items: flex-start; overflow: hidden; } .tall .brand small { max-width: 100%; }
+/* No celular os cantos dos cartões encolhem; estes seguem mais redondos. */
+body:is(.tall, .low):is(.t-neon, .t-acido) .app { --radius: 26px; }
+.t-neon :is(.ac-list, .chips) button[aria-pressed="true"], .t-neon .ac.on .ac-pw { box-shadow: inset 0 0 0 2px var(--ac); }
+:is(.t-laros, .t-neon, .t-acido, .t-hud, .t-lunar, .t-espaco) :is(.color-dot, .tk i) { border-radius: 99px; }
+:is(.t-neon, .t-acido, .t-hud, .t-lunar) .master .pw { border-radius: 50% !important; }
+
+g.ray, g.ray.lit, g.ray.edge { stroke: none; }
+/* ---------- formatos: body.wide (tablet, PC), body.tall (em pé), body.low (celular deitado) ---------- */
+:is(.tall, .low) .app { --gap: 10px; --radius: 20px; gap: 10px; }
+.tall .app { padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 0px)); }
+.low .app { padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
+.tall .top { flex-wrap: nowrap; gap: 8px; min-height: 42px; }
+:is(.tall, .low) .snd { padding: 8px 10px; }
+.tall #addBtn:not([hidden]) ~ .snd { display: none; }
+.tall .brand { flex-direction: column; gap: 0; line-height: 1.2; min-width: 0; }
+.tall .brand small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tall .edit-btn { white-space: nowrap; flex: none; }
+.low .master .pw { width: auto; height: 48%; max-height: 72px; }
+.tall .tabs { position: absolute; left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 54px; }
+:is(.tall, .low) .tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; min-width: 0; } .tabs::-webkit-scrollbar { display: none; }
+.low .tabs { flex: 0 1 auto; }
+.tall .tab { flex: 1 0 auto; padding: 9px 15px; }
+.low .top { flex-wrap: nowrap; } .low .tab { padding: 6px 13px; } .low .brand small { display: none; } .low .brand { overflow: visible; min-width: max-content; } .low .edit-btn { padding: 7px 14px; }
+.tall .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+.tall :is(.w3, .w4) { grid-column: span 2; }
+.low .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+:is(.tall, .low) .w { padding: 10px 12px; }
+:is(.tall, .low) .clock .time { height: 30px; margin-bottom: 6px; }
+:is(.tall, .low) .clock .date { font-size: 12px; white-space: nowrap; }
+:is(.tall, .low) .clock .wx span:not(.sun) { display: none; }
+.tall .clock .wx { position: absolute; top: 12px; right: 12px; }
+.tall .clock .wx :is(svg, .sun) { display: none; } .tall .clock .wx b { font-size: 16px; color: var(--muted); }
+.low .clock .date { white-space: normal; }
+.tall .master { flex-direction: row; justify-content: flex-start; }
+.tall .master .pw { width: auto; height: 100%; max-height: 64px; flex: none; }
+.tall .master .count { text-align: left; font-size: 13px; line-height: 1.25; }
+.tall .master:not(.lit) small { display: none; }
+:is(.tall, .low) .scenes .w-label { display: none; }
+:is(.tall, .low) .scenes-list { margin-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:is(.tall, .low) .scene { align-items: center; justify-content: center; gap: 2px; padding: 4px; font-size: 12px; border-radius: 14px; }
+:is(.tall, .low) .scene i { width: 28px !important; height: 28px !important; }
+:is(.tall, .low) .ac-list button > .ic { width: 22px; height: 22px; }
+.tall .ac-list span { white-space: normal; line-height: 1.1; }
+:is(.tall, .low) .clock .wx svg { width: 28px; height: 28px; }
+:is(.tall, .low) .acs { gap: 6px; } :is(.tall, .low) .ac-list { gap: 6px; }
+:is(.tall, .low) .ac-list small { display: none; }
+:is(.tall, .low) .ac-list button { border-radius: 12px; padding: 0 10px; font-size: 13px; } :is(.tall, .low) .ac-list b { font-size: 15px; }
+.low .acs.w2 .ac-list { grid-template-columns: 1fr; }
+.tall .mapview .lbl { font-size: 34px; }
+.tall .toast { bottom: 96px; width: max-content; max-width: 88vw; }
+/* Ar no celular: um ar aberto e os outros na lista */
+.tall .acview { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) auto 48px !important; }
+.low .acview { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: minmax(0, 1fr) 46px !important; }
+:is(.tall, .low) .acview .ac[data-ac]:not(.sel) { display: none; }
+.low .dimmer.w1 .d-pct { display: none; } .low .dimmer.w1 .d-name { font-size: 12px; }
+:is(.tall, .low) .d-pw { width: 34px; height: 34px; top: 6px; left: 6px; }
+:is(.tall, .low) .apar .topo .ic { width: 44px; height: 44px; } :is(.tall, .low) .apar .topo b { font-size: 19px; } :is(.tall, .low) .apar dl div { padding: 6px 10px; font-size: 13px; }
+:is(.tall, .low) .ac { padding: 14px 16px; gap: 6px; }
+.low .ac { padding: 10px 14px; } .low .ac[data-ac] { grid-row: 1 / 3; }
+:is(.tall, .low) .ac-all { grid-column: auto; padding: 0; }
+:is(.tall, .low) .ac-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.tall .ac-pick { grid-auto-rows: 50px; }
+.wide .ac-pick { display: none; }
+.tall .ac .chips { flex: 1 1 34px; max-height: 64px; } .tall .ac .chips button { height: auto; }
+:is(.tall, .low) .acw .ac { padding: 10px 12px; gap: 5px; } :is(.tall, .low) .acw .ac-t button { width: 46px; height: 40px; } :is(.tall, .low) .acw .ac-pw { width: 40px; height: 40px; } :is(.tall, .low) .acw .ac-t .num { height: 32px; }
+:is(.tall, .low) .acw .tk { height: 10px; margin-top: 3px; } :is(.tall, .low) .acw .ac.on .tk i.cur { height: 10px; } :is(.tall, .low) .acw header > .ic { width: 32px; height: 32px; }
+:is(.tall, .low) .acw .chips { flex: 1 1 24px; min-height: 0; max-height: 54px; } :is(.tall, .low) .acw .chips button { height: auto; font-size: 12px; }
+.ac-pick small { display: block !important; font-size: 11px !important; }
+.ac-pick button.cur { box-shadow: 0 0 0 2px var(--fg) inset; }
+:is(.tall, .low) .ac-t button { width: 48px; height: 48px; } :is(.tall, .low) .ac-t .num { height: 30px; }
+:is(.tall, .low) .chips button { height: 34px; }
+.low .ac-pw { width: 40px; height: 40px; } .low .ac-t button { width: 40px; height: 40px; } .low .ac-t .num { height: 24px; } .low .ac header > .ic { width: 34px; height: 34px; } .low .chips button { height: 32px; }
+.sheet-grid { max-height: 60vh; overflow-y: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">Casa <small id="summary"></small></div>
+    <div class="tabs" role="tablist">
+      <span class="tab-pill" id="tabPill"></span>
+    </div>
+    <button class="edit-btn" id="backBtn" hidden>← Voltar</button>
+    <button class="edit-btn" id="addBtn" hidden>+ Widget</button>
+    <button class="edit-btn snd theme-btn" id="themeBtn" aria-label="Temas"></button>
+    <button class="edit-btn snd" id="sndBtn" aria-label="Sons"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="no" d="M16 10l4.5 4.5M20.5 10L16 14.5"/></svg></button>
+    <button class="edit-btn" id="editBtn" aria-pressed="false">Editar</button>
+  </header>
+
+  <main class="board" id="board">
+    <div class="grid" id="grid"></div>
+  </main>
+  <section class="mapview" id="mapview" hidden>
+    <svg id="bigPlan" preserveAspectRatio="xMidYMid meet"></svg>
+    <p class="note">Toque num cômodo que tem luz para ligar ou desligar.</p>
+  </section>
+  <section class="acview" id="acview" hidden></section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+<div class="gate" id="gate"><b>Casa</b><p id="gateMsg">Conectando ao Home Assistant…</p></div>
+
+<!-- temas extras: svg -->
+<script>
+/* ================= a casa vem do Home Assistant =================
+ * Luzes, ares, aparelhos e cômodos (áreas) aparecem sozinhos, com o nome que têm no HA.
+ * O casa.json do servidor é opcional e só enfeita: apelidos, ordem e planta. Exemplo em casa.exemplo.json. */
+let LIGHT_INFO = {};        // id -> { name: no cômodo, geral: no Geral }
+let AC_INFO = {};           // id -> nome curto; a ordem aqui é a ordem na tela
+let COMODOS = {};           // área do HA -> { curto: nome na barra, planta: [pedaços] }
+let SOME = [];              // ares que saem da lista quando estão sem sinal
+let APELIDO = {};           // aparelho -> nome
+let PLANTA = null;          // { largura, fora: [pedaços ao ar livre], pedacos: { id: polígono } }
+function usaConfig(c = {}) {
+  LIGHT_INFO = c.luzes || {}; AC_INFO = c.ares || {}; SOME = c.some_sem_sinal || []; APELIDO = c.aparelhos || {};
+  COMODOS = Object.fromEntries(Object.entries(c.comodos || {}).map(([k, v]) => [k, { curto: v.curto || k, planta: v.planta || [] }]));
+  PLANTA = Object.keys(c.planta?.pedacos || {}).length ? c.planta : null;
+  if (PLANTA) { LYING = geometry(([x, y]) => [y, PLANTA.largura - x]); STANDING = geometry(p => p); }   // deitada: 90° anti-horário
+}
+/* Aparelhos que só mostram estado. */
+const minutos = v => { const n = /^\d{4}-/.test(v) ? Math.round((new Date(v) - Date.now()) / 60000) : +v; return n > 0 ? n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, "0")}` : `${n} min` : null; };
+const LAVADORA = { power_off: "Desligada", initial: "Pronta", pause: "Pausada", detecting: "Pesando a roupa", running: "Lavando", soaking: "De molho", rinsing: "Enxaguando", spinning: "Centrifugando", drying: "Secando", end: "Terminou", reserved: "Agendada", error: "Com erro" };
+const TIPOS = {
+  geladeira: v => {
+    const porta = v("porta"), liga = x => x == null ? null : x === "on" ? "Ligado" : "Desligado", agua = v("filtro");
+    return { alerta: porta === "on", estado: porta == null ? "Sem sinal" : porta === "on" ? "Porta aberta" : "Porta fechada", linhas: [
+      ["Modo expresso", liga(v("expresso"))], ["Resfriamento expresso", liga(v("resfriamento"))],
+      ["Filtro de água", agua && ({ good: "Bom", replace: "Trocar" }[agua] || agua)]] };
+  },
+  lavadora: v => {
+    const st = v("status"), anda = st && !["power_off", "initial", "end", "error"].includes(st);
+    return { alerta: st === "error", anda, estado: st == null ? "Sem sinal" : LAVADORA[st] || "Ligada", linhas: [
+      ["Falta", anda ? minutos(v("falta")) : null], ["Ciclos feitos", v("ciclos")]] };
+  },
+};
+let APARELHOS = {};         // ref -> { tipo, nome, ents: papel -> entity_id }, achados pelo servidor
+const outros = {};          // entity_id -> estado dos aparelhos acima
+let areas = {};             // entity_id -> nome da área no HA
+let comodo = null;          // cômodo aberto; null no Geral
+const noComodo = id => !comodo || areas[id] === comodo;
+const posLuz = id => { const i = Object.keys(LIGHT_INFO).indexOf(id); return i < 0 ? 99 : i; };
+const luzes = () => Object.keys(lights).filter(noComodo).sort((a, b) => posLuz(a) - posLuz(b));
+const aresDaqui = () => acIds().filter(noComodo);
+const aparelhosDaqui = () => Object.keys(APARELHOS).filter(k => Object.values(APARELHOS[k].ents).some(noComodo));
+const nomeLuz = id => comodo ? lights[id].name : LIGHT_INFO[id]?.geral || lights[id].name;
+const AMBER = "#ffb547";
+const PALETTE = [
+  { name: "Vela",     css: "#ffc58a", k: 2700 },
+  { name: "Neutra",   css: "#ffe9d2", k: 4000 },
+  { name: "Fria",     css: "#e4eeff", k: 6500 },
+  { name: "Âmbar",    css: "#ff9500", hs: [35, 100] },
+  { name: "Laranja",  css: "#ff5500", hs: [20, 100] },
+  { name: "Vermelho", css: "#ff2a1a", hs: [0, 100] },
+  { name: "Rosa",     css: "#ff4fa0", hs: [330, 75] },
+  { name: "Roxo",     css: "#9a4dff", hs: [270, 80] },
+  { name: "Azul",     css: "#2f6bff", hs: [225, 90] },
+  { name: "Ciano",    css: "#26d4ee", hs: [190, 85] },
+  { name: "Verde",    css: "#3fdc5a", hs: [130, 80] },
+  { name: "Lima",     css: "#b6ee2e", hs: [75, 80] },
+];
+const color = name => PALETTE.find(p => p.name === name);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const lights = {};          // entity_id -> { name, room, on, b, color, c, rgb, gone }
+
+const SIZES = {
+  dimmer: ["1x1", "2x2"],
+  ac:     ["2x2", "2x3", "3x3", "3x2", "4x2"],
+  aparelho: ["2x2", "2x1", "3x2", "3x3"],
+  color:  ["1x2", "2x2"],
+  clock:  ["2x1", "1x1", "2x2"],
+  scenes: ["2x1", "3x1", "4x1", "2x2"],
+  map:    ["2x2", "3x2", "3x3", "1x2", "1x1", "2x1"],
+  master: ["1x1", "2x1"],
+  acs:    ["1x2", "2x1", "2x2", "1x1"],
+};
+/* ================= ares-condicionados =================
+ * Toda entidade climate.* entra sozinha. */
+const MODES = { cool: ["Frio", "#8fb8ff"], heat: ["Quente", "#ff8a5c"], auto: ["Auto", "#7fd6a8"], heat_cool: ["Auto", "#7fd6a8"], dry: ["Seco", "#e0c27a"], fan_only: ["Vento", "#c3cad6"] };
+const FANS = { auto: "Auto", slow_low: "Mínimo", low: "Baixo", medium: "Médio", high: "Alto", power: "Turbo" };
+const acs = {};             // entity_id -> { name, raw, want, sent }
+const acIds = () => Object.keys(acs).sort((a, b) => (Object.keys(AC_INFO).indexOf(a) + 99) % 99 - (Object.keys(AC_INFO).indexOf(b) + 99) % 99);
+const fmt = t => String(t).replace(".", ",");
+
+let uid = 0;
+const W = (type, size, ref) => ({ id: "w" + (++uid), type, size: size || SIZES[type][0], ref });
+let widgets = [], pronto = false;
+let shape = "wide";         // wide: tablet e PC; tall: em pé; low: celular deitado
+const state = { scene: null, editing: false, weather: null };
+
+/* ================= Home Assistant ================= */
+const LAYOUT = "casa.layout";
+const layoutKey = () => LAYOUT + (shape === "wide" ? "" : "." + shape) + (comodo ? "." + comodo : "");   // uma arrumação por formato e por cômodo
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* O servidor do dash guarda a chave do HA: daqui só saem estados (api/eventos) e comandos (api/comando). */
+let online = false, version = null, es = null, heard = Date.now();
+async function command(domain, service, id, data) {
+  let r;
+  try { r = await fetch("api/comando", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dominio: domain, servico: service, id, dados: data || {} }), signal: AbortSignal.timeout?.(25000) }); }
+  catch { throw new Error("offline"); }
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || "erro");
+}
+function connect() {
+  es?.close();
+  heard = Date.now();
+  es = new EventSource("api/eventos");
+  es.onmessage = e => {
+    heard = Date.now();
+    const m = JSON.parse(e.data);
+    if (m.t === "um") onState(m.id, m.s);
+    else if (m.t === "ha") { online = m.online; refresh(); }
+    else if (m.t === "tudo") {
+      if (version && version !== m.v) return location.reload();   // dash novo no servidor
+      version = m.v; online = m.online;
+      areas = m.areas || {}; usaConfig(m.cfg);
+      APARELHOS = Object.fromEntries((m.aparelhos || []).map(a => [a.ref, { ...a, nome: APELIDO[a.ref] || a.nome }]));
+      for (const set of [lights, acs, outros]) for (const id in set) if (!m.estados.some(s => s.entity_id === id)) onState(id, null, true);
+      for (const s of m.estados) onState(s.entity_id, s, true);
+      if (!online && !m.estados.length) return gate(true);
+      gate(false);
+      const antes = comodo; montaAbas();
+      if (!pronto || antes !== comodo) { pronto = true; loadLayout(); }
+      render(); renderAcs(); setView(shown);
+    }
+  };
+  es.onerror = () => { online = false; refresh(); if (es.readyState === 2) setTimeout(connect, 3000); };
+}
+// Conexão que morreu calada (tablet dormiu, Wi-Fi caiu): o servidor fala a cada 15 s.
+setInterval(() => { if (Date.now() - heard > 40000) { online = false; refresh(); connect(); } }, 5000);
+
+function onState(id, s, quiet) {
+  if (id.startsWith("weather.")) { if (s && (!state.weather || state.weather.id === id)) state.weather = { id, s: s.state, t: s.attributes.temperature }; }
+  else if (id.startsWith("light.")) {
+    if (!s) { if (lights[id]) { lights[id].gone = true; lights[id].on = false; } }
+    else {
+      const l = lights[id] ||= { name: LIGHT_INFO[id]?.name || s.attributes.friendly_name || id, on: false, b: 100, color: AMBER, c: null, hold: 0 };
+      l.raw = s;
+      // Logo depois de um comando daqui, o HA ainda conta o estado velho: espera assentar.
+      if (Date.now() < l.hold) return settle(id);
+      adopt(l);
+    }
+  }
+  else if (id.startsWith("climate.")) onAc(id, s, quiet);
+  else if (s) outros[id] = s;
+  else delete outros[id];
+  if (!quiet && pronto) refresh();
+}
+function adopt(l) {
+  const a = l.raw.attributes;
+  l.gone = l.raw.state === "unavailable" || l.raw.state === "unknown";
+  l.on = l.raw.state === "on";
+  if (a.brightness != null) l.b = Math.max(1, Math.round(a.brightness / 2.55));
+  if (a.rgb_color) l.color = `rgb(${a.rgb_color.join(",")})`;
+  if (a.color_mode) l.c = a.color_mode === "color_temp" ? { k: a.color_temp_kelvin } : a.hs_color ? { hs: a.hs_color } : null;
+  const modes = a.supported_color_modes || [];
+  l.white = modes.includes("color_temp");
+  l.rgb = modes.some(m => ["hs", "rgb", "rgbw", "rgbww", "xy"].includes(m));
+}
+function arrived(l) {
+  const a = l.raw.attributes;
+  if ((l.raw.state === "on") !== l.on) return false;
+  if (!l.on) return true;
+  if (l.want.has("b") && Math.abs(a.brightness / 2.55 - l.b) > 2) return false;
+  if (l.want.has("c") && l.c) return l.c.k ? Math.abs((a.color_temp_kelvin || 0) - l.c.k) < 150 : !!a.hs_color && a.color_mode !== "color_temp" && Math.abs(a.hs_color[0] - l.c.hs[0]) < 4;
+  return true;
+}
+function settle(id) {
+  const l = lights[id];
+  clearTimeout(l.settling);
+  l.settling = setTimeout(() => {
+    if (l.busy || l.queue) return;
+    // O HA responde "ok" antes da lâmpada: se ela não mudou, o comando se perdeu. Tenta de novo.
+    if (l.want && online && !arrived(l)) {
+      if (l.tries++ < 2) { l.queue = new Set(l.want); l.hold = Date.now() + 2500; l.busy = true; return flush(id); }
+      toast(`${l.name} não respondeu`);
+    }
+    l.want = null;
+    adopt(l); refresh();
+  }, Math.max(0, l.hold - Date.now()) + 20);
+}
+
+/* Um comando por vez em cada lâmpada; o que chega no meio vira um só, com o valor mais novo. */
+function send(id, what) {
+  const l = lights[id];
+  (l.queue ||= new Set()).add(what);
+  (l.want ||= new Set()).add(what);
+  l.tries = 0;
+  l.hold = Date.now() + 2500;
+  // Espera o fim da vez para brilho e cor saírem no mesmo comando.
+  if (!l.busy) { l.busy = true; queueMicrotask(() => flush(id)); }
+}
+async function flush(id) {
+  const l = lights[id], q = l.queue; l.queue = null; l.busy = true;
+  const data = {};
+  if (l.on) {
+    if (q.has("b")) data.brightness_pct = l.b;
+    if (q.has("c") && l.c) l.c.k ? data.color_temp_kelvin = l.c.k : data.hs_color = l.c.hs;
+  }
+  try {
+    await Promise.all([
+      command("light", l.on ? "turn_on" : "turn_off", id, data),
+      new Promise(r => setTimeout(r, 250)),
+    ]);
+    l.hold = Date.now() + 2500;
+  } catch (e) {
+    l.hold = 0; l.want = null;
+    toast(e.message === "offline" ? "Sem conexão com o Home Assistant" : `${l.name} não respondeu`);
+  }
+  l.busy = false;
+  if (l.queue) flush(id); else settle(id);
+}
+function setLight(id, change) {
+  const l = lights[id];
+  if (!online) return toast("Sem conexão com o Home Assistant");
+  if (l.gone) return toast(`${l.name} está sem sinal`);
+  Object.assign(l, change);
+  state.scene = null;
+  if ("b" in change) send(id, "b");
+  if ("c" in change) { send(id, "c"); send(id, "b"); }   // só a cor faria a lâmpada pular para 100%
+  if (!("b" in change) && !("c" in change)) send(id, "on");
+  refresh();
+}
+/* ---------- ar: a nuvem da LG leva alguns segundos, então a tela mostra o pedido até o ar confirmar ---------- */
+function onAc(id, s, quiet) {
+  if (!s) { if (acs[id]) acs[id].raw = { state: "unavailable", attributes: acs[id].raw.attributes }; return; }
+  // "Ar da suíte principal" vira "Suíte principal"
+  const short = (s.attributes.friendly_name || id).replace(/^ar d[aeo] /i, ""), name = AC_INFO[id] || short[0].toUpperCase() + short.slice(1);
+  const fresh = acs[id]?.name !== name, a = acs[id] ||= { want: {}, timers: {} };
+  a.name = name; a.raw = s;
+  if (fresh && !quiet && pronto) queueMicrotask(() => { render(); renderAcs(); });   // ar novo ou renomeado no HA
+  for (const k in a.want) if (a.want[k] === acReal(a, k)) delete a.want[k];
+}
+const acReal = (a, k) => k === "on" ? !["off", "unavailable", "unknown"].includes(a.raw.state) : k === "mode" ? a.raw.state : a.raw.attributes[k];
+const acGet = (a, k) => k in a.want ? a.want[k] : acReal(a, k);
+const acGone = a => ["unavailable", "unknown"].includes(a.raw.state);
+const acMode = a => { const m = acGet(a, "mode"); return MODES[m] ? m : null; };
+const AC_SERVICE = {
+  on: v => [v ? "turn_on" : "turn_off"],
+  mode: v => ["set_hvac_mode", { hvac_mode: v }],
+  temperature: v => ["set_temperature", { temperature: v }],
+  fan_mode: v => ["set_fan_mode", { fan_mode: v }],
+  swing_mode: v => ["set_swing_mode", { swing_mode: v }],
+  swing_horizontal_mode: v => ["set_swing_horizontal_mode", { swing_horizontal_mode: v }],
+};
+function setAc(id, k, v) {
+  const a = acs[id];
+  if (!online) return toast("Sem conexão com o Home Assistant");
+  if (acGone(a)) return toast(`${a.name} está sem sinal`);
+  a.want[k] = v;
+  clearTimeout(a.timers[k]);
+  // Temperatura espera a pessoa parar de apertar + e −.
+  a.timers[k] = setTimeout(async () => {
+    const drop = msg => { if (a.want[k] === v) { delete a.want[k]; toast(msg); refresh(); } };
+    // Um comando por vez em cada ar: ligar e mudar a temperatura chegam na ordem.
+    const prev = a.line || Promise.resolve();
+    const job = a.line = prev.then(() => command("climate", AC_SERVICE[k](v)[0], id, AC_SERVICE[k](v)[1]));
+    a.line = job.catch(() => {});
+    try { await job; if (a.want[k] === v && acReal(a, k) === v) { delete a.want[k]; return refresh(); } a.timers[k] = setTimeout(() => drop(`${a.name} não confirmou`), 20000); }
+    catch (e) { drop(e.message === "offline" ? "Sem conexão com o servidor da casa" : `${a.name} recusou: ${e.message}`); }
+  }, k === "temperature" ? 800 : 0);
+  refresh();
+}
+const toggleAc = id => { const on = acGet(acs[id], "on"); on ? sfx.calm() : sfx.wind(); setAc(id, "on", !on); };
+// Quadros por desenho: quanto mais forte a ventilação, mais rápido mexe.
+const PACE = { slow_low: 6, low: 4, medium: 3, high: 2, power: 1, auto: 3 };
+const paintMode = (svg, a) => setPixel(svg, { heat_cool: "auto" }[acMode(a)] || acMode(a) || "auto", acGet(a, "on"), PACE[acGet(a, "fan_mode")] || 3);
+function stepAc(id, dir) {
+  const a = acs[id], at = a.raw.attributes, t = acGet(a, "temperature");
+  if (t == null) return;
+  const to = Math.max(at.min_temp, Math.min(at.max_temp, t + dir * (at.target_temp_step || 1)));
+  sfx.tick((to - at.min_temp) / (at.max_temp - at.min_temp));
+  setAc(id, "temperature", to);
+}
+function acStatus(a) {
+  if (acGone(a)) return "Sem sinal";
+  if (!acGet(a, "on")) return a.want.on === false ? "Desligando…" : "Desligado";
+  if (a.want.on) return "Ligando…";
+  return MODES[acMode(a)]?.[0] || "Ligado";
+}
+
+const corModo = m => tema.modos?.[m] || MODES[m]?.[1] || "var(--cool)";
+const acView = document.getElementById("acview");
+let acSel = null;           // no celular, o ar aberto
+function acCard(id) {
+  const at = acs[id].raw.attributes, chips = (k, list, names) => `<div class="chips" data-k="${k}">${list.map(v => `<button data-v="${esc(v)}">${esc(names(v))}</button>`).join("")}</div>`;
+  const order = Object.keys(MODES).filter(m => at.hvac_modes?.includes(m)), fans = Object.keys(FANS).filter(f => at.fan_modes?.includes(f));
+  return `<article class="ac" data-ac="${esc(id)}">
+    <header>${pixel("auto")}<div><b>${esc(acs[id].name)}</b><small class="st"></small></div><button class="ac-pw" aria-label="Ligar ou desligar ${esc(acs[id].name)}"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></header>
+    <div class="ac-t"><button data-step="-1" aria-label="Diminuir">−</button><div class="ruler"><span class="num"></span><div class="tk"></div></div><button data-step="1" aria-label="Aumentar">+</button></div>
+    ${chips("mode", order, m => MODES[m][0])}
+    ${chips("fan_mode", fans, f => FANS[f])}
+    <div class="chips sw-row">${at.swing_modes ? `<button data-sw="swing_mode">Balanço ↕</button>` : ""}${at.swing_horizontal_modes ? `<button data-sw="swing_horizontal_mode">Balanço ↔</button>` : ""}</div>
+  </article>`;
+}
+function acWidget(el, id) { el.classList.add("acw"); el.innerHTML = acCard(id); }
+function renderAcs() {
+  const ids = acIds();
+  if (!acs[acSel]) acSel = ids.find(id => acGet(acs[id], "on")) || ids.find(id => !acGone(acs[id])) || ids[0];
+  acView.innerHTML = ids.map(acCard).join("") + `<div class="ac-list ac-pick">${ids.map(id => `<button data-pick="${esc(id)}">${pixel("auto")}<span>${esc(acs[id].name)}<small></small></span><b></b></button>`).join("")}</div><button class="ac ac-all" id="acAll"><b></b><small></small></button>`;
+  const cols = Math.max(3, Math.ceil(ids.length / 2));
+  acView.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  acView.style.gridTemplateRows = `repeat(${Math.ceil(ids.length / cols)}, minmax(0, 1fr)) 56px`;
+  refreshAcs();
+}
+function refreshAcs() {
+  for (const el of document.querySelectorAll("[data-ac]")) {
+    const a = acs[el.dataset.ac], on = acGet(a, "on"), mode = acMode(a), t = acGet(a, "temperature"), room = a.raw.attributes.current_temperature;
+    el.classList.toggle("sel", el.dataset.ac === acSel);
+    el.style.setProperty("--ac", corModo(mode));
+    el.classList.toggle("on", on); el.classList.toggle("gone", acGone(a));
+    el.querySelector(".st").textContent = acStatus(a) + (room != null && !acGone(a) ? ` · ambiente ${fmt(room)}°` : "");
+    const num = el.querySelector(".num"), txt = on && t != null ? fmt(t) + "°" : "-";
+    if (num.dataset.t !== txt) { num.dataset.t = txt; num.innerHTML = number(txt); }
+    paintMode(el.querySelector("header > .ic"), a);
+    const { min_temp: lo, max_temp: hi } = a.raw.attributes, tk = el.querySelector(".tk");
+    if (tk.children.length !== hi - lo + 1) tk.innerHTML = "<i></i>".repeat(hi - lo + 1);
+    [...tk.children].forEach((k, i) => {
+      k.classList.toggle("lit", t != null && lo + i <= t);
+      k.classList.toggle("cur", t != null && lo + i === Math.floor(t));
+      k.classList.toggle("room", room != null && lo + i === Math.round(room));
+    });
+    el.querySelectorAll("[data-step]").forEach(b => b.disabled = !on || t == null);
+    el.querySelector(".ac-pw").setAttribute("aria-pressed", String(on));
+    el.querySelectorAll("[data-k] button").forEach(b => { b.disabled = !on; b.setAttribute("aria-pressed", String(on && acGet(a, b.parentNode.dataset.k) === b.dataset.v)); });
+    el.querySelectorAll("[data-sw]").forEach(b => { b.disabled = !on; b.setAttribute("aria-pressed", String(on && acGet(a, b.dataset.sw) === "on")); });
+  }
+  acView.querySelectorAll("[data-pick]").forEach(b => { paintAcRow(b, b.dataset.pick); b.classList.toggle("cur", b.dataset.pick === acSel); });
+  const n = Object.values(acs).filter(a => acGet(a, "on")).length, all = document.getElementById("acAll");
+  if (all) { all.disabled = !n; all.querySelector("b").textContent = n ? "Desligar todos" : "Todos desligados"; all.querySelector("small").textContent = n ? `${n} ${n === 1 ? "ar ligado" : "ares ligados"}` : ""; }
+}
+const acClick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "acAll") { sfx.calm(); for (const id of acIds()) if (acGet(acs[id], "on")) setAc(id, "on", false); return; }
+  if (b.dataset.pick) { sfx.tap(); acSel = b.dataset.pick; return refreshAcs(); }
+  const id = b.closest("[data-ac]").dataset.ac;
+  if (b.matches(".ac-pw")) toggleAc(id);
+  else if (b.dataset.step) stepAc(id, +b.dataset.step);
+  else if (sfx.tap(), b.dataset.sw) setAc(id, b.dataset.sw, acGet(acs[id], b.dataset.sw) === "on" ? "off" : "on");
+  else setAc(id, b.parentNode.dataset.k, b.dataset.v);
+};
+acView.onclick = acClick;
+document.getElementById("grid").addEventListener("click", e => { if (!state.editing && e.target.closest(".acw .ac")) acClick(e); });
+// Arrastar na régua muda a temperatura de grau em grau; toque solto não faz nada.
+let rule = null;
+document.addEventListener("pointerdown", e => {
+  const r = e.target.closest(".ruler"); if (!r || state.editing) return;
+  rule = { r, x: e.clientX, id: r.closest("[data-ac]").dataset.ac }; r.setPointerCapture(e.pointerId);
+});
+document.addEventListener("pointermove", e => {
+  if (!rule || (!rule.drag && Math.abs(e.clientX - rule.x) < 7)) return;
+  rule.drag = true;
+  const a = acs[rule.id], at = a.raw.attributes, t = acGet(a, "temperature"), b = rule.r.getBoundingClientRect();
+  if (!acGet(a, "on") || t == null) return;
+  const p = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), to = Math.round(at.min_temp + p * (at.max_temp - at.min_temp));
+  if (to !== t) { sfx.tick(p); setAc(rule.id, "temperature", to); }
+});
+for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, () => { rule = null; });
+function acsWidget(el) {
+  el.classList.add("acs");
+  el.innerHTML = `<button class="hd"><span class="w-label">Ares</span><span class="open">Abrir →</span></button><div class="ac-list">${aresDaqui().filter(id => !SOME.includes(id) || !acGone(acs[id])).map(id =>
+    `<button data-id="${esc(id)}">${pixel("auto")}<span>${esc(acs[id].name)}<small></small></span><b></b></button>`).join("")}</div>`;
+  el.querySelector(".hd").onclick = () => { if (!state.editing) { sfx.tab(); if (comodo) { acSel = aresDaqui()[0]; refreshAcs(); } setView("ac"); } };
+  el.querySelectorAll("[data-id]").forEach(b => b.onclick = () => !state.editing && toggleAc(b.dataset.id));
+  el._update = () => el.querySelectorAll("[data-id]").forEach(b => paintAcRow(b, b.dataset.id));
+  el._update();
+}
+function paintAcRow(b, id) {
+    const a = acs[id], on = acGet(a, "on"), t = acGet(a, "temperature"), room = a.raw.attributes.current_temperature;
+    b.setAttribute("aria-pressed", String(on)); b.style.setProperty("--ac", corModo(acMode(a))); paintMode(b.querySelector(".ic"), a);
+    b.querySelector("small").textContent = acStatus(a);
+    b.querySelector("b").textContent = on && t != null ? fmt(t) + "°" : room != null ? fmt(room) + "°" : "";
+}
+
+const canShow = (l, p) => (p.k ? l.white : l.rgb);
+const paint = (id, p) => setLight(id, { on: true, c: p.k ? { k: p.k } : { hs: p.hs }, color: p.css });
+
+/* ---------- avisos e tela de entrada ---------- */
+let toastTimer = 0;
+function toast(t) {
+  if (/sem sinal|recusou|não |Sem conexão/.test(t)) sfx.no();
+  const el = document.getElementById("toast");
+  el.textContent = t; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+}
+function gate(show) { document.getElementById("gate").hidden = !show; }
+
+/* ================= som =================
+ * Tudo sintetizado na hora, sem arquivo de áudio. Só toca em resposta ao dedo, nunca por mudança vinda de fora. */
+const SOUND = "casa.som";
+const sfx = (() => {
+  let ctx, out, hiss, sleep, last = 0, on = store.get(SOUND) !== false;
+  const wake = () => {
+    if (!on) return null;
+    try {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+        const comp = ctx.createDynamicsCompressor();
+        out = ctx.createGain(); out.connect(comp); comp.connect(ctx.destination);
+        hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = hiss.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state !== "running") ctx.resume();
+      const h = new Date().getHours();
+      out.gain.value = h >= 22 || h < 7 ? .6 : 1.6;        // de noite, baixinho
+      clearTimeout(sleep); sleep = setTimeout(() => ctx.suspend(), 3000);
+      return ctx;
+    } catch { on = false; return null; }
+  };
+  const env = (t, dur, vol, attack = .004) => {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    g.connect(out); return g;
+  };
+  const tone = (f, at, dur, vol, type = "sine", to) => {
+    const t = ctx.currentTime + at, o = ctx.createOscillator();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    o.connect(env(t, dur, vol)); o.start(t); o.stop(t + dur + .02);
+  };
+  const air = (at, dur, vol, from, to, q = 1, attack) => {
+    const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter();
+    s.buffer = hiss; s.loop = true; f.type = "bandpass"; f.Q.value = q;
+    f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    s.connect(f); f.connect(env(t, dur, vol, attack)); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+  };
+  const STEPS = [0, 2, 4, 7, 9], note = n => 392 * 2 ** (Math.floor(n / 5) + STEPS[n % 5] / 12);   // pentatônica: qualquer sequência soa bem
+  const CHORDS = [[523, 659, 784, 1047], [392, 494, 587, 784], [220, 330, 415, 494], [294, 440, 523, 659]];
+  /* Cada tema tem um instrumento e uns efeitos só dele. voz(f, quando, volume, duração). */
+  const trem = (f, at, dur, vol, type, to, rate = 6, depth = 12) => {   // nota com vibrato
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), l = ctx.createOscillator(), d = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.linearRampToValueAtTime(to, t + dur);
+    l.frequency.value = rate; d.gain.value = depth; l.connect(d); d.connect(o.frequency);
+    o.connect(env(t, dur, vol, dur * .25)); o.start(t); l.start(t); o.stop(t + dur + .02); l.stop(t + dur + .02);
+  };
+  const instrumento = (voz, acordes = CHORDS, passo = .08) => ({
+    tap() { voz(330, 0, .08, .08); },
+    tab() { voz(440, 0, .08, .08); voz(587, .06, .08, .1); },
+    on() { voz(392, 0, .1, .12); voz(523, .07, .1, .12); voz(784, .14, .11, .24); },
+    off() { voz(523, 0, .1, .12); voz(392, .07, .1, .12); voz(262, .14, .11, .24); },
+    tick(p) { voz(note(Math.round(p * 13)), 0, .08, .09); },
+    scene(i) { acordes[i].forEach((f, k) => voz(f, k * passo, .09, .25)); },
+    wind() { air(0, .4, .16, 500, 2400, .8, .15); voz(587, .02, .08, .1); voz(880, .1, .08, .2); },
+    calm() { air(0, .35, .16, 1800, 300, .8, .03); voz(587, .02, .08, .1); voz(392, .1, .08, .2); },
+    no() { voz(165, 0, .12, .14); voz(131, .14, .12, .24); },
+  });
+  const sino = (f, at, v, d) => { tone(f, at, d + .5, v * 1.6); tone(f * 2, at, d + .25, v * .45); tone(f * 2.76, at, .12, v * .25); };
+  const quadrada = (f, at, v, d) => tone(f, at, d, v, "square");
+  const eco = (f, at, v, d) => [1, .4, .16].forEach((k, i) => tone(f, at + i * .13, d + .06, v * k * 1.4, "triangle", f * 1.01));
+  const rhodes = (f, at, v, d) => { tone(f, at, d * 3 + .3, v * 1.6); tone(f * 2, at, d * 2, v * .3); tone(f * 14, at, .05, v * .12); };
+  const seda = (f, at, v, d, ataque = .05) => { const t = ctx.currentTime + at, o = ctx.createOscillator(); o.frequency.value = f; o.connect(env(t, d + .35, v * 2.2, ataque)); o.start(t); o.stop(t + d + .4); };   // nota que nasce macia
+  const filtrada = (f, at, dur, vol, de, para, q) => {   // serra passando por um filtro que fecha
+    const t = ctx.currentTime + at, o = ctx.createOscillator(), b = ctx.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.value = f; b.type = "lowpass"; b.Q.value = q;
+    b.frequency.setValueAtTime(de, t); b.frequency.exponentialRampToValueAtTime(para, t + dur);
+    o.connect(b); b.connect(env(t, dur, vol)); o.start(t); o.stop(t + dur + .02);
+  };
+  const sinte = (f, at, v, d) => { for (const k of [.995, 1.006]) filtrada(f * k, at, d * 1.5 + .2, v * .8, 3200, 500, 1); };
+  const acida = (f, at, v, d, corte = 2800) => filtrada(f, at, d + .12, v * 1.1, corte, 180, 11);
+  const laser = (f, at, v, d) => { tone(f * 3, at, Math.min(d, .12), v * .9, "sine", f * 3.06); tone(f * 6, at, .03, v * .35); };
+  const feltro = (f, at, v, d) => { tone(f, at, d * 3 + .35, v * 1.6, "triangle"); tone(f * 2, at, d * 2 + .1, v * .4); air(at, .012, v * 1.5, 700, 400, .8); };
+  const madeira = (f, at, v, d) => { tone(f, at, d + .2, v * 1.9); tone(f * 3.9, at, .04, v * .5); air(at, .01, v * 3, 1100, 700, 1.5); };
+  const KITS = {
+    led: instrumento(quadrada),
+    /* temas extras: kits */
+    espaco: { ...instrumento(eco),
+      tap() { tone(1200, 0, .06, .1, "triangle", 700); },
+      on() { tone(180, 0, .4, .08, "sawtooth", 1400); eco(1175, .3, .07, .1); }, off() { tone(1200, 0, .45, .08, "sawtooth", 120); },
+      wind() { air(0, .7, .3, 250, 3000, 2, .3); tone(90, 0, .6, .3, "sine", 160); }, calm() { air(0, .6, .3, 2400, 200, 2, .04); tone(160, 0, .5, .3, "sine", 70); },
+      no() { for (let i = 0; i < 3; i++) tone(620, i * .13, .1, .09, "square", 420); } },
+    vinil: { ...instrumento(rhodes, [[262, 330, 392, 494], [220, 262, 330, 392], [175, 208, 262, 311], [147, 175, 220, 262]], .03),
+      tap() { air(0, .01, .5, 1500, 900, 1); rhodes(196, 0, .05, .05); },
+      on() { for (const t of [0, .05, .13]) air(t, .012, .35, 2600, 1800, 1); [262, 330, 392, 494].forEach((f, i) => rhodes(f, .16 + i * .02, .07, .2)); },   // agulha no disco
+      off() { [392, 330, 262].forEach(f => tone(f, 0, .55, .1, "sine", f * .3)); } },                                        // disco parando
+    hud: { ...instrumento(laser, CHORDS, .05), tap() { laser(440, 0, .09, .03); },
+      on() { tone(400, 0, .22, .12, "sine", 2400); laser(784, .2, .1, .1); laser(784, .29, .07, .1); }, off() { tone(2400, 0, .25, .1, "sine", 300); },
+      no() { laser(220, 0, .16, .12); laser(208, .13, .16, .12); } },
+    lunar: { ...instrumento(seda, [[392, 587, 880], [330, 494, 740], [294, 440, 659], [262, 392, 587]], .06), tap() { seda(523, 0, .05, .01, .01); }, tick(p) { seda(note(Math.round(p * 13)), 0, .05, .02, .01); },
+      on() { seda(392, 0, .07, .3); seda(587, .06, .07, .3); seda(880, .12, .06, .35); }, off() { seda(587, 0, .07, .2); seda(392, .1, .08, .35); },
+      wind() { air(0, .9, .22, 400, 2200, .5, .45); seda(587, .1, .05, .3); }, calm() { air(0, .8, .2, 2000, 350, .5, .1); seda(392, 0, .05, .3); } },
+    neon: { ...instrumento(sinte, [[392, 494, 587, 784], [330, 392, 494, 587], [262, 330, 392, 494], [220, 262, 330, 440]], .07), tap() { sinte(523, 0, .05, .02); },
+      on() { sinte(196, 0, .12, .3); sinte(392, .06, .08, .15); sinte(587, .12, .08, .15); sinte(784, .18, .09, .3); }, off() { sinte(587, 0, .08, .1); sinte(392, .08, .08, .1); sinte(196, .16, .13, .35); } },
+    acido: { ...instrumento(acida, [[131, 262, 196, 262], [110, 220, 165, 220], [98, 196, 147, 233], [87, 175, 131, 175]], .1), tap() { acida(262, 0, .07, .02); }, tick(p) { acida(note(Math.round(p * 13)) / 2, 0, .08, .03, 900 + p * 3000); },
+      on() { acida(131, 0, .11, .08); acida(131, .1, .11, .08, 2200); acida(262, .2, .12, .25, 4200); tone(120, 0, .16, .5, "sine", 45); }, off() { acida(262, 0, .12, .1, 2400); acida(98, .1, .14, .3, 700); } },
+    grafite: { ...instrumento(feltro, [[262, 392, 494, 587], [220, 330, 392, 494], [175, 262, 330, 392], [147, 220, 262, 349]], .035), on() { feltro(262, 0, .1, .15); feltro(392, .03, .09, .15); feltro(587, .06, .08, .15); }, off() { feltro(392, 0, .08, .1); feltro(262, .05, .1, .15); } },
+    areia: { ...instrumento(madeira, [[392, 494, 587, 784], [330, 392, 494, 659], [262, 330, 392, 494], [220, 262, 330, 440]], .1), tap() { madeira(262, 0, .06, .02); }, wind() { air(0, 1, .22, 500, 1800, .5, .5); madeira(587, .2, .06, .1); }, calm() { air(0, .9, .2, 1600, 400, .5, .1); madeira(392, 0, .06, .1); } },
+  };
+  addEventListener("pointerup", () => ctx && wake(), true);   // o iPhone só libera áudio no fim do toque
+  const api = {};
+  for (const k in KITS.led) api[k] = a => {
+    if (k === "tick") { const t = performance.now(); if (t - last < 40) return; last = t; }
+    if (wake()) try { KITS[temaId][k](a); } catch {}
+  };
+  api.isOn = () => on;
+  api.toggle = () => { on = !on; store.set(SOUND, on); if (on) api.on(); else ctx?.suspend(); };
+  return api;
+})();
+
+/* ================= desenhos de LED =================
+ * Cada desenho é texto: # aceso, / troca de linha. Vira um path só, então trocar de quadro custa um atributo. */
+const dots = (art, ox = 0, oy = 0) => art.split("/").map((r, y) => [...r].map((c, x) => c === "#" ? `M${x + ox + .07} ${y + oy + .07}h.86v.86h-.86z` : "").join("")).join("");
+const FONT = {
+  0: ".###./#...#/#..##/#.#.#/##..#/#...#/.###.", 1: "..#../.##../..#../..#../..#../..#../.###.", 2: ".###./#...#/....#/...#./..#../.#.../#####",
+  3: "#####/...#./..#../...#./....#/#...#/.###.", 4: "...#./..##./.#.#./#..#./#####/...#./...#.", 5: "#####/#..../####./....#/....#/#...#/.###.",
+  6: "..##./.#.../#..../####./#...#/#...#/.###.", 7: "#####/....#/...#./..#../.#.../.#.../.#...", 8: ".###./#...#/#...#/.###./#...#/#...#/.###.",
+  9: ".###./#...#/#...#/.####/....#/...#./.##..", ":": "./#/#/./#/#/.", ",": "../../../../../.#/#.", "°": ".#./#.#/.#./.../.../.../...", "-": "..../..../..../####/..../..../....",
+};
+function digits(str, box) {
+  let x = 0, on = "", off = "", sep = "";
+  for (const c of str) {
+    const g = FONT[c], w = g.indexOf("/");
+    if (c === ":") sep = dots(g, x); else { on += dots(g, x); if (box) off += dots(g.replace(/\./g, "#"), x); }
+    x += w + 1;
+  }
+  return `<svg class="px" viewBox="0 0 ${x - 1} 7" preserveAspectRatio="xMinYMid meet" aria-label="${str}">${off && `<path class="offd" d="${off}"/>`}<path d="${on}"/>${sep && `<path class="sep" d="${sep}"/>`}</svg>`;
+}
+// Desenhos de 11x11, com os quadros do movimento.
+const ART = {
+  manha:  [".........../.....#...../.#...#...#./..#.....#../....###..../...#####.../...#####.../###########/.........../..#######../...........", ".........../.........../...#...#.../.........../....###..../...#####.../.#.#####.#./###########/.........../..#######../..........."],
+  jantar: [".........../..#######../.##.###.##./###########/.........../#.##.##.##./###########/.........../###########/.#########./...........", "..#######../.##.###.##./###########/.........../.........../#.##.##.##./###########/.........../###########/.#########./..........."],
+  cinema: ["..#.....#../...#...#.../..#######../.##.###.##./###########/#.#######.#/#.#.....#.#/...##.##.../.........../.........../...........", "..#.....#../#..#...#..#/#.#######.#/###.###.###/###########/.#########./..#.....#../.#.......#./.........../.........../..........."],
+  noite:  ["....###..../...##....#./..##......./..##......./.###......./.###......./.###......./..###....#./..######.../....###..../...........", "....###..../...##....../..##...#.../..##......./.###......./.###.....#./.###......./..###....#./..######.../....###..../..........."],
+  power:  [".....#...../.....#...../..#..#..#../.#...#...#./#....#....#/#.........#/#.........#/#.........#/.#.......#./..#.....#../...#####..."],
+  cool:   [".....#...../.#...#...#./..#.###.#../...#.#.#.../..#.###.#../###########/..#.###.#../...#.#.#.../..#.###.#../.#...#...#./.....#.....", "...#...#.../....#.#..../.#...#...#./#.#..#..#.#/...#####.../....###..../...#####.../#.#..#..#.#/.#...#...#./....#.#..../...#...#..."],
+  heat:   [".....#...../.....##..../....###..../...####..../..######.../..#######../.####.####./.###...###./.###...###./..###.###../...#####...", "....#....../....##...../....###.#../...#######./..#######../..#######../.####.####./.###...###./.###...###./..###.###../...#####..."],
+  dry:    [".....#...../....###..../....###..../...#####.../..#######../..#######../.#########./.###.#####./.####.####./..#######../...#####...", ".........../.....#...../....###..../....###..../...#####.../..#######../.#########./.##.######./.###.#####./..#######../...#####..."],
+  fan_only: ["......##.../.......##../#########../.........../###########/.........../#######..../......##.../.....##..../.........../...........", ".........../.......##../.......###./.#########./.........../.##########/.........../.######..../.....##..../....##...../..........."],
+  sun:    [".....#...../.#...#...#./..#.....#../....###..../...#####.../##.#####.##/...#####.../....###..../..#.....#../.#...#...#./.....#.....", ".........../..#..#..#../.........../....###..../...#####.../.#.#####.#./...#####.../....###..../.........../..#..#..#../..........."],
+  cloud:  [".........../.........../....###..../...#####.../.########../###########/###########/.#########./.........../.........../...........", ".........../.........../.....###.../....#####../..########./###########/###########/.#########./.........../.........../..........."],
+  geladeira: ["..#######../..#.....#../..#.#...#../..#.#...#../..#.....#../..#######../..#.#...#../..#.#...#../..#.....#../..#######../...#...#..."],
+  lavadora: ["###########/#.#.#...#.#/###########/#...###...#/#..#...#..#/#.#.....#.#/#.#.#.#.#.#/#.##.#.##.#/#..#####..#/#...###...#/###########", "###########/#.#.#...#.#/###########/#...###...#/#..#...#..#/#.#.....#.#/#.##.#.##.#/#.#.#.#.#.#/#..#####..#/#...###...#/###########"],
+  rain:   ["....###..../...#####.../.########../###########/.#########./.........../..#...#..../.#...#...#./........#../....#....../...#.......", "....###..../...#####.../.########../###########/.#########./.........../.........#./....#...#../...#......./.#......#../#......#..."],
+};
+// Hélice de quatro pás, calculada: três quadros cobrem o giro.
+ART.auto = [0, 30, 60].map(turn => Array.from({ length: 11 }, (_, y) => Array.from({ length: 11 }, (_, x) => {
+  const r = Math.hypot(x - 5, y - 5), a = (Math.atan2(y - 5, x - 5) * 180 / Math.PI + 360 - turn + r * 9) % 90;
+  return r < 1.2 || (r > 1.9 && r < 5.6 && a < 46) ? "#" : ".";
+}).join("")).join("/"));
+const ART_D = {};
+for (const k in ART) ART_D[k] = ART[k].map(a => dots(a));
+/* A cara da lâmpada: dorme apagada, fica sonolenta fraquinha, sorri acesa e ri no máximo. Olha para o dedo. */
+const EYES = { open: "##.....##/##.....##/##.....##", shut: ".../###...###", half: ".../###...###/.##...##.", glad: ".#.....#./#.#...#.#", gone: "#.#...#.#/.#.....#./#.#...#.#" };
+const MOUTH = { sleep: "....#", flat: "...###", smile: "..#...#/...###", laugh: "..#####/..#####/...###", gone: "...###/..#...#" };
+const ZZZ = ["", dots("####/..#./.#../####", 10, -3)];
+function facePath(l, look, blink, beatNo) {
+  const mood = l.gone ? ["gone", "gone"] : !l.on ? ["shut", "sleep"] : l.b < 20 ? ["half", "flat"] : l.b > 75 && !look ? ["glad", "laugh"] : ["open", "smile"];
+  const eye = blink && l.on && !l.gone ? "shut" : mood[0], [lx, ly] = look || [0, 0];
+  return dots(EYES[eye], 2 + lx, 1 + ly) + dots(MOUTH[mood[1]], 2, 5) + (!l.on && !l.gone ? ZZZ[(beatNo >> 2) % 2] : "");
+}
+
+/* Relógio de quadros: 4 por segundo, só no que está à vista. Parado há 90 s, quase congela. */
+/* ================= desenhos dos temas =================
+ * Dois jeitos de desenhar ícone: LED (ART) e traço (TRACO). No traço, o movimento é um giro por batida. */
+const FAN = [0, 90, 180, 270].map(a => `<path d="M12 12C8.5 10 8 4.5 12 3c3 1.5 3 6 0 9z" transform="rotate(${a} 12 12)"/>`).join("");
+const RAYS8 = [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 4.5V2" transform="rotate(${a} 12 12)"/>`).join("");
+const TRACO = {
+  manha: '<path d="M6.5 18a5.5 5.5 0 0 1 11 0z"/><path class="n" d="M2.5 18h19M12 9V6M5.6 11.6L3.5 9.5M18.4 11.6l2.1-2.1M6 21.5h12"/>',
+  jantar: '<path class="n" d="M5 3v5a2.8 2.8 0 0 0 5.6 0V3M7.8 3v18M17 21v-7"/><path d="M17 14V3c-2.8 1.5-4 5-3.5 11z"/>',
+  cinema: '<rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path class="n" d="M8 2.5l4 4 4-4"/><path d="M10 10.5v6l5-3z"/>',
+  noite: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/><path class="n" d="M18 3v4M16 5h4"/>',
+  power: '<path class="n" d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+  cool: '<path class="n" d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3M3 11l4-1-1-4M21 13l-4 1 1 4M21 11l-4-1 1-4M3 13l4 1-1 4"/>',
+  heat: '<path d="M12 2c.5 4 6 6.5 6 12.5a6 6 0 0 1-12 0c0-2.5 1-4 2.5-5.5 0 2 .5 3 1.5 3.5C10 8.5 10.5 5 12 2z"/>',
+  dry: '<path d="M12 3c4 5 6 8 6 11.5a6 6 0 0 1-12 0C6 11 8 8 12 3z"/><path class="n" d="M9 15a3 3 0 0 0 2.5 2.8"/>',
+  fan_only: '<path class="n" d="M2.5 9H14a3 3 0 1 0-3-3M2.5 13H18a3 3 0 1 1-3 3M2.5 17h7a2.3 2.3 0 1 1-2.3 2.3"/>',
+  geladeira: '<rect x="5" y="2.5" width="14" height="18" rx="2.5"/><path class="n" d="M5 9.5h14M8.5 5.5V7M8.5 12.5V16M8 20.5V22M16 20.5V22"/>',
+  lavadora: '<rect x="3.5" y="2.5" width="17" height="19" rx="2.5"/><circle class="n" cx="12" cy="13.5" r="5"/><path class="n" d="M6.5 5.5h3M17 5.5h.01M7.5 13.5c1.5-1.5 3-1.5 4.500 0s3 1.500 4.500 0"/>',
+  auto: FAN, sun: '<circle cx="12" cy="12" r="4.5"/>' + RAYS8,
+  cloud: '<path d="M7 18a4.3 4.3 0 0 1-.5-8.5A5.7 5.7 0 0 1 17.3 9a4.5 4.5 0 0 1 .2 9z"/>',
+  rain: '<path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 5.5a4.3 4.3 0 0 1 .3 8.5z"/><path class="n" d="M8 17.5L7 20.5M12 17.5L11 20.5M16 17.5L15 20.5"/>',
+  tema: '<path class="n" d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.2-.6-1.6.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10zM7.5 12h.01M9.5 7.7h.01M14.5 7.7h.01"/>',
+  // personagens de cada tema
+  foguete: '<path d="M12 2c4 3 5 8 4 14H8C7 10 8 5 12 2z"/><path class="n" d="M8 12l-4 5v3l4-3M16 12l4 5v3l-4-3M12 19v3"/><circle class="n" cx="12" cy="9" r="1.8"/>',
+  ovni: '<path d="M8 10a4 4.5 0 0 1 8 0z"/><ellipse cx="12" cy="12" rx="9.5" ry="3"/><path class="n" d="M8 16.5l-2 4.5M12 17v4M16 16.5l2 4.5"/>',
+  drinque: '<path d="M4 4h16l-8 9z"/><path class="n" d="M12 13v7M8 20.5h8M14 8l4-6"/>',
+  fita: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle class="n" cx="8" cy="11" r="2"/><circle class="n" cx="16" cy="11" r="2"/><path class="n" d="M7 19l1.5-3h7L17 19"/>',
+};
+// Ângulo (ou pulinho) de cada ícone de traço por batida.
+const giro = n => tema.miolo ? (n === "auto" ? 15 : null) : GIRO[n];   // sem personagem, só a hélice mexe
+const GIRO = { auto: 30, cool: 15, sun: 15, heat: 0, rain: 0 };
+let tema;
+const iconName = n => tema.troca?.[n] || n;
+function iconArt(name, f) {
+  if (tema.icones === "led") return `<path d="${ART_D[name][f % ART_D[name].length]}"/>`;
+  const g = giro(name);
+  return `<g transform="${g ? `rotate(${f * g % 360} 12 12)` : g !== null && f % 2 ? "translate(0 -1.5)" : "translate(0 0)"}">${TRACO[iconName(name)]}</g>`;
+}
+const pixel = (name, rate = 3) => `<svg class="${tema.icones === "led" ? "px" : "vi"} ic" viewBox="0 0 ${tema.icones === "led" ? "11 11" : "24 24"}" aria-hidden="true" data-px="${name}" data-rate="${rate}" data-run="1">${iconArt(name, 0)}</svg>`;
+function setPixel(svg, name, run, rate) {
+  if (svg.dataset.px !== name) { svg.dataset.px = name; svg._f = 0; svg.innerHTML = iconArt(name, 0); }
+  svg.dataset.run = run ? 1 : 0; if (rate) svg.dataset.rate = rate;
+}
+function stepIcon(s, f) {
+  if (s._f === f) return; s._f = f;
+  const n = s.dataset.px;
+  if (tema.icones === "led") s.firstChild.setAttribute("d", ART_D[n][f % ART_D[n].length]);
+  else s.firstChild.setAttribute("transform", giro(n) ? `rotate(${f * giro(n) % 360} 12 12)` : `translate(0 ${giro(n) !== null && f % 2 ? -1.5 : 0})`);
+}
+// Números: pontos de LED, sete segmentos ou a letra do tema.
+const SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg", "-": "g" };
+const SEG_D = { a: "M3 1h6", b: "M10.5 2.5v6", c: "M10.5 11.5v6", d: "M3 19h6", e: "M1.5 11.5v6", f: "M1.5 2.5v6", g: "M3 10h6" };
+function number(str, box) {
+  if (tema.numeros === "led") return digits(str, box);
+  if (tema.numeros !== "seg") return `<span class="tx">${str.replace("-", "–").replace(":", '<span class="sep">:</span>')}</span>`;
+  let x = 0, out = "";
+  for (const c of str) {
+    if (SEG[c]) { out += `<g transform="translate(${x} 0)">${box ? `<path d="${Object.values(SEG_D).join("")}" stroke="var(--off-dot)"/>` : ""}<path d="${[...SEG[c]].map(s => SEG_D[s]).join("")}"/></g>`; x += 15; }
+    else { out += c === ":" ? `<path class="sep" d="M${x + 1} 6.5v.1M${x + 1} 13.5v.1"/>` : c === "," ? `<path d="M${x - 1} 19v.1"/>` : `<circle cx="${x + 2}" cy="3" r="2" stroke-width="1.5"/>`; x += c === "," ? 2 : 5; }
+  }
+  return `<svg class="seg" viewBox="0 0 ${x - 2} 20" preserveAspectRatio="xMinYMid meet" aria-label="${str}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${out}</svg>`;
+}
+/* A cara, em traço: olhos e boca mudam com o brilho. (0,0) é o meio do rosto. */
+const OLHOS = {
+  open: (x, y) => `<ellipse class="f" cx="${-14 + x}" cy="${-5 + y}" rx="4" ry="5.5"/><ellipse class="f" cx="${14 + x}" cy="${-5 + y}" rx="4" ry="5.5"/>`,
+  shut: () => '<path class="s" d="M-20-4q6 5 12 0M8-4q6 5 12 0"/>', half: () => '<path class="s" d="M-20-7h12M8-7h12"/><circle class="f" cx="-14" cy="-3" r="3.5"/><circle class="f" cx="14" cy="-3" r="3.5"/>',
+  glad: () => '<path class="s" d="M-20-3q6-9 12 0M8-3q6-9 12 0"/>', gone: () => '<path class="s" d="M-19-9l9 9M-10-9l-9 9M10-9l9 9M19-9l-9 9"/>',
+};
+const BOCAS = { sleep: '<circle class="s" cx="0" cy="12" r="3"/>', flat: '<path class="s" d="M-6 12h12"/>', smile: '<path class="s" d="M-9 9q9 9 18 0"/>', laugh: '<path class="f" d="M-12 7h24c0 15-24 15-24 0z"/>', gone: '<path class="s" d="M-8 14q8-7 16 0"/>' };
+const ZES = '<path class="s" style="stroke-width:3" d="M26-30h9l-9 10h9"/>';
+const mood = l => l.gone ? ["gone", "gone"] : !l.on ? ["shut", "sleep"] : l.b < 20 ? ["half", "flat"] : l.b > 75 ? ["glad", "laugh"] : ["open", "smile"];
+function faceArt(l, look, blink) {
+  if (tema.miolo) return tema.miolo(l.gone || !l.on ? null : l.b);
+  const [e, m] = mood(l), off = !l.on && !l.gone, eye = look && l.on ? "open" : blink && l.on && !l.gone ? "shut" : e, [x, y] = look || [0, 0];
+  if (tema.rosto === "led") return `<path class="f" transform="translate(-32.5 -25) scale(5)" d="${facePath(l, look, blink, beatNo)}"/>`;
+  return (OLHOS[eye](x * 4, y * 3) + BOCAS[m]) + (off && (beatNo >> 2) % 2 ? ZES : "");
+}
+/* ================= temas =================
+ * raio: um pedaço do anel do dimmer, desenhado no alto (x=100, y de 10 a 36) e girado em volta da lâmpada.
+ * corpo: o personagem (centro 100,100); class="core" pega a cor da lâmpada. rosto: onde fica a cara e o tamanho.
+ * pose: como o corpo reage ao brilho (0 a 1). troca: ícones próprios. O som de cada um está em KITS. */
+const bola = r => `<circle class="core" cx="100" cy="100" r="${r}"/>`, forma = d => `<path class="ray shape" d="${d}"/>`;
+const numero = (b, tam, y, cor) => `<text y="${y}" font-size="${tam}"${cor ? ` style="--fc:${cor}"` : ""}>${b}</text>`;
+const DESLIGADO = '<path class="s" d="M0-17V-2M-10-11a15 15 0 1 0 20 0"/>';
+/* temas extras: js */
+const TEMAS = {
+  led: { nome: "LED", icones: "led", numeros: "led", rosto: "led", cor: "#0c0e12",
+    raio: () => '<line class="ray" x1="100" y1="36" x2="100" y2="12"/>', corpo: bola(44) },
+  /* temas extras: temas */
+  espaco: { nome: "Espaço", numeros: "seg", cor: "#05060f", troca: { jantar: "ovni", cinema: "foguete" },
+    raio: i => i % 2 ? '<circle class="ray shape" cx="100" cy="24" r="3.5"/>' : forma("M100 10l3.5 10.5L114 24l-10.5 3.5L100 38l-3.5-10.5L86 24l10.5-3.5z"),
+    corpo: bola(40) + '<g fill="#000" fill-opacity=".14"><circle cx="78" cy="80" r="7"/><circle cx="122" cy="121" r="9"/><circle cx="118" cy="74" r="4"/><circle cx="76" cy="122" r="4"/></g><path d="M61 112C20 138 52 141 104 119 160 95 178 68 137 84" fill="none" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/>', rosto: [100, 96, .85] },
+  vinil: { nome: "Vinil", cor: "#e9d5ae", troca: { jantar: "drinque", cinema: "fita" },
+    raio: i => forma(i % 5 ? "M98 22h4v14h-4z" : "M96.5 12h7v24h-7z"),
+    // O brilho do disco anda um pouquinho por batida quando a luz está acesa.
+    corpo: '<circle cx="100" cy="100" r="54" fill="#1d120c"/><g fill="none" stroke="#49301f" stroke-width="1.5"><circle cx="100" cy="100" r="49"/><circle cx="100" cy="100" r="44"/><circle cx="100" cy="100" r="39"/></g><path class="gira" d="M100 100L88 48a54 54 0 0 1 24 0zM100 100l12 52a54 54 0 0 1-24 0z" fill="#fff" fill-opacity=".16"/>' + bola(32), rosto: [100, 99, .72] },
+  // Daqui para baixo, sem personagem: miolo(b) desenha o centro; b é o brilho de 1 a 100, ou null apagada.
+  hud: { nome: "Interface", cor: "#02090f",
+    raio: i => forma(i % 5 ? "M99 18h2v14h-2z" : "M98.5 10h3v22h-3zM96 5h8v2h-8z"),
+    corpo: '<circle class="lin" cx="100" cy="100" r="54" stroke-width="1"/><circle class="acc" cx="100" cy="100" r="48" stroke-width="3" stroke-dasharray="55 20.4" transform="rotate(8 100 100)"/><path class="lin" d="M100 38v14M100 148v14M38 100h14M148 100h14" stroke-width="1.5"/>',
+    miolo: b => b ? numero(b, 42, 13, "#d8f6ff") : DESLIGADO },
+  lunar: { nome: "Lunar", cor: "#d9dee3",
+    raio: () => '<rect class="ray shape" x="97.5" y="15" width="5" height="18" rx="2.5"/>',
+    corpo: '<circle cx="100" cy="100" r="54" fill="#fff"/><circle class="core" cx="100" cy="100" r="46"/><circle cx="100" cy="100" r="36" fill="#f4f6f8"/>',
+    miolo: b => b ? numero(b, 36, 12, "#20262d") : DESLIGADO },
+  neon: { nome: "Neon", cor: "#0c0616", modos: NEON,
+    raio: () => '<g class="ray"><rect x="95.5" y="11" width="9" height="24" rx="4.5"/><rect class="fio" x="98.7" y="15" width="2.6" height="16" rx="1.3" fill="#fff"/></g>',
+    corpo: '<g fill="none"><circle class="acc" cx="100" cy="100" r="51" stroke-width="12" stroke-opacity=".2"/><circle class="acc" cx="100" cy="100" r="51" stroke-width="5"/><circle cx="100" cy="100" r="41" stroke="#22e6ff" stroke-width="8" stroke-opacity=".18"/><circle cx="100" cy="100" r="41" stroke="#22e6ff" stroke-width="2.5"/></g>',
+    miolo: b => b ? numero(b, 36, 13, "#fff0fb") : DESLIGADO },
+  // As bolas crescem junto com a luz.
+  acido: { nome: "Ácido", cor: "#08080d", modos: NEON,
+    raio: i => `<circle class="ray shape" cx="100" cy="23" r="${(2.5 + i * .19).toFixed(2)}"/>`,
+    corpo: bola(53), miolo: b => b ? numero(b, 46, 16) : DESLIGADO },
+  // Botão de volume: o risco aponta para o brilho.
+  grafite: { nome: "Grafite", cor: "#151516",
+    raio: () => forma("M91.5 20h17v5h-17z"),
+    corpo: '<circle cx="100" cy="100" r="55" fill="var(--surface-2)"/><circle class="lin" cx="100" cy="100" r="55" stroke-width="1.5"/>',
+    miolo: b => b ? `<path d="M0-49v13" stroke="var(--lc)" stroke-width="5" stroke-linecap="round" transform="rotate(${(-150 + b * 3).toFixed(0)})"/>${numero(b, 34, 12, "#f1f1f0")}` : DESLIGADO },
+  // Copo de luz: enche conforme o brilho.
+  areia: { nome: "Areia", cor: "#e6ddd0",
+    raio: () => '<circle class="ray shape" cx="100" cy="24" r="4"/>',
+    corpo: '<circle cx="100" cy="100" r="52" fill="var(--surface-2)"/>',
+    miolo: b => { if (!b) return DESLIGADO; const y = 52 - 1.04 * b, x = Math.sqrt(Math.max(0, 2704 - y * y)); return `<path fill="var(--lc)" d="M${-x.toFixed(1)} ${y.toFixed(1)}A52 52 0 ${b > 50 ? 1 : 0} 0 ${x.toFixed(1)} ${y.toFixed(1)}z"/>${numero(b, 34, 12)}`; } },
+};
+const TEMA = "casa.tema";
+let shown = "home";           // home (Geral), map, ac ou "c:" + cômodo
+let temaId = store.get(TEMA); if (!TEMAS[temaId]) temaId = "led";
+tema = TEMAS[temaId];
+const temaClasse = () => "t-" + temaId;
+const rostoG = t => { const [x, y, s] = Array.isArray(t.rosto) ? t.rosto : t.miolo ? [100, 100, 1] : [100, 98, 1]; return `<g class="face" transform="translate(${x} ${y}) scale(${s})">`; };
+const personagem = t => `<g class="body">${t.corpo}${rostoG(t)}</g></g>`;
+function vestir(id) {
+  temaId = id; tema = TEMAS[id]; store.set(TEMA, id);
+  document.body.className = shape + " " + temaClasse() + (tema.miolo ? " semrosto" : "");
+  document.querySelector('meta[name="theme-color"]').content = tema.cor;
+  if (pronto) { render(); renderAcs(); setView(shown); }
+  sfx.scene(0);
+}
+function abrirTemas() {
+  const bg = document.createElement("div"); bg.className = "sheet-bg theme-bg";
+  const guarda = tema;
+  bg.innerHTML = `<div class="sheet themes" role="dialog" aria-label="Escolher tema"><h2>Tema<button>Pronto</button></h2><div class="themes-grid">${Object.entries(TEMAS).map(([id, t]) => {
+    tema = t;
+    const cara = faceArt({ on: true, b: 60 }, null, false);
+    return `<button class="th t-${id} on" data-tema="${id}" aria-pressed="${t === guarda}" style="--lc:#ffb02e"><svg viewBox="35 40 130 124">${personagem(t).replace(/(<g class="face"[^>]*>)/, "$1" + cara)}</svg><span>${t.nome}</span></button>`;
+  }).join("")}</div></div>`;
+  tema = guarda;
+  bg.onclick = e => {
+    const b = e.target.closest("[data-tema]");
+    if (b) { vestir(b.dataset.tema); bg.querySelectorAll("[data-tema]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); }
+    else if (e.target === bg || e.target.closest("h2 button")) { sfx.tap(); bg.remove(); }
+  };
+  document.body.append(bg);
+}
+
+let beatNo = 0, idleSince = Date.now();
+addEventListener("pointerdown", () => { idleSince = Date.now(); }, true);
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+setInterval(() => {
+  if (document.hidden || still.matches) return;
+  beatNo++;
+  if (Date.now() - idleSince > 90000 && beatNo % 8) return;
+  const root = shown === "ac" ? acView : shown === "map" ? null : grid; if (!root) return;
+  for (const s of root.querySelectorAll('[data-run="1"]')) {
+    stepIcon(s, Math.floor(beatNo / s.dataset.rate));
+  }
+  for (const el of root.querySelectorAll(".dimmer")) el._face?.();
+  if (beatNo % 4 === 0) for (const s of root.querySelectorAll(".sep")) s.style.opacity = beatNo % 8 ? 1 : .25;
+}, 250);
+
+/* ---------- arrumação da tela, guardada neste aparelho ---------- */
+function loadLayout() {
+  // O endereço antigo (porta 8123) manda a arrumação daquele aparelho no #.
+  const old = location.hash.match(/^#layout=(.+)/);
+  if (old) {
+    if (!store.get(LAYOUT)) try { store.set(LAYOUT, JSON.parse(decodeURIComponent(old[1]))); } catch {}
+    history.replaceState(null, "", location.pathname);
+  }
+  const saved = store.get(layoutKey());
+  if (Array.isArray(saved) && saved.length) {
+    widgets = saved.filter(w => SIZES[w.type]?.includes(w.size) && (PLANTA || w.type !== "map") && (!comodo || w.type !== "master")).map(w => W(w.type, w.size, w.ref));
+    if (widgets.length) return;
+  }
+  if (comodo) { widgets = arrumaComodo(); return; }
+  const first = luzes()[0];
+  if (shape !== "wide") {
+    widgets = [W("clock", "1x1"), W("master", "1x1")];
+    if (shape === "tall") widgets.push(W("scenes", "2x1"));
+    if (first) widgets.push(W("dimmer", "2x2", first));
+    widgets.push(W("acs", "2x2"));
+    if (shape === "low") widgets.push(W("scenes", "2x1"));   // cai embaixo do relógio
+    if (PLANTA && shape === "tall" && innerWidth >= 600) widgets.push(W("map", "2x2"));
+    return;
+  }
+  widgets = [W("clock"), W("scenes"), W("master"), ...(PLANTA ? [W("map")] : [])];
+  if (first) widgets.push(W("dimmer", "2x2", first), W("acs", "1x2"));
+}
+/* Arrumação de fábrica de cada cômodo, montada com o que existe nele. Apagar tudo fica só no Geral. */
+function arrumaComodo() {
+  const [luz, ...mais] = luzes(), ar = aresDaqui(), ap = aparelhosDaqui(), w = [], poe = (t, ...x) => (PLANTA || t !== "map") && w.push(W(t, ...x));   // sem planta, sem mapa
+  if (luz) {
+    if (shape === "wide") { poe("clock", "2x1"); poe("scenes", "3x1"); poe("dimmer", "2x2", luz); if (ar[0]) poe("ac", "2x2", ar[0]); }
+    else if (shape === "tall") { poe("clock", "1x1"); poe(ar.length ? "acs" : "map", "1x1"); poe("scenes", "2x1"); poe("dimmer", "2x2", luz); }
+    else { poe("dimmer", "2x2", luz); poe("scenes", "2x1"); poe("clock", "2x1"); }
+    for (const l of shape === "low" ? mais.slice(0, 2) : mais) poe("dimmer", "1x1", l);
+    if (shape === "low" && ar.length) poe("acs", "2x1");
+  } else if (ar.length > 1) {
+    if (shape === "wide") { for (const a of ar.slice(0, 2)) poe("ac", "2x3", a); poe("clock", "1x1"); poe("map", "1x2"); }
+    else if (shape === "tall") { poe("clock", "2x1"); for (const a of ar) poe("ac", "2x3", a); }
+    else for (const a of ar.slice(0, 2)) poe("ac", "3x2", a);
+  } else if (ar.length) {
+    if (shape === "wide") { poe("ac", "3x3", ar[0]); poe("clock", "2x1"); poe("map", "2x2"); }
+    else if (shape === "tall") { poe("clock", "2x1"); poe("ac", "2x3", ar[0]); poe("map", "2x2"); }
+    else { poe("ac", "4x2", ar[0]); poe("clock", "2x1"); poe("map", "2x1"); }
+  } else if (shape === "wide") { poe("map", "3x3"); poe("clock", "2x1"); }
+  else if (shape === "tall") poe("clock", "2x1");
+  else { poe("map", "3x2"); }
+  for (const k of ap) poe("aparelho", shape === "low" ? luz || ar.length ? "2x1" : "3x2" : "2x2", k);
+  if (shape === "tall" && !luz && !ar.length) poe("map", "2x2");
+  return w;
+}
+const saveLayout = () => store.set(layoutKey(), widgets.map(({ type, size, ref }) => ({ type, size, ref })));
+
+/* ================= planta ================= */
+function geometry(turn) {
+  const shapes = Object.entries(PLANTA.pedacos).map(([id, poly]) => {
+    const p = poly.map(turn);
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+    const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    return { id, box, d: "M" + p.map(q => q.join(" ")).join("L") + "Z", cx: (box[0] + box[2]) / 2, cy: (box[1] + box[3]) / 2, r: Math.hypot(box[2] - box[0], box[3] - box[1]) * .6 };
+  });
+  const lo = k => Math.min(...shapes.map(s => s.box[k])) - 20, hi = k => Math.max(...shapes.map(s => s.box[k])) + 20;
+  return { shapes, vb: `${lo(0)} ${lo(1)} ${hi(2) - lo(0)} ${hi(3) - lo(1)}` };
+}
+let LYING, STANDING;          // deitada e em pé; usaConfig() preenche
+const luzesDaPlanta = room => Object.keys(lights).filter(k => COMODOS[areas[k]]?.planta.includes(room)).sort((a, b) => posLuz(a) - posLuz(b));
+const lightForRoom = room => { const ls = luzesDaPlanta(room).map(k => lights[k]); return ls.find(l => l.on) || ls[0]; };
+const nomeDaPlanta = room => Object.values(COMODOS).find(c => c.planta.includes(room))?.curto || "";
+
+const NS = "http://www.w3.org/2000/svg";
+function planSVG(svg, big, pe) {
+  const { shapes, vb } = pe || big && shape === "tall" ? STANDING : LYING;
+  svg.setAttribute("viewBox", vb);
+  svg.innerHTML = "";
+  for (const s of shapes) {
+    const g = document.createElementNS(NS, "g");
+    g.innerHTML = `<path class="plan-room ${PLANTA.fora?.includes(s.id) ? "out" : ""}" d="${s.d}" data-room="${s.id}"/>` + (lightForRoom(s.id) ? `<g data-glow="${s.id}" pointer-events="none"><path class="plan-glow" d="${s.d}"/>${tema.miolo ? "" : `<g class="plan-face on" transform="translate(${s.cx} ${s.cy - (big ? 46 : 2)}) scale(${big ? .95 : 1.3})"><g class="face" style="--fc:var(--ink)">${OLHOS.open(0, 0)}${BOCAS.smile}</g></g>`}</g>` : "");
+
+    if (big && lightForRoom(s.id)) g.insertAdjacentHTML("beforeend", `<text class="lbl" x="${s.cx}" y="${s.cy + 8}" data-lbl="${s.id}">${esc(nomeDaPlanta(s.id))}</text>`);
+    svg.append(g);
+  }
+  const aqui = !big && COMODOS[comodo]?.planta;   // onde fica o cômodo aberto
+  if (aqui?.length) {
+    const g = document.createElementNS(NS, "g");
+    g.innerHTML = shapes.filter(s => aqui.includes(s.id)).map(s => `<path class="plan-aqui" d="${s.d}"/>`).join("");
+    svg.append(g);
+  }
+  if (big) svg.onclick = e => {
+    const room = e.target.dataset?.room, ids = room ? luzesDaPlanta(room).filter(k => !lights[k].gone) : [];
+    if (!ids.length) return;
+    const acesa = ids.some(k => lights[k].on);
+    for (const k of ids) if (lights[k].on === acesa) setLight(k, { on: !acesa });
+    acesa ? sfx.off() : sfx.on();
+  };
+}
+function paintPlans() {
+  document.querySelectorAll("[data-glow]").forEach(c => {
+    const l = lightForRoom(c.dataset.glow);
+    c.setAttribute("display", l?.on ? "" : "none");
+    if (l?.on) c.firstChild.setAttribute("fill", l.color);
+  });
+  document.querySelectorAll("[data-lbl]").forEach(t => t.classList.toggle("on", !!lightForRoom(t.dataset.lbl)?.on));
+}
+
+/* ================= widget: interruptor dimmer ================= */
+const RAYS = 26, SWEEP = 300;           // 300° de arco, abertura embaixo
+function dimmerWidget(el, id) {
+  const l = lights[id];
+  el.classList.add("dimmer");
+  el.setAttribute("role", "slider");
+  el.setAttribute("aria-label", nomeLuz(id));
+  el.setAttribute("aria-valuemin", 0); el.setAttribute("aria-valuemax", 100);
+  el.tabIndex = 0;
+  let rays = "";
+  for (let i = 0; i < RAYS; i++) {
+    const a = -SWEEP / 2 + (SWEEP / (RAYS - 1)) * i;
+    rays += `<g transform="rotate(${a.toFixed(2)} 100 100)">${tema.raio(i)}</g>`;
+  }
+  el.innerHTML = `
+    ${l.rgb ? `<button class="color-dot" aria-label="Trocar cor"></button>` : ""}
+    <svg viewBox="0 0 200 200">
+      ${rays}
+      <g class="core-g">${personagem(tema)}</g>
+    </svg>
+    <div class="d-meta"><span class="d-name">${esc(nomeLuz(id))}</span><span class="d-pct"></span></div>
+    <button class="d-pw" aria-label="Ligar ou desligar ${esc(nomeLuz(id))}">${pixel("power")}</button>`;
+
+  el.querySelectorAll(".ray").forEach((r, i) => r.style.setProperty("--i", i));
+  const svg = el.querySelector("svg");
+  let look = null, shut = 0, drawn = "";
+  el._face = () => {
+    if (!shut && Math.random() < .04) shut = 1; else shut = 0;
+    const d = faceArt(l, look, shut);
+    if (d !== drawn) el.querySelector(".face").innerHTML = drawn = d;
+    if (l.on) el.querySelector(".gira")?.setAttribute("transform", `rotate(${beatNo * 12 % 360} 100 100)`);
+  };
+  const update = () => {
+    const lit = l.on ? Math.max(1, Math.round((l.b / 100) * RAYS)) : 0;
+    el.querySelectorAll(".ray").forEach((r, i) => {
+      r.classList.toggle("lit", i < lit);
+      r.classList.toggle("edge", l.on && i === lit - 1);
+    });
+    el.style.setProperty("--lc", l.color);
+    el.style.setProperty("--level", l.on ? l.b / 100 : 0);
+    el.classList.toggle("on", l.on);
+    el.classList.toggle("gone", !!l.gone);
+    el.querySelector(".d-pct").textContent = l.gone ? "Sem sinal" : l.on ? l.b + "%" : "Desligada";
+    if (tema.pose) el.querySelector(".body").setAttribute("transform", tema.pose(l.on ? l.b / 100 : 0));
+    el._face();
+    el.setAttribute("aria-valuenow", l.on ? l.b : 0);
+  };
+  el._update = update;
+  update();
+
+  // Toque no círculo = brilho daquele ponto. Arrastar em volta = gira. Ligar e desligar fica no botão do canto.
+  let g = null;
+  const angleToB = (x, y) => {
+    const r = svg.getBoundingClientRect();
+    let a = Math.atan2(x - (r.left + r.width / 2), -(y - (r.top + r.height / 2))) * 180 / Math.PI;
+    a = Math.max(-SWEEP / 2, Math.min(SWEEP / 2, a));
+    return Math.round(((a + SWEEP / 2) / SWEEP) * 100);
+  };
+  el.addEventListener("pointerdown", e => {
+    if (state.editing || l.gone || !online || e.target.closest("button")) { if (!state.editing && (l.gone || !online)) toast(online ? `${l.name} está sem sinal` : "Sem conexão com o Home Assistant"); return; }
+    el.setPointerCapture(e.pointerId);
+    g = { x: e.clientX, y: e.clientY, drag: false };
+  });
+  el.addEventListener("pointermove", e => {
+    if (!g) return;
+    if (!g.drag && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) { g.drag = true; el.classList.add("dragging"); }
+    if (g.drag) {
+      let b = angleToB(e.clientX, e.clientY);
+      if (l.on && Math.abs(b - l.b) > 60) b = l.b > 50 ? 100 : 0;   // não pula pela abertura de baixo
+      const r = svg.getBoundingClientRect();
+      look = [Math.sign(Math.round((e.clientX - r.left - r.width / 2) / r.height * 4)), Math.sign(Math.round((e.clientY - r.top - r.height / 2) / r.height * 4))];
+      if (l.on ? b === l.b : b <= 0) return el._face();
+      const step = () => l.on ? Math.max(1, Math.round(l.b / 100 * RAYS)) : 0, before = step();
+      setLight(id, b <= 0 ? { on: false } : { on: true, b });
+      if (step() !== before) l.on ? sfx.tick(l.b / 100) : sfx.off();
+    }
+  });
+  const end = cancelled => {
+    if (!g) return;
+    if (!g.drag && !cancelled) {
+      const r = svg.getBoundingClientRect(), d = Math.hypot(g.x - r.left - r.width / 2, g.y - r.top - r.height / 2) / (Math.min(r.width, r.height) / 2);
+      if (d > .1 && d < 1.1) {   // bem no centro não há ângulo; fora do círculo não é o dimmer
+        const antes = l.on, b = Math.max(1, angleToB(g.x, g.y));
+        setLight(id, { on: true, b });
+        antes ? sfx.tick(b / 100) : sfx.on();
+      }
+    }
+    el.classList.remove("dragging");
+    g = null; look = null; el._face();
+  };
+  el.addEventListener("pointerup", () => end(false));
+  el.addEventListener("pointercancel", () => end(true));
+  el.addEventListener("keydown", e => {
+    if (state.editing) return;
+    const d = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+    if (d) { setLight(id, { on: true, b: Math.max(1, Math.min(100, l.b + d)) }); e.preventDefault(); }
+    if (e.key === "Enter" || e.key === " ") { setLight(id, { on: !l.on }); e.preventDefault(); }
+  });
+  el.querySelector(".d-pw").addEventListener("click", () => {
+    if (state.editing) return;
+    setLight(id, { on: !l.on }); l.on ? sfx.on() : sfx.off();
+  });
+  el.querySelector(".color-dot")?.addEventListener("click", () => {
+    if (state.editing) return;
+    const opts = PALETTE.filter(p => canShow(l, p));
+    sfx.tick(.6);
+    paint(id, opts[(opts.findIndex(p => isColor(l, p)) + 1) % opts.length]);
+  });
+}
+
+/* ================= outros widgets ================= */
+const WX = {
+  sunny: ["Ensolarado", "sun"], "clear-night": ["Céu limpo", "noite"],
+  partlycloudy: ["Parcialmente nublado", "cloud"], cloudy: ["Nublado", "cloud"], fog: ["Neblina", "cloud"], windy: ["Ventando", "cloud"], "windy-variant": ["Ventando", "cloud"],
+  rainy: ["Chuva", "rain"], pouring: ["Chuva forte", "rain"], lightning: ["Trovoada", "rain"], "lightning-rainy": ["Temporal", "rain"], hail: ["Granizo", "rain"], snowy: ["Neve", "rain"], "snowy-rainy": ["Neve e chuva", "rain"],
+};
+function clockWidget(el) {
+  el.classList.add("clock");
+  el.innerHTML = `<div><div class="time"></div><div class="date"></div></div>
+    <div class="wx"></div>`;
+  const tick = () => {
+    const d = new Date();
+    const now = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), box = el.querySelector(".time");
+    if (box.dataset.t !== now) {
+      box.dataset.t = now; box.innerHTML = number(now, true);
+    }
+    el.querySelector(".date").textContent = d.toLocaleDateString("pt-BR", shape === "wide" ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric", month: "long" });
+  };
+  el._update = () => {
+    const w = state.weather, [txt, ico] = WX[w?.s] || [];
+    const quadro = ico && pixel(ico, ico === "rain" ? 2 : 4);
+    const key = w && w.s + w.t; if (key === el._wx) return; el._wx = key;   // redesenhar à toa recomeça a animação
+    el.querySelector(".wx").innerHTML = txt && w.t != null ? `${quadro}<b>${Math.round(w.t)}°</b><span style="color:var(--muted);font-weight:500">${txt}</span>` : "";
+  };
+  el._update();
+  el._tick = tick;
+  tick();
+}
+
+const SCENES = [
+  { id: "manha",  label: "Manhã",  b: 100, color: "Fria" },
+  { id: "jantar", label: "Jantar", b: 45,  color: "Âmbar" },
+  { id: "cinema", label: "Cinema", b: 10,  color: "Azul" },
+  { id: "noite",  label: "Noite",  b: 5,   color: "Laranja" },
+];
+function scenesWidget(el) {
+  el.classList.add("scenes");
+  el.innerHTML = `<div class="w-label">Cenas</div><div class="scenes-list">${SCENES.map(s =>
+    `<button class="scene" data-scene="${s.id}" aria-pressed="false" style="--sc:${color(s.color).css}"><i>${pixel(s.id)}</i><span>${s.label}</span></button>`).join("")}</div>`;
+  el.querySelectorAll(".scene").forEach(b => b.onclick = () => { sfx.scene(SCENES.findIndex(x => x.id === b.dataset.scene)); runScene(b.dataset.scene); });
+  el._update = () => el.querySelectorAll(".scene").forEach(b => {
+    const on = state.scene === (comodo || "") + ":" + b.dataset.scene;
+    b.setAttribute("aria-pressed", String(on)); setPixel(b.querySelector(".ic"), b.dataset.scene, on);
+  });
+  el._update();
+}
+function runScene(id) {
+  const s = SCENES.find(x => x.id === id), p = color(s.color);
+  for (const k of luzes()) {   // no cômodo, a cena só mexe nas luzes dele
+    const l = lights[k];
+    if (l.gone) continue;
+    setLight(k, { on: true, b: s.b, ...(canShow(l, p) ? { c: p.k ? { k: p.k } : { hs: p.hs }, color: p.css } : {}) });
+  }
+  if (online) { state.scene = (comodo || "") + ":" + id; refresh(); }
+}
+
+const isColor = (l, p) => !!l.c && (p.k ? Math.abs((l.c.k || 0) - p.k) < 150 : !!l.c.hs && Math.abs(l.c.hs[0] - p.hs[0]) < 4 && Math.abs(l.c.hs[1] - p.hs[1]) < 6);
+function colorWidget(el, id) {
+  const l = lights[id], opts = PALETTE.filter(p => canShow(l, p));
+  el.innerHTML = `<span class="w-label">Cor · ${esc(nomeLuz(id))}</span><div class="swatches">${opts.map((p, i) =>
+    `<button class="sw" data-i="${i}" aria-label="${p.name}" style="--c:${p.css}"><i></i></button>`).join("")}</div>`;
+  el.querySelectorAll(".sw").forEach(b => b.onclick = () => { sfx.tick(b.dataset.i / opts.length); paint(id, opts[+b.dataset.i]); });
+  el._update = () => {
+    el.classList.toggle("gone", !!l.gone);
+    el.querySelectorAll(".sw").forEach((b, i) => b.setAttribute("aria-pressed", String(l.on && isColor(l, opts[i]))));
+  };
+  el._update();
+}
+
+function mapWidget(el, _, w) {
+  el.classList.add("mapw");
+  el.innerHTML = `<div class="hd"><span class="w-label">Planta</span><span class="open">Abrir mapa →</span></div><svg preserveAspectRatio="xMidYMid meet"></svg>`;
+  planSVG(el.querySelector("svg"), false, w.size === "1x2");
+  el.onclick = () => { if (!state.editing) { sfx.tab(); setView("map"); } };
+}
+
+function aparelhoWidget(el, k) {
+  const a = APARELHOS[k];
+  el.classList.add("apar");
+  el.innerHTML = `<span class="w-label">${esc(a.nome)}</span><div class="topo">${pixel(a.tipo)}<b></b></div><dl></dl>`;
+  el._update = () => {
+    const r = TIPOS[a.tipo](papel => { const st = outros[a.ents[papel]]?.state; return st == null || st === "unknown" || st === "unavailable" ? null : st; });
+    el.classList.toggle("alerta", !!r.alerta);
+    setPixel(el.querySelector(".ic"), a.tipo, !!r.anda);
+    el.querySelector(".topo b").textContent = r.estado;
+    el.querySelector("dl").innerHTML = el.classList.contains("h1") ? "" : r.linhas.filter(x => x[1] != null).map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join("");
+  };
+  el._update();
+}
+
+function masterWidget(el) {
+  el.classList.add("master");
+  el.innerHTML = `<div class="pw">${pixel("power")}</div><div class="count"></div>`;
+  el._update = () => {
+    const n = Object.values(lights).filter(l => l.on).length;
+    el.querySelector(".count").innerHTML = n ? `Apagar tudo<small>${n} ${n === 1 ? "luz acesa" : "luzes acesas"}</small>` : `Tudo apagado<small>toque para acender</small>`;
+    el.classList.toggle("lit", n > 0);
+  };
+  el.onclick = () => {
+    if (state.editing) return;
+    const any = Object.values(lights).some(l => l.on);
+    any ? sfx.off() : sfx.on();
+    for (const [k, l] of Object.entries(lights)) if (!l.gone && l.on === any) setLight(k, { on: !any });
+  };
+  el._update();
+}
+
+const BUILD = { dimmer: dimmerWidget, clock: clockWidget, scenes: scenesWidget, color: colorWidget, map: mapWidget, master: masterWidget, ac: acWidget, aparelho: aparelhoWidget, acs: acsWidget };
+const NAMES = { dimmer: "Interruptor", clock: "Relógio e clima", scenes: "Cenas", color: "Cor", map: "Planta", master: "Apagar tudo", acs: "Lista de ares", ac: "Ar completo", aparelho: "Aparelho" };
+
+/* ================= grade e modo edição ================= */
+const grid = document.getElementById("grid");
+function render() {
+  grid.innerHTML = "";
+  for (const w of widgets) {
+    if (w.ref && !(lights[w.ref] || acs[w.ref] || APARELHOS[w.ref])) continue;   // aparelho que não existe mais no HA
+    const [cw, ch] = w.size.split("x").map(Number);
+    const el = document.createElement("div");
+    el.className = `w w${cw} h${ch}`;
+    el.dataset.id = w.id;
+    BUILD[w.type](el, w.ref, w);
+    el.insertAdjacentHTML("beforeend", `<div class="w-tools"><button class="tool rm" aria-label="Remover">×</button>${SIZES[w.type].length > 1 ? `<button class="tool size" aria-label="Mudar tamanho">${w.size.replace("x", "×")}</button>` : ""}</div>`);
+    el.querySelector(".rm").onclick = () => { widgets = widgets.filter(x => x !== w); saveLayout(); render(); };
+    const sz = el.querySelector(".size");
+    if (sz) sz.onclick = () => { const s = SIZES[w.type]; w.size = s[(s.indexOf(w.size) + 1) % s.length]; saveLayout(); render(); };
+    grid.append(el);
+  }
+  refresh();
+}
+function refresh() {
+  grid.querySelectorAll(".w").forEach(el => el._update?.());
+  paintPlans(); refreshAcs(); document.body.style.setProperty("--amb", Object.values(lights).find(l => l.on)?.color || "");
+  const n = Object.values(lights).filter(l => l.on).length;
+  const total = Object.keys(lights).length;
+  app.classList.toggle("offline", !online);
+  document.getElementById("summary").textContent = !online ? "sem conexão" : !total ? "nenhuma luz no Home Assistant" : n ? `${n} de ${total} ${total === 1 ? "luz acesa" : "luzes acesas"}` : "tudo apagado";
+  const k = Object.values(acs).filter(a => acGet(a, "on")).length;
+  if (online && k) document.getElementById("summary").textContent += ` · ${k} ${k === 1 ? "ar ligado" : "ares ligados"}`;
+}
+
+// Arrastar para trocar widgets de lugar (só no modo edição)
+let lift = null;
+grid.addEventListener("pointerdown", e => {
+  if (!state.editing || e.target.closest(".w-tools")) return;
+  const el = e.target.closest(".w"); if (!el) return;
+  lift = { el, x: e.clientX, y: e.clientY, target: null };
+  el.classList.add("lifted"); el.setPointerCapture(e.pointerId);
+});
+grid.addEventListener("pointermove", e => {
+  if (!lift) return;
+  lift.el.style.transform = `translate(${(e.clientX - lift.x) / scale}px, ${(e.clientY - lift.y) / scale}px) scale(1.03)`;
+  lift.el.style.pointerEvents = "none";
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest(".w");
+  lift.el.style.pointerEvents = "";
+  if (lift.target !== t) { lift.target?.classList.remove("target"); lift.target = t && t !== lift.el ? t : null; lift.target?.classList.add("target"); }
+});
+const drop = () => {
+  if (!lift) return;
+  const { el, target } = lift; lift = null;
+  el.classList.remove("lifted"); el.style.transform = "";
+  if (target) {
+    const a = widgets.findIndex(w => w.id === el.dataset.id), b = widgets.findIndex(w => w.id === target.dataset.id);
+    [widgets[a], widgets[b]] = [widgets[b], widgets[a]];
+    sfx.tap(); saveLayout(); render();
+  }
+};
+grid.addEventListener("pointerup", drop);
+grid.addEventListener("pointercancel", drop);
+
+const editBtn = document.getElementById("editBtn"), themeBtn = document.getElementById("themeBtn");
+themeBtn.innerHTML = `<svg class="vi" viewBox="0 0 24 24">${TRACO.tema}</svg>`;
+themeBtn.onclick = () => { sfx.tap(); abrirTemas(); };
+const sndBtn = document.getElementById("sndBtn"), showSnd = () => sndBtn.setAttribute("aria-pressed", String(sfx.isOn()));
+sndBtn.onclick = () => { sfx.toggle(); showSnd(); toast(sfx.isOn() ? "Som ligado" : "Som desligado"); };
+showSnd();
+editBtn.onclick = () => {
+  sfx.tap();
+  state.editing = !state.editing;
+  editBtn.setAttribute("aria-pressed", state.editing);
+  editBtn.textContent = state.editing ? "Concluir" : "Editar";
+  document.getElementById("addBtn").hidden = !state.editing;
+  grid.classList.toggle("editing", state.editing);
+  if (state.editing && (shown === "map" || shown === "ac")) setView(base());
+};
+
+document.getElementById("addBtn").onclick = () => { sfx.tap(); openSheet(); };
+function openSheet() {
+  const bg = document.createElement("div");
+  bg.className = "sheet-bg";
+  const livre = (type, refs) => refs.filter(k => !widgets.some(w => w.type === type && w.ref === k));
+  const opts = [
+    ...livre("dimmer", luzes()).map(k => ({ type: "dimmer", ref: k, label: NAMES.dimmer, sub: nomeLuz(k) })),
+    ...livre("color", luzes().filter(k => lights[k].rgb || lights[k].white)).map(k => ({ type: "color", ref: k, label: NAMES.color, sub: nomeLuz(k) })),
+    ...livre("ac", aresDaqui()).map(k => ({ type: "ac", ref: k, label: NAMES.ac, sub: acs[k].name })),
+    ...livre("aparelho", aparelhosDaqui()).map(k => ({ type: "aparelho", ref: k, label: APARELHOS[k].nome, sub: "Estado" })),
+    ...["clock", ...(PLANTA ? ["map"] : []), ...(luzes().length ? ["scenes"] : []), ...(aresDaqui().length ? ["acs"] : []), ...(comodo ? [] : ["master"])].map(t => ({ type: t, label: NAMES[t], sub: SIZES[t].join(" · ").replaceAll("x", "×") })),
+  ];
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-label="Adicionar widget"><h2>Adicionar widget</h2><div class="sheet-grid">${
+    opts.map((o, i) => `<button data-i="${i}">${esc(o.label)}<small>${esc(o.sub)}</small></button>`).join("")}</div></div>`;
+  bg.onclick = e => {
+    const b = e.target.closest("[data-i]");
+    if (b) { sfx.tick(.7); const o = opts[+b.dataset.i]; widgets.push(W(o.type, null, o.ref)); saveLayout(); render(); }
+    if (b || e.target === bg) bg.remove();
+  };
+  document.body.append(bg);
+}
+
+/* ================= navegação ================= */
+const pill = document.getElementById("tabPill");
+const tabs = document.querySelector(".tabs"), backBtn = document.getElementById("backBtn"), VISTA = "casa.vista";
+let abas = [];
+// Geral, Mapa e um botão por área do HA que tenha alguma coisa para mostrar.
+function montaAbas() {
+  const tem = new Set([...Object.keys(lights), ...Object.keys(acs), ...Object.keys(outros)].map(id => areas[id]).filter(Boolean));
+  const cs = [...Object.keys(COMODOS).filter(c => tem.has(c)), ...[...tem].filter(c => !COMODOS[c]).sort()];
+  const novas = [["home", "Geral"], ...(PLANTA ? [["map", "Mapa"]] : []), ...cs.map(c => ["c:" + c, COMODOS[c]?.curto || c])];
+  if (JSON.stringify(novas) !== JSON.stringify(abas)) {
+    abas = novas;
+    tabs.querySelectorAll(".tab").forEach(t => t.remove());
+    tabs.insertAdjacentHTML("beforeend", abas.map(([v, n]) => `<button class="tab" role="tab" data-view="${esc(v)}" aria-selected="false">${esc(n)}</button>`).join(""));
+  }
+  if (!pronto) shown = store.get(VISTA) || "home";
+  if (shown !== "ac" && !abas.some(a => a[0] === shown)) shown = "home";
+  if (comodo && !cs.includes(comodo)) comodo = null;
+  if (shown.startsWith("c:")) comodo = shown.slice(2);
+}
+const base = () => comodo ? "c:" + comodo : "home";
+function setView(v) {
+  shown = v;
+  const alvo = v.startsWith("c:") ? v.slice(2) : v === "home" ? null : comodo;   // mapa e ar não trocam o cômodo de trás
+  if (alvo !== comodo) { comodo = alvo; if (pronto) { loadLayout(); render(); } }
+  if (v !== "ac" && pronto && store.get(VISTA) !== v) store.set(VISTA, v);   // reabre onde parou
+  const aba = v === "ac" ? base() : v;
+  let t = null;
+  tabs.querySelectorAll(".tab").forEach(x => { const sel = x.dataset.view === aba; x.setAttribute("aria-selected", String(sel)); if (sel) t = x; });
+  document.getElementById("board").hidden = v === "map" || v === "ac";
+  document.getElementById("mapview").hidden = v !== "map";
+  acView.hidden = v !== "ac"; backBtn.hidden = v !== "ac";
+  if (t) {
+    pill.style.left = t.offsetLeft + "px"; pill.style.width = t.offsetWidth + "px";
+    tabs.scrollLeft = t.offsetLeft - (tabs.clientWidth - t.offsetWidth) / 2;
+  }
+  if (v === "map") { planSVG(document.getElementById("bigPlan"), true); paintPlans(); }
+}
+tabs.onclick = e => { const t = e.target.closest(".tab"); if (!t) return; if (t.dataset.view !== shown) sfx.tab(); setView(t.dataset.view); };
+backBtn.onclick = () => { sfx.tab(); setView(base()); };
+
+// A tela sempre ocupa o aparelho inteiro: o formato muda a grade, a escala segura o tamanho mínimo de cada coisa.
+let scale = 1;
+const app = document.getElementById("app");
+function fit() {
+  const w = innerWidth, h = innerHeight, next = w < h * 1.1 ? "tall" : h < 500 ? "low" : "wide";
+  const [bw, bh] = next === "wide" ? [1280, 800] : next === "low" ? [740, 360] : w >= 600 ? [620, 1000] : [390, 660];
+  scale = Math.min(w / bw, h / bh);
+  app.style.setProperty("--s", scale);
+  app.style.setProperty("--cw", w / scale + "px");
+  app.style.setProperty("--ch", h / scale + "px");
+  const changed = next !== shape;
+  shape = next;
+  document.body.className = shape + " " + temaClasse() + (tema.miolo ? " semrosto" : "");
+  if (changed && pronto) { loadLayout(); render(); }
+  setView(shown);
+}
+addEventListener("resize", fit);
+fit();
+document.querySelector('meta[name="theme-color"]').content = tema.cor;
+document.fonts?.ready.then(() => setView(shown));
+setInterval(() => grid.querySelectorAll(".clock").forEach(el => el._tick?.()), 15000);
+
+addEventListener("keydown", e => { if (e.key === "Tab") document.documentElement.classList.add("teclado"); });
+addEventListener("pointerdown", () => document.documentElement.classList.remove("teclado"), true);
+
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Segredos: nunca versionar
+.env
+.env.*
+!.env.example
+*token
+*.token
+*credentials*
+*secret*
+secrets.yaml
+*.pem
+*.key
+*.ppk
+*.pfx
+*.p12
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+.ssh/
+.claude/
+
+# Compilados (saem dos fontes)
+*.exe
+*.scr
+*.msi
+*.apk
+*.idsig
+*.dll
+tablet/out/
+__pycache__/
+*.pyc
+node_modules/
+
+# Binarios grandes
+*.mp4
+*.mov
+*.3mf
+*.blend
+*.blend1
+*.zip
+*.tar
+
+# Sobras
+*.log
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini
+
+# Dados desta casa: ficam fora do repositorio
+casa.json
+
+# Atalho local para a instalacao do ATLAS
+/deploy.ps1
