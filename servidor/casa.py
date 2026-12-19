@@ -292,7 +292,9 @@ async def main():
 
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
-_cfg = CONFIG.read_bytes() if CONFIG.is_file() else b"{}"
+try: _cfg = CONFIG.read_bytes()
+except FileNotFoundError: _cfg = b"{}"
+except OSError as e: log.warning("sem acesso a %s, sigo sem planta e apelidos: %s", CONFIG, e); _cfg = b"{}"
 try: CFG = json.loads(_cfg)
 except ValueError as e: log.warning("%s ignorado: %s", CONFIG, e); CFG = {}
 VERSAO = hashlib.sha256((WEB / "index.html").read_bytes() + _cfg).hexdigest()[:12]
