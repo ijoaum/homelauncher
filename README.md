@@ -62,6 +62,18 @@ Sem `CASA_TOKEN`, o servidor procura o token num arquivo chamado `token`, na pas
 
 Copie [`casa.exemplo.json`](casa.exemplo.json) para `config/casa.json` e troque pelos seus cômodos. Os nomes em `comodos` são os das áreas do Home Assistant. Reinicie o servidor depois de mudar. Sem esse arquivo, tudo funciona, mas a aba Mapa não aparece.
 
+## Dentro do Home Assistant (experimental)
+
+Em vez do servidor, o painel pode rodar como integração personalizada. Não precisa de token: ele usa o login do Home Assistant, e cada conta só vê e controla o que pode.
+
+1. Rode `bash monta-integracao.sh` e copie `custom_components/homelauncher` para a pasta `custom_components` do Home Assistant.
+2. Reinicie o Home Assistant.
+3. Em **Configurações**, **Dispositivos e serviços**, adicione **HomeLauncher**.
+
+Ele aparece na barra lateral e, em tela cheia, em `http://IP-do-home-assistant:8123/homelauncher`. A planta é opcional: coloque o `casa.json` na pasta `homelauncher`, dentro da configuração do Home Assistant, e recarregue a integração.
+
+Para um tablet na parede, prefira entrar com uma conta que não seja de administrador: o login fica guardado no aparelho.
+
 ## App do tablet (opcional)
 
 App Android que só abre o painel em tela cheia. Ele usa `http://DASH_IP/casa/`, na porta 80.

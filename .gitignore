@@ -52,3 +52,6 @@ casa.json
 
 # Atalho local para a instalacao do ATLAS
 /deploy.ps1
+
+# Pagina copiada para dentro da integracao (monta-integracao.sh)
+custom_components/homelauncher/web/
