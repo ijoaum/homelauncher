@@ -1,8 +1,7 @@
 FROM python:3.13-alpine
 WORKDIR /app
 COPY servidor/casa.py ./
-COPY index.html web/
-COPY fonts web/fonts
+COPY custom_components/homelauncher/web web/
 ENV CASA_WEB=/app/web CASA_PORTA=8090 \
     PYTHONUNBUFFERED=1
 ENV CASA_CONFIG=/config/casa.json

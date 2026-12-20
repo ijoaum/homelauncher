@@ -1,0 +1,21 @@
+# Confere a integracao do jeito que o Home Assistant e o HACS exigem.
+name: integracao
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: topics license   # o repositorio ainda nao tem licenca; so a loja padrao do HACS exige

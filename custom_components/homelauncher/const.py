@@ -1,0 +1,25 @@
+DOMINIO = "homelauncher"
+ENDERECO = "/homelauncher"              # pagina em tela cheia, sem nada do Home Assistant em volta
+PAINEL = "homelauncher-painel"          # item da barra lateral; nao pode ter o mesmo nome da pagina
+CONFIG = "homelauncher/casa.json"       # opcional, dentro da pasta de configuracao do Home Assistant
+RECARREGOU = "homelauncher_recarregou"  # sinal interno
+PUBLICOS = ("light.", "climate.", "weather.")
+
+# Geladeira e lavadora (LG ThinQ), so para olhar: papel -> (dominio, finais do nome da entidade em portugues e ingles).
+APARELHOS = {
+    "geladeira": ("REFRIGERATOR", {
+        "porta": ("binary_sensor", ("_porta", "_door")),
+        "expresso": ("switch", ("_modo_expresso", "_express_mode", "_ice_plus")),
+        "resfriamento": ("switch", ("_resfriamento_expresso", "_express_cool")),
+        "filtro": ("sensor", ("_filtro_de_agua", "_water_filter"))}),
+    "lavadora": ("WASHER", {
+        "status": ("sensor", ("_status_atual", "_current_status")),
+        "falta": ("sensor", ("_tempo_restante", "_remaining_time")),
+        "ciclos": ("sensor", ("_ciclos", "_cycles"))}),
+}
+COMANDOS = {
+    "light": {"turn_on": {"brightness_pct", "color_temp_kelvin", "hs_color"}, "turn_off": set()},
+    "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},
+                "set_fan_mode": {"fan_mode"}, "set_swing_mode": {"swing_mode"},
+                "set_swing_horizontal_mode": {"swing_horizontal_mode"}},
+}

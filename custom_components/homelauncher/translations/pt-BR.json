@@ -1,0 +1,10 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HomeLauncher",
+        "description": "Adiciona o painel da casa à barra lateral e em tela cheia no endereço /homelauncher. Não precisa de token: ele usa o login do Home Assistant."
+      }
+    }
+  }
+}
