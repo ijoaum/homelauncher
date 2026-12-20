@@ -18,4 +18,4 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          ignore: topics   # so serve para busca no GitHub
+          ignore: topics license   # o repositorio ainda nao tem licenca; so a loja padrao do HACS exige
