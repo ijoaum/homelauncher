@@ -2,6 +2,7 @@ DOMINIO = "homelauncher"
 ENDERECO = "/homelauncher"              # pagina em tela cheia, sem nada do Home Assistant em volta
 PAINEL = "homelauncher-painel"          # item da barra lateral; nao pode ter o mesmo nome da pagina
 CONFIG = "homelauncher/casa.json"       # opcional, dentro da pasta de configuracao do Home Assistant
+RECARREGOU = "homelauncher_recarregou"  # sinal interno
 PUBLICOS = ("light.", "climate.", "weather.")
 
 # Geladeira e lavadora (LG ThinQ), so para olhar: papel -> (dominio, finais do nome da entidade em portugues e ingles).

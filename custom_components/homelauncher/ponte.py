@@ -9,10 +9,10 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
-from .const import APARELHOS, COMANDOS, DOMINIO, PUBLICOS
-
+from .const import APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ def assina(hass, connection, msg):
 
     if hass.data.get(DOMINIO) is None:
         return connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "HomeLauncher desligado")
-    soltar = [hass.bus.async_listen(EVENT_STATE_CHANGED, mudou)] + [
+    soltar = [hass.bus.async_listen(EVENT_STATE_CHANGED, mudou), async_dispatcher_connect(hass, RECARREGOU, retrato)] + [
         hass.bus.async_listen(e, registro) for e in
         (er.EVENT_ENTITY_REGISTRY_UPDATED, dr.EVENT_DEVICE_REGISTRY_UPDATED, ar.EVENT_AREA_REGISTRY_UPDATED)]
 
@@ -109,6 +109,8 @@ def valida(dom, srv, ent, dados):
 async def comando(hass, connection, msg):
     """So luz e ar. Quem decide se a pessoa pode mexer naquela entidade e o Home Assistant, pelo contexto dela."""
     dom, srv, ent, dados = msg["dominio"], msg["servico"], msg["entidade"], msg["dados"]
+    if hass.data.get(DOMINIO) is None:
+        return connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "HomeLauncher desligado")
     try:
         valida(dom, srv, ent, dados)
         await hass.services.async_call(dom, srv, {**dados, "entity_id": ent}, blocking=True, context=connection.context(msg))

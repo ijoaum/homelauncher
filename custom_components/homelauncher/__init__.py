@@ -13,14 +13,15 @@ from aiohttp import web
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from . import ponte
-from .const import CONFIG, DOMINIO, ENDERECO, PAINEL
+from .const import CONFIG, DOMINIO, ENDERECO, PAINEL, RECARREGOU
 
 log = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMINIO)
 AQUI = Path(__file__).parent
-WEB = AQUI / "web"           # index.html, fonts/ e fundos/, postos aqui pelo monta-integracao.sh
+WEB = AQUI / "web"           # index.html, fonts/ e fundos/, so no tema LarOS
 MARCA = "<script>"
 
 
@@ -82,6 +83,7 @@ async def async_setup_entry(hass, entry):
         hass, frontend_url_path=PAINEL, webcomponent_name="homelauncher-painel",
         module_url=f"{ENDERECO}/pagina/painel.js?v={pagina.versao}",
         sidebar_title="HomeLauncher", sidebar_icon="mdi:home-lightbulb", require_admin=False)
+    async_dispatcher_send(hass, RECARREGOU)      # telas abertas recebem a pagina e o casa.json novos
     return True
 
 

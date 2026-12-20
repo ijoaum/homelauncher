@@ -4,21 +4,44 @@ Painel da casa para o Home Assistant: luzes e ar-condicionado por cômodo, gelad
 
 Luzes, ares, aparelhos e cômodos aparecem sozinhos, com o nome e a área que têm no Home Assistant.
 
-> **Sem login:** quem estiver na sua rede de casa consegue abrir o painel e mexer nas luzes e nos ares. Não exponha o painel na internet.
+É uma integração personalizada do Home Assistant 2026.3 ou mais novo. Não precisa de token: ela usa o login do Home Assistant, e cada conta só vê e controla o que pode.
 
-## O que você precisa criar depois de clonar
+## Instalar
 
-Nada disto vem no repositório:
+Pelo HACS:
 
-| O quê | Para quê | Obrigatório |
-|---|---|---|
-| Token do Home Assistant | o servidor ler os estados e mandar comandos | Sim |
-| `tablet/.env` e `tablet/chave.jks` | gerar e assinar o app Android | Só se for gerar o app |
-| `casa.json` | planta, apelidos e ordem dos cômodos | Não |
+1. No HACS, abra o menu de três pontos e entre em **Repositórios personalizados**.
+2. Adicione `https://github.com/ijoaum/homelauncher` com o tipo **Integração** e baixe o **HomeLauncher**.
+3. Reinicie o Home Assistant.
+4. Em **Configurações**, **Dispositivos e serviços**, adicione **HomeLauncher**.
 
-Nunca coloque token, senha ou chave no código. O `.gitignore` já ignora esses arquivos.
+Sem HACS, copie `custom_components/homelauncher` para a pasta `custom_components` do Home Assistant e siga a partir do passo 3.
 
-## Instalar pela loja do LarOS
+O painel aparece na barra lateral e, em tela cheia, em `http://IP-do-home-assistant:8123/homelauncher`.
+
+Para um tablet na parede, entre com uma conta que não seja de administrador: o login fica guardado no aparelho.
+
+## Gestos
+
+| Gesto | O que faz |
+|---|---|
+| Deslizar para o lado | Troca de cômodo. No anel da lâmpada e na régua do ar, arrastar continua mudando o brilho e a temperatura |
+| Segurar no quadradinho de cor da lâmpada | Abre a paleta, com favoritas, sugeridas e a paleta completa |
+| Segurar num ar da lista | Abre temperatura, modo, vento e balanço daquele ar |
+
+Solte o dedo sem arrastar e o painel fica aberto. Arraste até uma opção e solte para aplicar e fechar. No computador, o botão direito também abre. As cores favoritas ficam guardadas em cada aparelho.
+
+## Planta e apelidos (opcional)
+
+Copie [`casa.exemplo.json`](casa.exemplo.json) para `homelauncher/casa.json`, dentro da pasta de configuração do Home Assistant, e troque pelos seus cômodos. Os nomes em `comodos` são os das áreas do Home Assistant. Depois de mudar, recarregue a integração. Sem esse arquivo, tudo funciona, mas a aba Mapa não aparece.
+
+## Servidor separado (modo antigo)
+
+A mesma página também roda fora do Home Assistant, num servidor próprio que usa um token.
+
+> **Sem login:** nesse modo, quem estiver na sua rede de casa consegue abrir o painel e mexer nas luzes e nos ares. Não exponha na internet.
+
+### Instalar pela loja do LarOS
 
 1. No LarOS, abra a **Loja** e entre em **Fontes**.
 2. Em **Adicionar loja**, use o nome `HomeLauncher` e o endereço `https://github.com/ijoaum/homelauncher/archive/refs/heads/main.zip`.
@@ -26,11 +49,9 @@ Nunca coloque token, senha ou chave no código. O `.gitignore` já ignora esses 
 
 O painel abre na porta 18590. A planta é opcional: coloque o `casa.json` na pasta `AppData/<id do app>/config` e reinicie o app.
 
-## Servidor
+### Com Docker
 
 Crie o token no Home Assistant: seu perfil, **Segurança**, **Tokens de acesso de longa duração**. Ele fica só no servidor e não vai para o navegador.
-
-Com Docker:
 
 ```sh
 docker build -t homelauncher .
@@ -43,7 +64,7 @@ docker run -d --name homelauncher -p 18590:8090 \
 
 Depois abra `http://IP-do-servidor:18590`.
 
-### Variáveis do servidor
+### Variáveis
 
 | Variável | O que é | Padrão sem Docker | Padrão na imagem |
 |---|---|---|---|
@@ -58,25 +79,11 @@ Depois abra `http://IP-do-servidor:18590`.
 
 Sem `CASA_TOKEN`, o servidor procura o token num arquivo chamado `token`, na pasta de `CREDENTIALS_DIRECTORY` (o `LoadCredential` do systemd preenche essa variável) ou em `/run/secrets`. Sem token em nenhum dos dois, ele não inicia.
 
-### Planta e apelidos
-
-Copie [`casa.exemplo.json`](casa.exemplo.json) para `config/casa.json` e troque pelos seus cômodos. Os nomes em `comodos` são os das áreas do Home Assistant. Reinicie o servidor depois de mudar. Sem esse arquivo, tudo funciona, mas a aba Mapa não aparece.
-
-## Dentro do Home Assistant (experimental)
-
-Em vez do servidor, o painel pode rodar como integração personalizada. Não precisa de token: ele usa o login do Home Assistant, e cada conta só vê e controla o que pode.
-
-1. Rode `bash monta-integracao.sh` e copie `custom_components/homelauncher` para a pasta `custom_components` do Home Assistant.
-2. Reinicie o Home Assistant.
-3. Em **Configurações**, **Dispositivos e serviços**, adicione **HomeLauncher**.
-
-Ele aparece na barra lateral e, em tela cheia, em `http://IP-do-home-assistant:8123/homelauncher`. A planta é opcional: coloque o `casa.json` na pasta `homelauncher`, dentro da configuração do Home Assistant, e recarregue a integração.
-
-Para um tablet na parede, prefira entrar com uma conta que não seja de administrador: o login fica guardado no aparelho.
+Nesse modo, o `casa.json` fica em `config/casa.json`. Reinicie o servidor depois de mudar.
 
 ## App do tablet (opcional)
 
-App Android que só abre o painel em tela cheia. Ele usa `http://DASH_IP/casa/`, na porta 80.
+App Android que só abre o painel do servidor separado em tela cheia. Ele usa `http://DASH_IP/casa/`, na porta 80.
 
 Precisa do Android SDK (platform 34 e build-tools), de um JDK e de bash (no Windows, o Git Bash).
 
@@ -97,6 +104,8 @@ O que estiver no `tablet/.env` vale mais que a variável de mesmo nome no ambien
 
 **Guarde uma cópia da `chave.jks` e da senha num lugar seguro.** Sem as duas, não dá para atualizar o app por cima: só desinstalando e instalando de novo.
 
+Nunca coloque token, senha ou chave no código: o `.gitignore` já ignora `tablet/.env` e `tablet/chave.jks`.
+
 ## Fontes
 
-Sora e Manrope são distribuídas sob a SIL Open Font License; os textos estão em `fonts/`.
+Sora e Manrope são distribuídas sob a SIL Open Font License; os textos estão em `custom_components/homelauncher/web/fonts/`.

@@ -46,7 +46,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: non
 body { position: fixed; inset: 0; touch-action: manipulation; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px;
-  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
   user-select: none; -webkit-user-select: none;
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -549,6 +549,53 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .low .ac-pw { width: 40px; height: 40px; } .low .ac-t button { width: 40px; height: 40px; } .low .ac-t .num { height: 24px; } .low .ac header > .ic { width: 34px; height: 34px; } .low .chips button { height: 32px; }
 .sheet-grid { max-height: 60vh; overflow-y: auto; }
 
+/* ---------- gestos: deslizar troca de cômodo; segurar abre um painel junto do dedo ---------- */
+.board, .mapview, .acview { touch-action: none; }
+.entra-dir { animation: entra-dir .18s ease-out; } .entra-esq { animation: entra-esq .18s ease-out; }
+@keyframes entra-dir { from { transform: translateX(90px); } }
+@keyframes entra-esq { from { transform: translateX(-90px); } }
+.color-dot::after { content: ""; position: absolute; inset: -10px; }   /* alvo maior para o dedo */
+.gl { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; pointer-events: none; }
+.gl .fraco { opacity: .28; }
+.chips button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.chips button span { display: none; }
+.wide .acw.h3 .chips button { flex-direction: column; gap: 2px; height: 54px; font-size: 11.5px; } .wide .acw.h3 .chips button span { display: block; }
+.pop-bg { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.35); touch-action: none; }
+.pop {
+  position: absolute; left: 0; top: 0; width: 336px; transform-origin: 0 0;
+  background: var(--surface); color: var(--fg); border-radius: 26px; padding: 16px; box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0,0,0,.45);
+  display: flex; flex-direction: column; gap: 10px; animation: surge .14s ease-out;
+}
+@keyframes surge { from { opacity: 0; } }
+.pop header { display: flex; align-items: center; gap: 10px; }
+.pop header > div { flex: 1; min-width: 0; } .pop header > .ic { width: 36px; height: 36px; flex: none; color: var(--ac); }
+.pop header b { display: block; font-family: var(--f-display); font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop small { color: var(--muted); font-weight: 600; font-size: 12px; }
+.pop button { border-radius: 14px; background: var(--surface-2); font-weight: 600; }
+.pop button:disabled { opacity: .35; cursor: default; }
+.pop .redondo { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.pop .redondo[aria-pressed="true"] { color: var(--light); } .pop [aria-pressed="true"] .cheio { fill: currentColor; }
+.pop .mira:not(:disabled) { outline: 3px solid var(--fg); outline-offset: 2px; }
+.cores { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pop .cores button { aspect-ratio: 1; min-height: 44px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.pop .cores button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--surface), 0 0 0 3px var(--c); }
+.pop .larga { height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.arco { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+.campo { position: relative; height: 190px; border-radius: 16px; touch-action: none; cursor: crosshair; background: linear-gradient(to top, #fff, rgba(255,255,255,0)), linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+.campo.branco { height: 44px; }
+.campo i { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--lc); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; }
+.pop-ar { --ac: var(--cool); }
+.pop-ar .passo { display: flex; align-items: center; justify-content: space-between; }
+.pop-ar .passo button { width: 52px; height: 46px; font-size: 24px; }
+.pop-ar .passo b { font-family: var(--f-display); font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.graus { display: flex; gap: 3px; height: 46px; }
+.pop .graus button { flex: 1; min-width: 0; border-radius: 6px; padding: 0; font-size: 11px; color: var(--muted); }
+.pop .graus button.lit { background: var(--ac); color: var(--ink); }
+.pop .graus button.mira { outline-offset: 0; }
+.pop .op { display: flex; gap: 6px; }
+.pop .op button { flex: 1; min-width: 0; height: 56px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; }
+.pop-ar :is(.op, header) button[aria-pressed="true"] { background: var(--ac); color: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
@@ -641,6 +688,8 @@ const PALETTE = [
   { name: "Lima",     css: "#b6ee2e", hs: [75, 80] },
 ];
 const color = name => PALETTE.find(p => p.name === name);
+// Matiz dá a volta em 360 e, perto do branco, não quer dizer nada.
+const mesmaCor = (a, b, folga) => { const d = Math.abs(a[0] - b[0]) % 360; return Math.abs(a[1] - b[1]) < folga && (Math.min(d, 360 - d) < 4 || Math.max(a[1], b[1]) < 8); };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const lights = {};          // entity_id -> { name, room, on, b, color, c, rgb, gone }
 
@@ -679,7 +728,7 @@ const store = {
 
 /* O servidor do dash guarda a chave do HA: daqui só saem estados (api/eventos) e comandos (api/comando).
  * Como integração do Home Assistant não há servidor: PONTE (pagina/ponte.js) fala com o HA no lugar dele. */
-let online = false, version = null, es = null, heard = Date.now();
+let online = false, version = window.PONTE?.versao || null, es = null, heard = Date.now();
 async function command(domain, service, id, data) {
   if (window.PONTE) return PONTE.comando({ dominio: domain, servico: service, id, dados: data || {} });
   let r;
@@ -697,7 +746,10 @@ function connect() {
     if (m.t === "um") onState(m.id, m.s);
     else if (m.t === "ha") { online = m.online; refresh(); }
     else if (m.t === "tudo") {
-      if (version && version !== m.v) return location.reload();   // dash novo no servidor
+      if (version && version !== m.v && sessionStorage.getItem("casa.recarga") !== m.v) {   // dash novo no servidor; uma recarga só por versão
+        sessionStorage.setItem("casa.recarga", m.v);
+        return location.reload();
+      }
       version = m.v; online = m.online;
       areas = m.areas || {}; usaConfig(m.cfg);
       APARELHOS = Object.fromEntries((m.aparelhos || []).map(a => [a.ref, { ...a, nome: APELIDO[a.ref] || a.nome }]));
@@ -748,7 +800,7 @@ function arrived(l) {
   if ((l.raw.state === "on") !== l.on) return false;
   if (!l.on) return true;
   if (l.want.has("b") && Math.abs(a.brightness / 2.55 - l.b) > 2) return false;
-  if (l.want.has("c") && l.c) return l.c.k ? Math.abs((a.color_temp_kelvin || 0) - l.c.k) < 150 : !!a.hs_color && a.color_mode !== "color_temp" && Math.abs(a.hs_color[0] - l.c.hs[0]) < 4;
+  if (l.want.has("c") && l.c) return l.c.k ? Math.abs((a.color_temp_kelvin || 0) - l.c.k) < 150 : !!a.hs_color && a.color_mode !== "color_temp" && mesmaCor(a.hs_color, l.c.hs, 12);
   return true;
 }
 function settle(id) {
@@ -869,14 +921,14 @@ const corModo = m => tema.modos?.[m] || MODES[m]?.[1] || "var(--cool)";
 const acView = document.getElementById("acview");
 let acSel = null;           // no celular, o ar aberto
 function acCard(id) {
-  const at = acs[id].raw.attributes, chips = (k, list, names) => `<div class="chips" data-k="${k}">${list.map(v => `<button data-v="${esc(v)}">${esc(names(v))}</button>`).join("")}</div>`;
-  const order = Object.keys(MODES).filter(m => at.hvac_modes?.includes(m)), fans = Object.keys(FANS).filter(f => at.fan_modes?.includes(f));
+  const a = acs[id], fans = ventosDe(a), botao = (attr, nome, icone) => `<button ${attr} title="${nome}" aria-label="${nome}">${icone}<span>${nome}</span></button>`;
+  const chips = (k, list, nome, icone) => `<div class="chips" data-k="${k}">${list.map(v => botao(`data-v="${v}"`, nome(v), icone(v))).join("")}</div>`;
   return `<article class="ac" data-ac="${esc(id)}">
     <header>${pixel("auto")}<div><b>${esc(acs[id].name)}</b><small class="st"></small></div><button class="ac-pw" aria-label="Ligar ou desligar ${esc(acs[id].name)}"><svg viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button></header>
     <div class="ac-t"><button data-step="-1" aria-label="Diminuir">−</button><div class="ruler"><span class="num"></span><div class="tk"></div></div><button data-step="1" aria-label="Aumentar">+</button></div>
-    ${chips("mode", order, m => MODES[m][0])}
-    ${chips("fan_mode", fans, f => FANS[f])}
-    <div class="chips sw-row">${at.swing_modes ? `<button data-sw="swing_mode">Balanço ↕</button>` : ""}${at.swing_horizontal_modes ? `<button data-sw="swing_horizontal_mode">Balanço ↔</button>` : ""}</div>
+    ${chips("mode", modosDe(a), m => MODES[m][0], m => gl(GL[m]))}
+    ${chips("fan_mode", fans, f => FANS[f], f => glVento(f, fans))}
+    <div class="chips sw-row">${balancosDe(a).map(k => botao(`data-sw="${k}"`, "Balanço " + BALANCO[k].toLowerCase(), gl(GL[k]))).join("")}</div>
   </article>`;
 }
 function acWidget(el, id) { el.classList.add("acw"); el.innerHTML = acCard(id); }
@@ -945,7 +997,7 @@ for (const ev of ["pointerup", "pointercancel"]) document.addEventListener(ev, (
 function acsWidget(el) {
   el.classList.add("acs");
   el.innerHTML = `<button class="hd"><span class="w-label">Ares</span><span class="open">Abrir →</span></button><div class="ac-list">${aresDaqui().filter(id => !SOME.includes(id) || !acGone(acs[id])).map(id =>
-    `<button data-id="${esc(id)}">${pixel("auto")}<span>${esc(acs[id].name)}<small></small></span><b></b></button>`).join("")}</div>`;
+    `<button data-id="${esc(id)}" data-segura="ar">${pixel("auto")}<span>${esc(acs[id].name)}<small></small></span><b></b></button>`).join("")}</div>`;
   el.querySelector(".hd").onclick = () => { if (!state.editing) { sfx.tab(); if (comodo) { acSel = aresDaqui()[0]; refreshAcs(); } setView("ac"); } };
   el.querySelectorAll("[data-id]").forEach(b => b.onclick = () => !state.editing && toggleAc(b.dataset.id));
   el._update = () => el.querySelectorAll("[data-id]").forEach(b => paintAcRow(b, b.dataset.id));
@@ -1161,6 +1213,27 @@ const TRACO = {
   drinque: '<path d="M4 4h16l-8 9z"/><path class="n" d="M12 13v7M8 20.5h8M14 8l4-6"/>',
   fita: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle class="n" cx="8" cy="11" r="2"/><circle class="n" cx="16" cy="11" r="2"/><path class="n" d="M7 19l1.5-3h7L17 19"/>',
 };
+/* Ícones do controle da LG: floco, gota, hélice, sol, automático, degraus de vento e setas do balanço. */
+const GL = {
+  cool: TRACO.cool, heat: TRACO.sun, dry: TRACO.dry, fan_only: FAN,
+  auto: '<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9M18.6 3.5v3.8h-3.8M5.4 20.5v-3.8h3.8M9.3 15.2L12 8.6l2.7 6.6M10.2 13h3.6"/>',
+  power: '<path d="M13 2L5 13.5h6L10 22l8-12h-6z"/>',
+  swing_mode: '<path d="M4 4h16M12 8.5v12M8.8 11.7L12 8.5l3.2 3.2M8.8 17.3l3.2 3.2 3.2-3.2"/>',
+  swing_horizontal_mode: '<path d="M4 4h16M3.5 14h17M6.7 10.8L3.5 14l3.2 3.2M17.3 10.8l3.2 3.2-3.2 3.2"/>',
+  liga: TRACO.power, estrela: '<path class="cheio" d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/>', volta: '<path d="M14.5 5l-7 7 7 7"/>',
+};
+GL.heat_cool = GL.auto;
+const gl = d => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const BALANCO = { swing_mode: "Vertical", swing_horizontal_mode: "Horizontal" };
+// Vento: tantos degraus quantos o aparelho tem, acesos até o escolhido.
+function glVento(f, fans) {
+  if (GL[f]) return gl(GL[f]);
+  const niveis = fans.filter(x => !GL[x]), n = niveis.indexOf(f), larg = 18 / Math.max(1, niveis.length - 1);
+  return gl(niveis.map((_, i) => `<path${i > n ? ' class="fraco"' : ""} stroke-width="3" d="M${(3 + i * larg).toFixed(1)} 20v-${(3 + i * 13 / Math.max(1, niveis.length - 1)).toFixed(1)}"/>`).join(""));
+}
+const modosDe = a => Object.keys(MODES).filter(m => a.raw.attributes.hvac_modes?.includes(m));
+const ventosDe = a => Object.keys(FANS).filter(f => a.raw.attributes.fan_modes?.includes(f));
+const balancosDe = a => Object.keys(BALANCO).filter(k => a.raw.attributes[k + "s"]?.includes("on"));
 // Ângulo (ou pulinho) de cada ícone de traço por batida.
 const giro = n => tema.miolo ? (n === "auto" ? 15 : null) : GIRO[n];   // sem personagem, só a hélice mexe
 const GIRO = { auto: 30, cool: 15, sun: 15, heat: 0, rain: 0 };
@@ -1295,6 +1368,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 setInterval(() => {
   if (document.hidden || still.matches) return;
   beatNo++;
+  if (pop && !gesto && Date.now() - idleSince > 60000) pop.fecha();   // ninguém mexeu: devolve a tela da parede
   if (Date.now() - idleSince > 90000 && beatNo % 8) return;
   const root = shown === "ac" ? acView : shown === "map" ? null : grid; if (!root) return;
   for (const s of root.querySelectorAll('[data-run="1"]')) {
@@ -1423,7 +1497,7 @@ function dimmerWidget(el, id) {
     rays += `<g transform="rotate(${a.toFixed(2)} 100 100)">${tema.raio(i)}</g>`;
   }
   el.innerHTML = `
-    ${l.rgb ? `<button class="color-dot" aria-label="Trocar cor"></button>` : ""}
+    ${l.rgb ? `<button class="color-dot" data-segura="cor" data-id="${esc(id)}" aria-label="Trocar cor; segure para abrir a paleta"></button>` : ""}
     <svg viewBox="0 0 200 200">
       ${rays}
       <g class="core-g">${personagem(tema)}</g>
@@ -1466,7 +1540,10 @@ function dimmerWidget(el, id) {
     a = Math.max(-SWEEP / 2, Math.min(SWEEP / 2, a));
     return Math.round(((a + SWEEP / 2) / SWEEP) * 100);
   };
+  const raio = (x, y) => { const r = svg.getBoundingClientRect(); return Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) / (Math.min(r.width, r.height) / 2); };
+  el._noAnel = (x, y) => raio(x, y) < 1.12;   // fora do anel o dedo está livre para trocar de cômodo
   el.addEventListener("pointerdown", e => {
+    if (!state.editing && !e.target.closest("button") && !el._noAnel(e.clientX, e.clientY)) return;
     if (state.editing || l.gone || !online || e.target.closest("button")) { if (!state.editing && (l.gone || !online)) toast(online ? `${l.name} está sem sinal` : "Sem conexão com o Home Assistant"); return; }
     el.setPointerCapture(e.pointerId);
     g = { x: e.clientX, y: e.clientY, drag: false };
@@ -1488,8 +1565,7 @@ function dimmerWidget(el, id) {
   const end = cancelled => {
     if (!g) return;
     if (!g.drag && !cancelled) {
-      const r = svg.getBoundingClientRect(), d = Math.hypot(g.x - r.left - r.width / 2, g.y - r.top - r.height / 2) / (Math.min(r.width, r.height) / 2);
-      if (d > .1 && d < 1.1) {   // bem no centro não há ângulo; fora do círculo não é o dimmer
+      if (raio(g.x, g.y) > .1) {   // bem no centro não há ângulo
         const antes = l.on, b = Math.max(1, angleToB(g.x, g.y));
         setLight(id, { on: true, b });
         antes ? sfx.tick(b / 100) : sfx.on();
@@ -1574,11 +1650,11 @@ function runScene(id) {
   if (online) { state.scene = (comodo || "") + ":" + id; refresh(); }
 }
 
-const isColor = (l, p) => !!l.c && (p.k ? Math.abs((l.c.k || 0) - p.k) < 150 : !!l.c.hs && Math.abs(l.c.hs[0] - p.hs[0]) < 4 && Math.abs(l.c.hs[1] - p.hs[1]) < 6);
+const isColor = (l, p) => !!l.c && (p.k ? Math.abs((l.c.k || 0) - p.k) < 150 : !!l.c.hs && mesmaCor(l.c.hs, p.hs, 6));
 function colorWidget(el, id) {
   const l = lights[id], opts = PALETTE.filter(p => canShow(l, p));
   el.innerHTML = `<span class="w-label">Cor · ${esc(nomeLuz(id))}</span><div class="swatches">${opts.map((p, i) =>
-    `<button class="sw" data-i="${i}" aria-label="${p.name}" style="--c:${p.css}"><i></i></button>`).join("")}</div>`;
+    `<button class="sw" data-segura="cor" data-id="${esc(id)}" data-i="${i}" aria-label="${p.name}" style="--c:${p.css}"><i></i></button>`).join("")}</div>`;
   el.querySelectorAll(".sw").forEach(b => b.onclick = () => { sfx.tick(b.dataset.i / opts.length); paint(id, opts[+b.dataset.i]); });
   el._update = () => {
     el.classList.toggle("gone", !!l.gone);
@@ -1649,7 +1725,7 @@ function render() {
 }
 function refresh() {
   grid.querySelectorAll(".w").forEach(el => el._update?.());
-  paintPlans(); refreshAcs(); document.body.style.setProperty("--amb", Object.values(lights).find(l => l.on)?.color || "");
+  paintPlans(); refreshAcs(); pop?._update(); document.body.style.setProperty("--amb", Object.values(lights).find(l => l.on)?.color || "");
   const n = Object.values(lights).filter(l => l.on).length;
   const total = Object.keys(lights).length;
   app.classList.toggle("offline", !online);
@@ -1765,6 +1841,229 @@ function setView(v) {
 tabs.onclick = e => { const t = e.target.closest(".tab"); if (!t) return; if (t.dataset.view !== shown) sfx.tab(); setView(t.dataset.view); };
 backBtn.onclick = () => { sfx.tab(); setView(base()); };
 
+/* ================= painel junto do dedo =================
+ * Segurar abre. Soltar sem arrastar deixa aberto; arrastar até uma opção e soltar aplica e fecha.
+ * Cada botão diz o que faz em _faz; _fica mantém o painel aberto depois de soltar nele. */
+let pop = null;
+function abrePop(dono, classe, nome) {
+  pop?.fecha();
+  const r = dono.getBoundingClientRect(), bg = document.createElement("div");
+  bg.className = "pop-bg";
+  bg.innerHTML = `<div class="pop ${classe}" role="dialog" aria-label="${esc(nome)}"></div>`;
+  const p = bg.firstChild;
+  p.fecha = () => { bg.remove(); if (pop === p) pop = null; };
+  p._update = () => {};
+  // Embaixo do dedo, em cima ou de lado: onde couber sem ficar escondido pela mão.
+  p.arruma = () => {
+    const s = Math.min(scale, (innerWidth - 16) / p.offsetWidth, (innerHeight - 16) / p.offsetHeight), w = p.offsetWidth * s, h = p.offsetHeight * s, g = 12 * s;
+    const cabe = (v, tam, max) => Math.max(8, Math.min(max - tam - 8, v));
+    let x = cabe(r.left + r.width / 2 - w / 2, w, innerWidth), y;
+    if (r.bottom + g + h <= innerHeight - 8) y = r.bottom + g;
+    else if (r.top - g - h >= 8) y = r.top - g - h;
+    else {
+      y = cabe(r.top + r.height / 2 - h / 2, h, innerHeight);
+      if (r.left - g - w >= 8) x = r.left - g - w; else if (r.right + g + w <= innerWidth - 8) x = r.right + g;
+    }
+    p.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  };
+  bg.onclick = e => {
+    if (e.target === bg) { sfx.tap(); return p.fecha(); }
+    const b = e.target.closest("button"); if (b && !b.disabled) b._faz?.();
+  };
+  document.body.append(bg);
+  return pop = p;
+}
+const opcao = (x, y) => { const b = document.elementFromPoint(x, y)?.closest("button"); return b?._faz && !b.disabled && pop?.contains(b) ? b : null; };
+function mira(b) {
+  if (!pop || pop._mira === b) return;
+  pop._mira?.classList.remove("mira"); b?.classList.add("mira");
+  pop._mira = b; if (b) sfx.tick(.5); pop._update();
+}
+
+/* ---------- paleta da lâmpada ---------- */
+const CORES = "casa.cores";   // favoritas deste aparelho: [{ hs } ou { k }], a mais nova primeiro
+const hsCss = ([h, s]) => { const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - s / 100 * Math.max(0, Math.min(k, 4 - k, 1)))); }; return `rgb(${f(5)},${f(3)},${f(1)})`; };
+const BRANCOS = [[2000, [255, 170, 95]], [2700, [255, 197, 138]], [4000, [255, 233, 210]], [6500, [228, 238, 255]]];
+function kCss(k) {
+  const i = Math.max(1, BRANCOS.findIndex(b => b[0] >= k)), fim = k >= 6500 ? 3 : i, [a, ca] = BRANCOS[fim - 1], [b, cb] = BRANCOS[fim], p = Math.max(0, Math.min(1, (k - a) / (b - a)));
+  return `rgb(${ca.map((v, n) => Math.round(v + (cb[n] - v) * p)).join(",")})`;
+}
+const comCss = c => c.k ? { k: c.k, css: kCss(c.k) } : { hs: c.hs, css: hsCss(c.hs) };
+const favoritas = () => { const f = store.get(CORES); return Array.isArray(f) ? f.filter(c => c?.k > 0 || c?.hs?.length === 2).map(comCss) : []; };
+const nomeCor = l => !l.c ? "" : PALETTE.find(p => isColor(l, p))?.name || (l.c.k ? `Branco ${l.c.k} K` : "Cor escolhida");
+function abreCor(id, dono) {
+  const l = lights[id];
+  if (!online) return toast("Sem conexão com o Home Assistant");
+  if (l.gone) return toast(`${l.name} está sem sinal`);
+  const p = abrePop(dono, "pop-cor", "Cor de " + nomeLuz(id));
+  const desenha = tudo => {
+    const favs = favoritas().filter(c => canShow(l, c)), sug = PALETTE.filter(c => canShow(l, c)), opts = [...favs, ...sug];
+    const bolas = (lista, de) => `<div class="cores">${lista.map((c, i) => `<button data-c="${de + i}" style="--c:${c.css}" aria-label="${c.name || "Cor favorita"}"></button>`).join("")}</div>`;
+    p.innerHTML = `<header>${tudo ? `<button class="redondo" data-volta aria-label="Voltar">${gl(GL.volta)}</button>` : ""}<div><b>${esc(nomeLuz(id))}</b><small class="cn"></small></div><button class="redondo" data-fav>${gl(GL.estrela)}</button></header>` + (tudo
+      ? (l.rgb ? '<div class="campo" data-campo="hs" aria-label="Todas as cores"><i></i></div>' : "") + (l.white ? '<div class="campo branco" data-campo="k" aria-label="Brancos"><i></i></div>' : "")
+      : (favs.length ? "<small>Favoritas</small>" + bolas(favs, 0) : "") + "<small>Sugeridas</small>" + bolas(sug, favs.length) + '<button class="larga" data-tudo><span class="arco"></span>Paleta completa</button>');
+    p.querySelectorAll("[data-c]").forEach(b => b._faz = () => { sfx.tick(b.dataset.c / opts.length); paint(id, opts[+b.dataset.c]); });
+    const liga = (sel, faz) => { const b = p.querySelector(sel); if (b) { b._faz = faz; b._fica = true; } };
+    liga("[data-tudo]", () => { sfx.tap(); desenha(true); });
+    liga("[data-volta]", () => { sfx.tap(); desenha(false); });
+    liga("[data-fav]", () => {
+      const todas = favoritas(), sem = todas.filter(c => !isColor(l, c));
+      sfx.tap();
+      store.set(CORES, (sem.length < todas.length ? sem : [l.c, ...sem].slice(0, 6)).map(c => c.k ? { k: c.k } : { hs: c.hs }));
+      desenha(tudo);
+    });
+    p.querySelectorAll("[data-campo]").forEach(c => arrastaCor(c, l, id));
+    p._update = () => {
+      p.style.setProperty("--lc", l.color);
+      p.querySelector(".cn").textContent = l.gone ? "Sem sinal" : l.on ? nomeCor(l) : "Desligada";
+      const fav = p.querySelector("[data-fav]"), e = favoritas().some(c => isColor(l, c));
+      fav.disabled = !l.c; fav.setAttribute("aria-pressed", String(e)); fav.setAttribute("aria-label", e ? "Tirar das favoritas" : "Guardar nas favoritas");
+      p.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", String(l.on && isColor(l, opts[+b.dataset.c]))));
+      p.querySelectorAll("[data-campo]").forEach(c => c._update());
+    };
+    p._mira = null; p._update(); p.arruma();
+  };
+  desenha(false);
+}
+function arrastaCor(el, l, id) {
+  const ponto = el.firstChild, branco = el.dataset.campo === "k", at = l.raw.attributes, lo = at.min_color_temp_kelvin || 2700, hi = at.max_color_temp_kelvin || 6500;
+  if (branco) el.style.background = `linear-gradient(to right, ${[0, .33, .66, 1].map(p => kCss(lo + p * (hi - lo))).join(", ")})`;
+  let dedo = null, ultimo = 0, espera = 0;
+  const aplica = () => { clearTimeout(espera); espera = 0; ultimo = Date.now(); paint(id, dedo); };
+  const move = e => {
+    const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    dedo = comCss(branco ? { k: Math.round(lo + x * (hi - lo)) } : { hs: [Math.round(x * 359), Math.round(100 - y * 100)] });
+    ponto.hidden = false; ponto.style.left = x * 100 + "%"; ponto.style.top = branco ? "50%" : y * 100 + "%"; ponto.style.background = dedo.css;
+    if (!espera) espera = setTimeout(aplica, Math.max(0, ultimo + 120 - Date.now()));   // o tablet não aguenta redesenhar a cada movimento
+  };
+  el.onpointerdown = e => { if (!e.isPrimary || e.button) return; el.setPointerCapture(e.pointerId); move(e); };
+  el.onpointermove = e => { if (dedo) move(e); };
+  el.onpointerup = el.onpointercancel = () => { if (!dedo) return; aplica(); dedo = null; sfx.tick(.6); };
+  el._update = () => {
+    if (dedo) return;
+    const c = l.c; ponto.hidden = !c || branco !== !!c.k; ponto.style.background = "";
+    if (ponto.hidden) return;
+    ponto.style.left = (branco ? Math.max(0, Math.min(1, (c.k - lo) / (hi - lo))) : c.hs[0] / 360) * 100 + "%"; ponto.style.top = branco ? "50%" : 100 - c.hs[1] + "%";
+  };
+}
+
+/* ---------- controle rápido do ar ---------- */
+// Desligado, o ar costuma anunciar 7 a 35 graus: mostra só a faixa que se usa, e no máximo 15 opções.
+function faixaAr(at, t) {
+  let lo = Math.ceil(at.min_temp), hi = Math.floor(at.max_temp);
+  if (lo <= 7 && hi >= 35 && hi < 45) { lo = 16; hi = 30; }
+  if (hi - lo > 14) { lo = Math.max(lo, Math.min(hi - 14, Math.round(t ?? (lo + hi) / 2) - 7)); hi = lo + 14; }
+  return [lo, hi];
+}
+function abreAr(id, dono) {
+  const a = acs[id];
+  if (!online) return toast("Sem conexão com o Home Assistant");
+  if (acGone(a)) return toast(`${a.name} está sem sinal`);
+  const p = abrePop(dono, "pop-ar", a.name), fans = ventosDe(a);
+  const linha = (k, lista, nome, icone) => lista.length ? `<div class="op">${lista.map(v => `<button data-k="${k}" data-v="${v}">${icone(v)}<span>${nome(v)}</span></button>`).join("")}</div>` : "";
+  p.innerHTML = `<header>${pixel("auto")}<div><b>${esc(a.name)}</b><small class="st"></small></div><button class="redondo" data-liga aria-label="Ligar ou desligar">${gl(GL.liga)}</button></header>
+    <div class="passo"><button data-d="-1" aria-label="Diminuir">−</button><b></b><button data-d="1" aria-label="Aumentar">+</button></div><div class="graus"></div>
+    ${linha("mode", modosDe(a), m => MODES[m][0], m => gl(GL[m]))}${linha("fan_mode", fans, f => FANS[f], f => glVento(f, fans))}${linha("balanco", balancosDe(a), k => BALANCO[k], k => gl(GL[k]))}`;
+  const pede = (k, v) => { if (!acGet(a, "on")) { sfx.wind(); setAc(id, "on", true); } setAc(id, k, v); };   // escolher com ele desligado liga antes
+  p.querySelector("[data-liga]")._faz = () => toggleAc(id);
+  p.querySelectorAll("[data-d]").forEach(b => { b._faz = () => stepAc(id, +b.dataset.d); b._fica = true; });
+  p.querySelectorAll("[data-k]").forEach(b => b._faz = () => {
+    const { k, v } = b.dataset;
+    sfx.tap();
+    k === "balanco" ? setAc(id, v, acGet(a, v) === "on" ? "off" : "on") : pede(k, v);
+  });
+  const graus = p.querySelector(".graus");
+  p._update = () => {
+    const on = acGet(a, "on"), t = acGet(a, "temperature"), at = a.raw.attributes, room = at.current_temperature, [lo, hi] = faixaAr(at, t), morto = acGone(a);
+    p.style.setProperty("--ac", corModo(acMode(a)));
+    paintMode(p.querySelector(".ic"), a);
+    p.querySelector(".st").textContent = acStatus(a) + (room != null && !morto ? ` · ambiente ${fmt(room)}°` : "");
+    if (graus.dataset.f !== lo + "-" + hi && !(gesto && graus.firstChild)) {   // não troca as opções embaixo do dedo
+      graus.dataset.f = lo + "-" + hi;
+      graus.innerHTML = Array.from({ length: hi - lo + 1 }, (_, i) => `<button data-g="${lo + i}" aria-label="${lo + i} graus">${i % 2 ? "" : lo + i}</button>`).join("");
+      graus.querySelectorAll("button").forEach(b => b._faz = () => { sfx.tick(.6); pede("temperature", +b.dataset.g); });
+    }
+    const g = p._mira?.dataset.g ?? (on ? t : null);
+    p.querySelector(".passo b").textContent = g != null ? fmt(g) + "°" : "–";
+    graus.querySelectorAll("button").forEach(b => { b.disabled = morto || (on && t == null); b.classList.toggle("lit", g != null && +b.dataset.g <= g); });
+    p.querySelectorAll("[data-d]").forEach(b => b.disabled = morto || !on || t == null);
+    p.querySelector("[data-liga]").disabled = morto; p.querySelector("[data-liga]").setAttribute("aria-pressed", String(on));
+    p.querySelectorAll("[data-k]").forEach(b => {
+      const { k, v } = b.dataset;
+      b.disabled = morto || (!on && k !== "mode");
+      b.setAttribute("aria-pressed", String(on && (k === "balanco" ? acGet(a, v) === "on" : acGet(a, k) === v)));
+    });
+  };
+  p._update(); p.arruma();
+}
+
+/* ================= gestos =================
+ * Um dedo por vez. Deslizar para o lado troca de cômodo; segurar em [data-segura] abre o painel dele.
+ * O anel da lâmpada e a régua do ar já usam o arrasto, então deslizar ali não troca de cômodo. */
+const SEGURA = { cor: abreCor, ar: abreAr }, TELAS = "#board, #mapview, #acview";
+let gesto = null, engole = false;   // engole: o clique que o navegador manda depois do gesto não vale
+const vizinha = d => abas[abas.findIndex(a => a[0] === (shown === "ac" ? base() : shown)) + d]?.[0];
+function trocaPara(d) {
+  const v = vizinha(d); if (!v) return;
+  sfx.tab(); setView(v);
+  const el = document.getElementById(v === "map" ? "mapview" : "board"), c = d > 0 ? "entra-dir" : "entra-esq";
+  el.classList.remove("entra-dir", "entra-esq"); void el.offsetWidth; el.classList.add(c);
+  el.onanimationend = e => { if (e.target === el) el.classList.remove(c); };
+}
+function larga() {
+  if (!gesto) return;
+  clearTimeout(gesto.timer);
+  gesto.tela.style.transform = "";
+  mira(null);
+  if (engole) setTimeout(() => { engole = false; }, 80);
+  gesto = null;
+  pop?._update();
+}
+addEventListener("pointerdown", e => {
+  if (gesto) { if (!gesto.segurou) larga(); return; }   // segundo dedo cancela
+  engole = false;
+  if (!e.isPrimary || e.button || state.editing || pop || !e.target.closest) return;
+  const tela = e.target.closest(TELAS), segura = e.target.closest("[data-segura]"), dim = e.target.closest(".dimmer");
+  if (!tela) return;
+  const livre = !e.target.closest(".ruler") && !(dim && !e.target.closest("button") && dim._noAnel(e.clientX, e.clientY));
+  if (!livre && !segura) return;
+  const g = gesto = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, tela, livre };
+  if (segura) g.timer = setTimeout(() => {
+    if (gesto !== g || state.editing) return;
+    g.segurou = engole = true;
+    sfx.tap(); SEGURA[segura.dataset.segura](segura.dataset.id, segura);
+  }, 350);
+}, true);
+addEventListener("pointermove", e => {
+  const g = gesto; if (!g || e.pointerId !== g.id) return;
+  const dx = e.clientX - g.x, dy = e.clientY - g.y, d = Math.hypot(dx, dy);
+  if (g.segurou) { if (d > 14) g.andou = true; if (g.andou) mira(opcao(e.clientX, e.clientY)); return; }
+  if (d > 10) clearTimeout(g.timer);
+  if (!g.desliza) {
+    if (!g.livre || d < 14) return;
+    if (Math.abs(dx) < 1.3 * Math.abs(dy)) { g.livre = false; return; }
+    g.desliza = engole = true;
+  }
+  g.tela.style.transform = `translateX(${dx / scale * (vizinha(dx < 0 ? 1 : -1) ? .5 : .12)}px)`;
+}, true);
+addEventListener("pointerup", e => {
+  const g = gesto; if (!g || e.pointerId !== g.id) return;
+  const dx = e.clientX - g.x, b = g.andou && opcao(e.clientX, e.clientY), p = pop;
+  larga();
+  if (b) { b._faz(); if (!b._fica) p.fecha(); }
+  else if (g.desliza && (Math.abs(dx) > 70 * scale || (Math.abs(dx) > 25 && e.timeStamp - g.t < 250))) trocaPara(dx < 0 ? 1 : -1);
+}, true);
+addEventListener("pointercancel", e => { if (gesto?.id === e.pointerId) larga(); }, true);
+addEventListener("click", e => { if (engole) { engole = false; e.stopPropagation(); e.preventDefault(); } }, true);
+// Botão direito e tecla de menu abrem o mesmo painel; no toque, só impede o menu do navegador.
+addEventListener("contextmenu", e => {
+  const s = e.target.closest?.("[data-segura]");
+  if (!s && !e.target.closest?.(TELAS + ", .pop-bg")) return;
+  e.preventDefault();
+  if (s && !gesto && !pop && !state.editing) SEGURA[s.dataset.segura](s.dataset.id, s);
+}, true);
+addEventListener("keydown", e => { if (e.key === "Escape") pop?.fecha(); });
+
 // A tela sempre ocupa o aparelho inteiro: o formato muda a grade, a escala segura o tamanho mínimo de cada coisa.
 let scale = 1;
 const app = document.getElementById("app");
@@ -1772,6 +2071,7 @@ function fit() {
   const w = innerWidth, h = innerHeight, next = w < h * 1.1 ? "tall" : h < 500 ? "low" : "wide";
   const [bw, bh] = next === "wide" ? [1280, 800] : next === "low" ? [740, 360] : w >= 600 ? [620, 1000] : [390, 660];
   scale = Math.min(w / bw, h / bh);
+  pop?.fecha();
   app.style.setProperty("--s", scale);
   app.style.setProperty("--cw", w / scale + "px");
   app.style.setProperty("--ch", h / scale + "px");

@@ -2,6 +2,7 @@
  * Login: dentro do painel, o de quem está no HA; em tela cheia, o que o HA guardou neste navegador ou a tela de login dele. */
 (() => {
   const RAIZ = location.origin + "/", AQUI = RAIZ + "homelauncher/", GUARDA = "homelauncher.login";
+  const VERSAO = new URL(document.currentScript.src).searchParams.get("v");
   const le = (onde, k) => { try { return JSON.parse(onde.getItem(k)); } catch { return null; } };
   const painel = () => { try { return window.frameElement?.chaveHA; } catch { return null; } };
   let chave = null;                       // { access_token, vence }
@@ -100,5 +101,5 @@
     abre(false);
     return atual = eu;
   }
-  window.PONTE = { eventos, comando: ({ id, ...resto }) => atual ? atual.manda({ type: "homelauncher/comando", entidade: id, ...resto }) : Promise.reject(new Error("offline")) };
+  window.PONTE = { versao: VERSAO, eventos, comando: ({ id, ...resto }) => atual ? atual.manda({ type: "homelauncher/comando", entidade: id, ...resto }) : Promise.reject(new Error("offline")) };
 })();
