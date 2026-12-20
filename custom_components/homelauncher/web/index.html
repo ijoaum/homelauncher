@@ -560,40 +560,49 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .chips button { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .chips button span { display: none; }
 .wide .acw.h3 .chips button { flex-direction: column; gap: 2px; height: 54px; font-size: 11.5px; } .wide .acw.h3 .chips button span { display: block; }
-.pop-bg { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,.35); touch-action: none; }
-.pop {
-  position: absolute; left: 0; top: 0; width: 336px; transform-origin: 0 0;
-  background: var(--surface); color: var(--fg); border-radius: 26px; padding: 16px; box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0,0,0,.45);
-  display: flex; flex-direction: column; gap: 10px; animation: surge .14s ease-out;
-}
-@keyframes surge { from { opacity: 0; } }
-.pop header { display: flex; align-items: center; gap: 10px; }
-.pop header > div { flex: 1; min-width: 0; } .pop header > .ic { width: 36px; height: 36px; flex: none; color: var(--ac); }
-.pop header b { display: block; font-family: var(--f-display); font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pop small { color: var(--muted); font-weight: 600; font-size: 12px; }
-.pop button { border-radius: 14px; background: var(--surface-2); font-weight: 600; }
+/* Segurar transforma o próprio widget: o conteúdo dele some e o controle ocupa o mesmo cartão. */
+.ocupado > *:not(.pop) { visibility: hidden; }
+.ocupado.em-anel > svg, .ocupado.em-anel > .d-meta { visibility: visible; } .ocupado.em-anel :is(.ray, .d-pct) { visibility: hidden; }
+.pop { position: absolute; inset: 10px; z-index: 4; touch-action: none; cursor: default; display: flex; flex-direction: column; gap: 8px; animation: surge .16s ease-out; }
+@keyframes surge { from { opacity: 0; transform: scale(.94); } }
+.pop header { display: flex; align-items: center; gap: 8px; flex: none; }
+.pop header > div { flex: 1; min-width: 0; }
+.pop header b { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop header small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop button { border-radius: 14px; background: var(--surface-2); font-weight: 600; min-width: 0; min-height: 0; }
 .pop button:disabled { opacity: .35; cursor: default; }
-.pop .redondo { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
-.pop .redondo[aria-pressed="true"] { color: var(--light); } .pop [aria-pressed="true"] .cheio { fill: currentColor; }
-.pop .mira:not(:disabled) { outline: 3px solid var(--fg); outline-offset: 2px; }
-.cores { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.pop .cores button { aspect-ratio: 1; min-height: 44px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
-.pop .cores button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--surface), 0 0 0 3px var(--c); }
-.pop .larga { height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pop .redondo { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; }
+.pop [data-fav][aria-pressed="true"] { color: var(--light); } .pop [aria-pressed="true"] .cheio { fill: currentColor; }
+.pop .mira:not(:disabled) { outline: 3px solid var(--fg); outline-offset: 1px; }
 .arco { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
-.campo { position: relative; height: 190px; border-radius: 16px; touch-action: none; cursor: crosshair; background: linear-gradient(to top, #fff, rgba(255,255,255,0)), linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
-.campo.branco { height: 44px; }
+.pop .bola { border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.pop .bola[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--surface), 0 0 0 3px var(--c); }
+.anel { inset: 0; display: block; }
+.anel .bola { position: absolute; padding: 0; }
+.anel .bola.mira { transform: scale(1.25); z-index: 1; }
+.anel .redondo { position: absolute; }
+.grelha { display: grid; gap: 0; place-items: center; align-content: center; justify-content: center; }
+.grelha button { width: 100%; height: 100%; display: grid; place-items: center; border: 3px solid transparent; background-clip: padding-box; border-radius: 50%; padding: 0; }
+.grelha .bola[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--surface); border-color: var(--c); }
+.campo { position: relative; flex: 1; min-height: 0; border-radius: 16px; touch-action: none; cursor: crosshair; background: linear-gradient(to top, #fff, rgba(255,255,255,0)), linear-gradient(to right, red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+.campo.branco { flex: 0 1 40px; }
 .campo i { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--lc); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.5); pointer-events: none; }
 .pop-ar { --ac: var(--cool); }
-.pop-ar .passo { display: flex; align-items: center; justify-content: space-between; }
-.pop-ar .passo button { width: 52px; height: 46px; font-size: 24px; }
-.pop-ar .passo b { font-family: var(--f-display); font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.graus { display: flex; gap: 3px; height: 46px; }
-.pop .graus button { flex: 1; min-width: 0; border-radius: 6px; padding: 0; font-size: 11px; color: var(--muted); }
+.pop-ar .gr { font-family: var(--f-display); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pop-ar .passo { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 0 1 48px; min-height: 0; }
+.pop-ar .passo > button { width: 48px; height: 100%; flex: none; font-size: 22px; }
+.pop-ar.baixo { gap: 6px; } .pop-ar.baixo .gr { font-size: 24px; flex: none; } .pop-ar.baixo .passo { flex: 1 1 0; } .pop-ar.baixo .passo > button { width: 40px; }
+.graus { display: flex; gap: 2px; flex: 1 1 40px; min-height: 0; min-width: 0; align-self: stretch; } .pop-ar:not(.baixo) .graus { flex: 0 1 44px; }
+.pop .graus button { flex: 1; border-radius: 6px; padding: 0; font-size: 10.5px; color: var(--muted); }
 .pop .graus button.lit { background: var(--ac); color: var(--ink); }
 .pop .graus button.mira { outline-offset: 0; }
-.pop .op { display: flex; gap: 6px; }
-.pop .op button { flex: 1; min-width: 0; height: 56px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; }
+.graus button { display: grid; place-items: center; } .graus span { position: relative; z-index: 1; margin: 0 -8px; pointer-events: none; }   /* número mais largo que a casa passa por cima das vizinhas */
+.pop .op { display: flex; gap: 6px; flex: 1 1 0; min-height: 0; }
+.pop .op button { flex: 1; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; overflow: hidden; }
+.pop-ar.baixo .op span { display: none; }
+.pop-ar.fino .op { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: minmax(0, 1fr); flex-grow: 2; } .pop-ar.fino .op button { grid-column: span 2; }
+.pop-ar.fino .op.duas { flex-grow: 1; } .pop-ar.fino .op.duas button { grid-column: span 3; } .pop-ar.fino .op.duas button:only-child { grid-column: 1 / -1; }
+.pop-ar.fino .op.cinco button:nth-child(n+4) { grid-column: span 3; }
 .pop-ar :is(.op, header) button[aria-pressed="true"] { background: var(--ac); color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1368,7 +1377,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 setInterval(() => {
   if (document.hidden || still.matches) return;
   beatNo++;
-  if (pop && !gesto && Date.now() - idleSince > 60000) pop.fecha();   // ninguém mexeu: devolve a tela da parede
+  if (pop && !gesto && Date.now() - idleSince > 30000) pop.fecha();   // ninguém mexeu: devolve a tela da parede
   if (Date.now() - idleSince > 90000 && beatNo % 8) return;
   const root = shown === "ac" ? acView : shown === "map" ? null : grid; if (!root) return;
   for (const s of root.querySelectorAll('[data-run="1"]')) {
@@ -1707,6 +1716,7 @@ const NAMES = { dimmer: "Interruptor", clock: "Relógio e clima", scenes: "Cenas
 /* ================= grade e modo edição ================= */
 const grid = document.getElementById("grid");
 function render() {
+  pop?.fecha();
   grid.innerHTML = "";
   for (const w of widgets) {
     if (w.ref && !(lights[w.ref] || acs[w.ref] || APARELHOS[w.ref])) continue;   // aparelho que não existe mais no HA
@@ -1822,6 +1832,7 @@ function montaAbas() {
 }
 const base = () => comodo ? "c:" + comodo : "home";
 function setView(v) {
+  if (v !== shown) pop?.fecha();
   shown = v;
   const alvo = v.startsWith("c:") ? v.slice(2) : v === "home" ? null : comodo;   // mapa e ar não trocam o cômodo de trás
   if (alvo !== comodo) { comodo = alvo; if (pronto) { loadLayout(); render(); } }
@@ -1841,39 +1852,30 @@ function setView(v) {
 tabs.onclick = e => { const t = e.target.closest(".tab"); if (!t) return; if (t.dataset.view !== shown) sfx.tab(); setView(t.dataset.view); };
 backBtn.onclick = () => { sfx.tab(); setView(base()); };
 
-/* ================= painel junto do dedo =================
- * Segurar abre. Soltar sem arrastar deixa aberto; arrastar até uma opção e soltar aplica e fecha.
- * Cada botão diz o que faz em _faz; _fica mantém o painel aberto depois de soltar nele. */
+/* ================= o widget vira o controle =================
+ * Segurar abre, dentro do próprio widget. Soltar sem arrastar deixa aberto; arrastar até uma opção e soltar aplica e fecha.
+ * Cada botão diz o que faz em _faz; _fica mantém aberto depois de soltar nele. */
 let pop = null;
 function abrePop(dono, classe, nome) {
   pop?.fecha();
-  const r = dono.getBoundingClientRect(), bg = document.createElement("div");
-  bg.className = "pop-bg";
-  bg.innerHTML = `<div class="pop ${classe}" role="dialog" aria-label="${esc(nome)}"></div>`;
-  const p = bg.firstChild;
-  p.fecha = () => { bg.remove(); if (pop === p) pop = null; };
+  const w = dono.closest(".w"), p = document.createElement("div");
+  p.className = "pop " + classe;
+  p.setAttribute("role", "dialog"); p.setAttribute("aria-label", nome);
+  p.w = w;
+  p.fecha = () => { p.remove(); w.classList.remove("ocupado", "em-anel"); if (pop === p) pop = null; w._update?.(); };
   p._update = () => {};
-  // Embaixo do dedo, em cima ou de lado: onde couber sem ficar escondido pela mão.
-  p.arruma = () => {
-    const s = Math.min(scale, (innerWidth - 16) / p.offsetWidth, (innerHeight - 16) / p.offsetHeight), w = p.offsetWidth * s, h = p.offsetHeight * s, g = 12 * s;
-    const cabe = (v, tam, max) => Math.max(8, Math.min(max - tam - 8, v));
-    let x = cabe(r.left + r.width / 2 - w / 2, w, innerWidth), y;
-    if (r.bottom + g + h <= innerHeight - 8) y = r.bottom + g;
-    else if (r.top - g - h >= 8) y = r.top - g - h;
-    else {
-      y = cabe(r.top + r.height / 2 - h / 2, h, innerHeight);
-      if (r.left - g - w >= 8) x = r.left - g - w; else if (r.right + g + w <= innerWidth - 8) x = r.right + g;
-    }
-    p.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-  };
-  bg.onclick = e => {
-    if (e.target === bg) { sfx.tap(); return p.fecha(); }
+  // O widget de baixo não pode ouvir o que acontece aqui dentro.
+  for (const ev of ["pointerdown", "click", "keydown"]) p.addEventListener(ev, e => {
+    e.stopPropagation();
+    if (ev !== "click") return;
     const b = e.target.closest("button"); if (b && !b.disabled) b._faz?.();
-  };
-  document.body.append(bg);
+  });
+  w.classList.add("ocupado"); w.append(p);
   return pop = p;
 }
-const opcao = (x, y) => { const b = document.elementFromPoint(x, y)?.closest("button"); return b?._faz && !b.disabled && pop?.contains(b) ? b : null; };
+const botaoFecha = `<button class="redondo" data-fecha aria-label="Fechar">${gl('<path d="M6 6l12 12M18 6L6 18"/>')}</button>`;
+const ligaFecha = p => p.querySelector("[data-fecha]")._faz = () => { sfx.tap(); p.fecha(); };
+const opcao = (x, y) => { const b = pop?._perto?.(x, y) || document.elementFromPoint(x, y)?.closest("button"); return b?._faz && !b.disabled && pop?.contains(b) ? b : null; };
 function mira(b) {
   if (!pop || pop._mira === b) return;
   pop._mira?.classList.remove("mira"); b?.classList.add("mira");
@@ -1895,13 +1897,43 @@ function abreCor(id, dono) {
   const l = lights[id];
   if (!online) return toast("Sem conexão com o Home Assistant");
   if (l.gone) return toast(`${l.name} está sem sinal`);
-  const p = abrePop(dono, "pop-cor", "Cor de " + nomeLuz(id));
+  const p = abrePop(dono, "pop-cor", "Cor de " + nomeLuz(id)), w = p.w, svg = w.matches(".dimmer") && w.querySelector("svg");
+  let opts = [];
+  const estrela = `<button class="redondo" data-fav>${gl(GL.estrela)}</button>`, arco = '<button class="redondo" data-tudo aria-label="Paleta completa"><span class="arco"></span></button>';
+  const bola = (c, i, st = "") => `<button class="bola" data-c="${i}" style="--c:${c.css};${st}" aria-label="${c.name || "Cor favorita"}"></button>`;
+  // As cores no lugar dos raios, com a lâmpada no meio. Arrastando, vale a mais próxima do ângulo do dedo.
+  const anel = (cores, r, meio) => {
+    const cw = w.getBoundingClientRect(), cx = (r.left + r.width / 2 - cw.left) / scale, cy = (r.top + r.height / 2 - cw.top) / scale, raio = meio * .78;
+    opts = cores.slice(0, Math.floor(2 * Math.PI * raio / 36));
+    const n = opts.length, d = Math.min(2 * Math.PI * raio / n * .84, meio * .36), k = Math.min(40, Math.max(32, meio * .34));
+    p.innerHTML = opts.map((c, i) => { const a = i / n * 2 * Math.PI; return bola(c, i, `width:${d}px;height:${d}px;left:${cx + raio * Math.sin(a) - d / 2}px;top:${cy - raio * Math.cos(a) - d / 2}px`); }).join("") + botaoFecha + arco + estrela;
+    const canto = (q, st) => Object.assign(p.querySelector(q).style, { width: k + "px", height: k + "px", ...st });
+    canto("[data-fecha]", { left: "8px", top: "8px" }); canto("[data-tudo]", { right: "8px", top: "8px" }); canto("[data-fav]", { right: "8px", bottom: "8px" });
+    p._perto = (x, y) => {
+      const b = document.elementFromPoint(x, y)?.closest("button");
+      if (b && p.contains(b)) return b;
+      const q = svg.getBoundingClientRect(), dx = x - q.left - q.width / 2, dy = y - q.top - q.height / 2, dist = Math.hypot(dx, dy) / scale;
+      if (dist < meio * .45 || dist > meio * 1.15) return null;
+      return p.querySelector(`[data-c="${Math.round((Math.atan2(dx, -dy) / 2 / Math.PI + 1) * n) % n}"]`);
+    };
+  };
+  // Widget pequeno: tudo numa grade, com as bolas no maior tamanho que couber.
+  const grade = cores => {
+    const L = p.clientWidth, A = p.clientHeight, cabe = Math.max(6, Math.floor(L / 32) * Math.floor(A / 32));
+    opts = cores.slice(0, cabe - 3);
+    const n = opts.length + 3, tam = c => Math.min(L / c, A / Math.ceil(n / c), 84);
+    let cols = 1; for (let c = 2; c <= n; c++) if (tam(c) > tam(cols)) cols = c;
+    p.innerHTML = botaoFecha + opts.map((c, i) => bola(c, i)).join("") + arco + estrela;
+    p.style.gridTemplateColumns = `repeat(${cols}, ${tam(cols)}px)`; p.style.gridAutoRows = tam(cols) + "px";
+  };
   const desenha = tudo => {
-    const favs = favoritas().filter(c => canShow(l, c)), sug = PALETTE.filter(c => canShow(l, c)), opts = [...favs, ...sug];
-    const bolas = (lista, de) => `<div class="cores">${lista.map((c, i) => `<button data-c="${de + i}" style="--c:${c.css}" aria-label="${c.name || "Cor favorita"}"></button>`).join("")}</div>`;
-    p.innerHTML = `<header>${tudo ? `<button class="redondo" data-volta aria-label="Voltar">${gl(GL.volta)}</button>` : ""}<div><b>${esc(nomeLuz(id))}</b><small class="cn"></small></div><button class="redondo" data-fav>${gl(GL.estrela)}</button></header>` + (tudo
-      ? (l.rgb ? '<div class="campo" data-campo="hs" aria-label="Todas as cores"><i></i></div>' : "") + (l.white ? '<div class="campo branco" data-campo="k" aria-label="Brancos"><i></i></div>' : "")
-      : (favs.length ? "<small>Favoritas</small>" + bolas(favs, 0) : "") + "<small>Sugeridas</small>" + bolas(sug, favs.length) + '<button class="larga" data-tudo><span class="arco"></span>Paleta completa</button>');
+    const cores = [...favoritas().filter(c => canShow(l, c)), ...PALETTE.filter(c => canShow(l, c))].filter((c, i, t) => t.findIndex(x => isColor({ c }, x)) === i);
+    const r = svg && svg.getBoundingClientRect(), meio = r ? Math.min(r.width, r.height) / 2 / scale : 0, redondo = !tudo && meio >= 78;
+    p._mira = p._perto = null; p.style.gridTemplateColumns = p.style.gridAutoRows = "";
+    p.className = "pop pop-cor" + (tudo ? "" : redondo ? " anel" : " grelha"); w.classList.toggle("em-anel", redondo);
+    if (tudo) p.innerHTML = `<header><button class="redondo" data-volta aria-label="Voltar">${gl(GL.volta)}</button><div><b>${esc(nomeLuz(id))}</b><small class="cn"></small></div>${estrela}</header>`
+      + (l.rgb ? '<div class="campo" data-campo="hs" aria-label="Todas as cores"><i></i></div>' : "") + (l.white ? '<div class="campo branco" data-campo="k" aria-label="Brancos"><i></i></div>' : "");
+    else { redondo ? anel(cores, r, meio) : grade(cores); ligaFecha(p); }
     p.querySelectorAll("[data-c]").forEach(b => b._faz = () => { sfx.tick(b.dataset.c / opts.length); paint(id, opts[+b.dataset.c]); });
     const liga = (sel, faz) => { const b = p.querySelector(sel); if (b) { b._faz = faz; b._fica = true; } };
     liga("[data-tudo]", () => { sfx.tap(); desenha(true); });
@@ -1914,14 +1946,16 @@ function abreCor(id, dono) {
     });
     p.querySelectorAll("[data-campo]").forEach(c => arrastaCor(c, l, id));
     p._update = () => {
+      const alvo = p._mira?.dataset.c != null ? opts[+p._mira.dataset.c].css : null;
       p.style.setProperty("--lc", l.color);
-      p.querySelector(".cn").textContent = l.gone ? "Sem sinal" : l.on ? nomeCor(l) : "Desligada";
+      if (redondo) { w.style.setProperty("--lc", alvo || l.color); w.classList.toggle("on", !!alvo || l.on); }   // a lâmpada do meio experimenta a cor
+      const cn = p.querySelector(".cn"); if (cn) cn.textContent = l.gone ? "Sem sinal" : l.on ? nomeCor(l) : "Desligada";
       const fav = p.querySelector("[data-fav]"), e = favoritas().some(c => isColor(l, c));
       fav.disabled = !l.c; fav.setAttribute("aria-pressed", String(e)); fav.setAttribute("aria-label", e ? "Tirar das favoritas" : "Guardar nas favoritas");
       p.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", String(l.on && isColor(l, opts[+b.dataset.c]))));
       p.querySelectorAll("[data-campo]").forEach(c => c._update());
     };
-    p._mira = null; p._update(); p.arruma();
+    p._update();
   };
   desenha(false);
 }
@@ -1959,11 +1993,17 @@ function abreAr(id, dono) {
   const a = acs[id];
   if (!online) return toast("Sem conexão com o Home Assistant");
   if (acGone(a)) return toast(`${a.name} está sem sinal`);
-  const p = abrePop(dono, "pop-ar", a.name), fans = ventosDe(a);
-  const linha = (k, lista, nome, icone) => lista.length ? `<div class="op">${lista.map(v => `<button data-k="${k}" data-v="${v}">${icone(v)}<span>${nome(v)}</span></button>`).join("")}</div>` : "";
-  p.innerHTML = `<header>${pixel("auto")}<div><b>${esc(a.name)}</b><small class="st"></small></div><button class="redondo" data-liga aria-label="Ligar ou desligar">${gl(GL.liga)}</button></header>
-    <div class="passo"><button data-d="-1" aria-label="Diminuir">−</button><b></b><button data-d="1" aria-label="Aumentar">+</button></div><div class="graus"></div>
-    ${linha("mode", modosDe(a), m => MODES[m][0], m => gl(GL[m]))}${linha("fan_mode", fans, f => FANS[f], f => glVento(f, fans))}${linha("balanco", balancosDe(a), k => BALANCO[k], k => gl(GL[k]))}`;
+  const p = abrePop(dono, "pop-ar", a.name), fans = ventosDe(a), L = p.clientWidth, A = p.clientHeight, baixo = A < 330, mini = A < 130;
+  p.classList.toggle("baixo", baixo); p.classList.toggle("fino", !baixo && L < 300);
+  const botoes = (k, lista, nome, icone) => lista.map(v => `<button data-k="${k}" data-v="${v}" aria-label="${nome(v)}">${icone(v)}<span>${nome(v)}</span></button>`).join("");
+  const linha = (b, n) => b && `<div class="op${n < 3 ? " duas" : n === 5 ? " cinco" : ""}">${b}</div>`;
+  const modos = modosDe(a), bal = balancosDe(a), bv = botoes("fan_mode", fans, f => FANS[f], f => glVento(f, fans)), bb = botoes("balanco", bal, k => BALANCO[k], k => gl(GL[k]));
+  const menos = '<button data-d="-1" aria-label="Diminuir">−</button>', mais = '<button data-d="1" aria-label="Aumentar">+</button>', num = '<b class="gr"></b>', graus_ = '<div class="graus"></div>';
+  // Baixinho, tudo em linhas só com ícone; com altura, os botões ganham nome.
+  p.innerHTML = `<header>${botaoFecha}<div><b>${esc(a.name)}</b><small class="st"></small></div>${baixo ? num : ""}<button class="redondo" data-liga aria-label="Ligar ou desligar">${gl(GL.liga)}</button></header>`
+    + (baixo ? `<div class="passo">${menos}${graus_}${mais}</div>` : `<div class="passo">${menos}${num}${mais}</div>${graus_}`) + linha(botoes("mode", modos, m => MODES[m][0], m => gl(GL[m])), modos.length)
+    + (mini ? "" : baixo && L >= 300 ? linha(bv + bb, 9) : linha(bv, fans.length) + linha(bb, bal.length));
+  ligaFecha(p);
   const pede = (k, v) => { if (!acGet(a, "on")) { sfx.wind(); setAc(id, "on", true); } setAc(id, k, v); };   // escolher com ele desligado liga antes
   p.querySelector("[data-liga]")._faz = () => toggleAc(id);
   p.querySelectorAll("[data-d]").forEach(b => { b._faz = () => stepAc(id, +b.dataset.d); b._fica = true; });
@@ -1976,15 +2016,14 @@ function abreAr(id, dono) {
   p._update = () => {
     const on = acGet(a, "on"), t = acGet(a, "temperature"), at = a.raw.attributes, room = at.current_temperature, [lo, hi] = faixaAr(at, t), morto = acGone(a);
     p.style.setProperty("--ac", corModo(acMode(a)));
-    paintMode(p.querySelector(".ic"), a);
     p.querySelector(".st").textContent = acStatus(a) + (room != null && !morto ? ` · ambiente ${fmt(room)}°` : "");
     if (graus.dataset.f !== lo + "-" + hi && !(gesto && graus.firstChild)) {   // não troca as opções embaixo do dedo
       graus.dataset.f = lo + "-" + hi;
-      graus.innerHTML = Array.from({ length: hi - lo + 1 }, (_, i) => `<button data-g="${lo + i}" aria-label="${lo + i} graus">${i % 2 ? "" : lo + i}</button>`).join("");
+      graus.innerHTML = Array.from({ length: hi - lo + 1 }, (_, i) => `<button data-g="${lo + i}" aria-label="${lo + i} graus">${i % (L < 300 ? 4 : 2) ? "" : `<span>${lo + i}</span>`}</button>`).join("");
       graus.querySelectorAll("button").forEach(b => b._faz = () => { sfx.tick(.6); pede("temperature", +b.dataset.g); });
     }
     const g = p._mira?.dataset.g ?? (on ? t : null);
-    p.querySelector(".passo b").textContent = g != null ? fmt(g) + "°" : "–";
+    p.querySelector(".gr").textContent = g != null ? fmt(g) + "°" : "–";
     graus.querySelectorAll("button").forEach(b => { b.disabled = morto || (on && t == null); b.classList.toggle("lit", g != null && +b.dataset.g <= g); });
     p.querySelectorAll("[data-d]").forEach(b => b.disabled = morto || !on || t == null);
     p.querySelector("[data-liga]").disabled = morto; p.querySelector("[data-liga]").setAttribute("aria-pressed", String(on));
@@ -1994,7 +2033,7 @@ function abreAr(id, dono) {
       b.setAttribute("aria-pressed", String(on && (k === "balanco" ? acGet(a, v) === "on" : acGet(a, k) === v)));
     });
   };
-  p._update(); p.arruma();
+  p._update();
 }
 
 /* ================= gestos =================
@@ -2022,7 +2061,13 @@ function larga() {
 addEventListener("pointerdown", e => {
   if (gesto) { if (!gesto.segurou) larga(); return; }   // segundo dedo cancela
   engole = false;
-  if (!e.isPrimary || e.button || state.editing || pop || !e.target.closest) return;
+  if (!e.target.closest) return;
+  if (pop && !pop.contains(e.target)) {   // toque fora só fecha, sem mexer no que está embaixo
+    pop.fecha();
+    if (e.target.closest(TELAS)) { engole = true; e.stopPropagation(); }
+    return;
+  }
+  if (!e.isPrimary || e.button || state.editing || pop) return;
   const tela = e.target.closest(TELAS), segura = e.target.closest("[data-segura]"), dim = e.target.closest(".dimmer");
   if (!tela) return;
   const livre = !e.target.closest(".ruler") && !(dim && !e.target.closest("button") && dim._noAnel(e.clientX, e.clientY));
@@ -2037,7 +2082,7 @@ addEventListener("pointerdown", e => {
 addEventListener("pointermove", e => {
   const g = gesto; if (!g || e.pointerId !== g.id) return;
   const dx = e.clientX - g.x, dy = e.clientY - g.y, d = Math.hypot(dx, dy);
-  if (g.segurou) { if (d > 14) g.andou = true; if (g.andou) mira(opcao(e.clientX, e.clientY)); return; }
+  if (g.segurou) { if (d > 18) g.andou = true; if (g.andou) mira(opcao(e.clientX, e.clientY)); return; }
   if (d > 10) clearTimeout(g.timer);
   if (!g.desliza) {
     if (!g.livre || d < 14) return;
@@ -2058,11 +2103,11 @@ addEventListener("click", e => { if (engole) { engole = false; e.stopPropagation
 // Botão direito e tecla de menu abrem o mesmo painel; no toque, só impede o menu do navegador.
 addEventListener("contextmenu", e => {
   const s = e.target.closest?.("[data-segura]");
-  if (!s && !e.target.closest?.(TELAS + ", .pop-bg")) return;
+  if (!s && !e.target.closest?.(TELAS)) return;
   e.preventDefault();
   if (s && !gesto && !pop && !state.editing) SEGURA[s.dataset.segura](s.dataset.id, s);
 }, true);
-addEventListener("keydown", e => { if (e.key === "Escape") pop?.fecha(); });
+addEventListener("keydown", e => { if (e.key === "Escape") pop?.fecha(); }, true);
 
 // A tela sempre ocupa o aparelho inteiro: o formato muda a grade, a escala segura o tamanho mínimo de cada coisa.
 let scale = 1;
