@@ -14,6 +14,7 @@ HA = urlsplit(os.environ.get("CASA_HA") or "http://127.0.0.1:8123")
 REDE = [ipaddress.ip_network(n) for n in os.environ.get("CASA_REDE", "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.0/8").split()]
 NOMES = {"homelauncher.local", "homelauncher"}          # abrem o dash direto na raiz
 DONOS = NOMES | {"localhost"} | set(os.environ.get("CASA_NOMES", "").lower().split())   # aqui o dash fica em /casa/
+HA_NOMES = set(os.environ.get("CASA_HA_NOMES", "").lower().split())   # nomes repassados inteiros ao Home Assistant
 WEB = pathlib.Path(os.environ.get("CASA_WEB", "/opt/casa-dash/web"))
 TOKEN = os.environ.get("CASA_TOKEN", "").strip() or (pathlib.Path(os.environ.get("CREDENTIALS_DIRECTORY", "/run/secrets")) / "token").read_text().strip()
 PUBLICOS = ("light.", "climate.", "weather.")
@@ -238,21 +239,35 @@ async def cano(r, w):
         w.close()
 
 
-async def laros(r, w, linhas, cab, cliente):
-    """Um pedido por conexao (Connection: close); WebSocket passa direto."""
+async def repassa(r, w, linhas, cab, destino, nome, encaminha=None, tls=False):
+    """Um pedido por conexao (Connection: close); WebSocket passa direto.
+
+    encaminha: IP do cliente para X-Forwarded-For. Sem ele nao vai nenhum X-Forwarded-* (o Home Assistant
+    responde 400 a X-Forwarded-For quando nao tem trusted_proxies)."""
     sobe = "upgrade" in cab.get("connection", "").lower() and "upgrade" in cab
-    fora = {"x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "x-real-ip", "forwarded"} | (set() if sobe else {"connection", "keep-alive"})
+    fora = {"x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "x-forwarded-port", "x-forwarded-server",
+            "x-real-ip", "forwarded"} | (set() if sobe else {"connection", "keep-alive"})
     cabeca = [linhas[0]] + [l for l in linhas[1:] if l.split(b":", 1)[0].strip().lower().decode("latin-1") not in fora]
-    cabeca += [b"X-Forwarded-For: " + cliente.encode(), b"X-Forwarded-Proto: http"] + ([] if sobe else [b"Connection: close"])
-    try: lr, lw = await asyncio.open_connection(*LAROS)
-    except OSError: return resposta(w, 502, "LarOS fora do ar".encode())
+    if encaminha: cabeca += [b"X-Forwarded-For: " + encaminha.encode(), b"X-Forwarded-Proto: http"]
+    if not sobe: cabeca.append(b"Connection: close")
+    try: lr, lw = await asyncio.open_connection(*destino, **({"ssl": True, "server_hostname": destino[0]} if tls else {}))
+    except OSError: return resposta(w, 502, f"{nome} fora do ar".encode())
     try:
         lw.write(b"\r\n".join(cabeca) + b"\r\n\r\n")
         ida = asyncio.create_task(cano(r, lw))
-        await cano(lr, w)          # o LarOS fecha quando termina
+        await cano(lr, w)          # o destino fecha quando termina
         ida.cancel()
     finally:
         lw.close()
+
+
+def laros(r, w, linhas, cab, cliente):
+    return repassa(r, w, linhas, cab, LAROS, "LarOS", encaminha=cliente)
+
+
+def homeassistant(r, w, linhas, cab):
+    tls = HA.scheme == "https"
+    return repassa(r, w, linhas, cab, (HA.hostname, HA.port or (443 if tls else 80)), "Home Assistant", tls=tls)
 
 
 async def atende(r, w):
@@ -269,7 +284,9 @@ async def atende(r, w):
             cab[k.strip().lower()] = v.strip()
         host = cab.get("host", "").lower().rsplit(":", 1)[0].rstrip(".")
         rota = alvo.split("?", 1)[0]
-        if not LAROS[1] or host in NOMES or ((host in DONOS or host == w.get_extra_info("sockname")[0]) and (rota == "/casa" or rota.startswith("/casa/"))):
+        if host in HA_NOMES:
+            await homeassistant(r, w, linhas, cab)
+        elif not LAROS[1] or host in NOMES or ((host in DONOS or host == w.get_extra_info("sockname")[0]) and (rota == "/casa" or rota.startswith("/casa/"))):
             if rota == "/casa": return resposta(w, 302, Location="/casa/")
             if rota.startswith("/casa/"): rota = rota[5:]
             await dash(r, w, metodo, rota, cab)

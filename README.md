@@ -76,6 +76,7 @@ Depois abra `http://IP-do-servidor:18590`.
 | `CASA_WEB` | Pasta com `index.html` e `fonts` | `/opt/casa-dash/web` | `/app/web` |
 | `CASA_LAROS` | Porta do LarOS na mesma máquina, se o painel ficar na frente dele na porta 80 | desligado | desligado |
 | `CASA_NOMES` | Com `CASA_LAROS`, outros nomes da máquina onde o painel abre em `/casa/` | nenhum | nenhum |
+| `CASA_HA_NOMES` | Nomes, separados por espaço, que o servidor repassa inteiros ao `CASA_HA` (WebSocket incluso), para abrir o Home Assistant sem porta. Vai sem cabeçalhos `X-Forwarded-*`, então o Home Assistant vê o pedido vindo do servidor | nenhum | nenhum |
 
 Sem `CASA_TOKEN`, o servidor procura o token num arquivo chamado `token`, na pasta de `CREDENTIALS_DIRECTORY` (o `LoadCredential` do systemd preenche essa variável) ou em `/run/secrets`. Sem token em nenhum dos dois, ele não inicia.
 
