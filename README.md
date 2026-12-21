@@ -29,7 +29,7 @@ Para um tablet na parede, entre com uma conta que não seja de administrador: o 
 | Segurar no quadradinho de cor da lâmpada | O widget inteiro vira a paleta, em blocos de cor, com favoritas, sugeridas e a paleta completa |
 | Segurar num ar da lista | A lista vira o controle daquele ar: temperatura, modo, vento e balanço |
 
-Solte o dedo sem arrastar e o controle fica aberto, no lugar do widget. Arraste até uma opção e solte para aplicar e fechar. Um toque fora fecha. No computador, o botão direito também abre. As cores favoritas ficam guardadas em cada aparelho.
+Um toque num ar do widget de ares abre esse ar no painel de ares. Solte o dedo sem arrastar e o controle fica aberto, no lugar do widget. Arraste até uma opção e solte para aplicar e fechar. Um toque fora fecha. No computador, o botão direito também abre. As cores favoritas ficam guardadas em cada aparelho.
 
 ## Planta e apelidos (opcional)
 
