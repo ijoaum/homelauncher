@@ -227,6 +227,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .note { color: var(--muted); font-size: 13px; text-align: center; }
 
 /* ---------- ares ---------- */
+.acview .ac.foco { outline: 2px solid var(--fg); outline-offset: 2px; }
 .acview { flex: 1; min-height: 0; display: grid; gap: var(--gap); }
 .ac { --ac: var(--cool); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 0; }
 .ac header { display: flex; justify-content: space-between; align-items: center; }
@@ -909,6 +910,8 @@ function setAc(id, k, v) {
   }, k === "temperature" ? 800 : 0);
   refresh();
 }
+// Com todos os ares na tela, o que veio do toque ganha um contorno por um instante.
+const realcaAr = id => { const c = acView.querySelector(`.ac[data-ac="${CSS.escape(id)}"]`); if (!c) return; c.classList.add("foco"); setTimeout(() => c.classList.remove("foco"), 1600); };
 const toggleAc = id => { const on = acGet(acs[id], "on"); on ? sfx.calm() : sfx.wind(); setAc(id, "on", !on); };
 // Quadros por desenho: quanto mais forte a ventilação, mais rápido mexe.
 const PACE = { slow_low: 6, low: 4, medium: 3, high: 2, power: 1, auto: 3 };
@@ -1009,7 +1012,7 @@ function acsWidget(el) {
   el.innerHTML = `<button class="hd"><span class="w-label">Ares</span><span class="open">Abrir →</span></button><div class="ac-list">${aresDaqui().filter(id => !SOME.includes(id) || !acGone(acs[id])).map(id =>
     `<button data-id="${esc(id)}" data-segura="ar">${pixel("auto")}<span>${esc(acs[id].name)}<small></small></span><b></b></button>`).join("")}</div>`;
   el.querySelector(".hd").onclick = () => { if (!state.editing) { sfx.tab(); if (comodo) { acSel = aresDaqui()[0]; refreshAcs(); } setView("ac"); } };
-  el.querySelectorAll("[data-id]").forEach(b => b.onclick = () => !state.editing && toggleAc(b.dataset.id));
+  el.querySelectorAll("[data-id]").forEach(b => b.onclick = () => { if (!state.editing) { sfx.tab(); acSel = b.dataset.id; refreshAcs(); setView("ac"); realcaAr(acSel); } });   // toque abre o ar no painel de ares; ligar e desligar fica lá
   el._update = () => el.querySelectorAll("[data-id]").forEach(b => paintAcRow(b, b.dataset.id));
   el._update();
 }
