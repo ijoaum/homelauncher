@@ -21,7 +21,8 @@
 @font-face { font-family: "Manrope"; font-weight: 600; font-display: swap; src: url("fonts/Manrope_600SemiBold.ttf"); }
 @font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("fonts/Manrope_700Bold.ttf"); }
 /* Layout: tela fixa 16:10 (1920×1200 no tablet = 1280×800 px CSS a 1,5x), grade 5×3; escala para caber em qualquer janela. */
-:root {
+/* .th é a amostra do seletor: recomeça do LED para não herdar nada do tema em uso. */
+:root, .th {
   --bg: #0c0e12;
   --surface: #161a20;
   --surface-2: #232932;
@@ -44,6 +45,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+/* iOS 26 (WebKit 301108): aberto pela tela de início, o app perde embaixo a altura da barra de status enquanto a página
+   for menor que a tela. Com a página do tamanho da tela, ele devolve a faixa. Fora do iPhone a margem é 0 e nada muda. */
+@media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
 body { position: fixed; inset: 0; touch-action: manipulation; }
 body {
   background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px;
@@ -390,8 +394,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ================= temas =================
  * O painel de LED é a base; cada tema troca cores, letras, forma das teclas, desenhos e sons (ver TEMAS no script).
  * As variáveis ficam na classe para a amostra do seletor usar as mesmas. Fundos são desenhos parados, pintados uma vez. */
-:root { --ink: #14161a; --edge: #0a0c0f; --off-ico: #3a434f; --off-dot: #20252d; --bd: 0 solid transparent; --num-on: var(--ac); --key-r: 16px; --iw: 1.9; --if: .28; --core-st: none; --face-off: var(--muted); }
-body { font-family: var(--f-body); color: var(--fg); background: var(--wall, radial-gradient(circle, #1a1f27 1.2px, transparent 1.4px) 0 0 / 16px 16px); background-color: var(--bg); }
+:root, .th { --wall: radial-gradient(circle, #1a1f27 1.2px, transparent 1.4px) 0 0 / 16px 16px; --ico: initial; --pct: initial; --wx: initial; --f-num: initial; --f-num-w: initial; --tab-ink: initial; --kbd: initial;
+  --ink: #14161a; --edge: #0a0c0f; --off-ico: #3a434f; --off-dot: #20252d; --bd: 0 solid transparent; --num-on: var(--ac); --key-r: 16px; --iw: 1.9; --if: .28; --core-st: none; --face-off: var(--muted); }
+body { font-family: var(--f-body); color: var(--fg); background: var(--wall); background-color: var(--bg); }
 .tab[aria-selected="true"] { color: var(--tab-ink, var(--bg)); }
 .time .seg { display: block; }
 .w, .ac, .tabs, .edit-btn, .sheet { border: var(--bd); }
@@ -420,7 +425,7 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .themes h2 { display: flex; justify-content: space-between; align-items: center; }
 .themes h2 button { padding: 8px 14px; border-radius: 12px; background: var(--surface-2); font: 600 14px var(--f-body); }
 .themes-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; max-height: 56vh; overflow-y: auto; padding: 4px; }
-.th { background: var(--wall, none); background-color: var(--bg); color: var(--fg); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 12px var(--f-body); min-width: 0; }
+.th { background: var(--wall); background-color: var(--bg); color: var(--fg); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 12px var(--f-body); min-width: 0; }
 .th svg { width: 100%; height: 66px; overflow: visible; }
 .th span { background: var(--surface); border-radius: 8px; padding: 3px 4px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--lc); }
@@ -500,7 +505,7 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 
 /* Acabamentos dos temas claros */
 :is(.t-vinil, .t-areia, .t-lunar) { color-scheme: light; }
-.t-vinil .core { --core-st: var(--ink); }
+.t-vinil { --core-st: var(--ink); }
 .t-vinil .ray.lit { stroke: var(--ink); stroke-width: 1.5; }
 :is(.t-vinil, .t-areia, .t-lunar) .plan-room { stroke: var(--surface); }
 :is(.t-vinil, .t-areia, .t-lunar) .plan-glow { stroke: var(--ink); stroke-width: 4; }
