@@ -39,6 +39,8 @@ O título só aparece nos apps que contam ao Cast o que estão tocando, como o Y
 
 O botão de colar abre na TV o link do YouTube que você copiou, e liga a TV se precisar. Navegador só deixa ler a área de transferência em HTTPS: nesse caso basta um toque. Em HTTP, o widget vira um campo, você cola nele e o vídeo abre sozinho.
 
+Para ter um botão que troca a TV para um aparelho ligado no HDMI, coloque em `entradas`, no `casa.json`, o nome dele e o número da entrada, de 1 a 4. Precisa do **Android TV Remote**, e nem toda TV obedece a essa tecla.
+
 Arraste na barra para mudar o volume. Um toque solto nela não faz nada.
 
 ## Planta e apelidos (opcional)

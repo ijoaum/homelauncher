@@ -18,6 +18,7 @@ APARELHOS = {
         "ciclos": ("sensor", ("_ciclos", "_cycles"))}),
 }
 VIDEO = r"vnd\.youtube://[\w-]{11}"   # play_media so abre video do YouTube: nada de app ou endereco qualquer
+ENTRADA = r"TV_INPUT_HDMI_[1-4]"         # send_command so troca de entrada: nenhuma outra tecla do controle
 COMANDOS = {
     "light": {"turn_on": {"brightness_pct", "color_temp_kelvin", "hs_color"}, "turn_off": set()},
     "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},
@@ -26,4 +27,5 @@ COMANDOS = {
     "media_player": {"turn_on": set(), "turn_off": set(), "media_play": set(), "media_pause": set(), "media_play_pause": set(),
                      "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"},
                      "play_media": {"media_content_type", "media_content_id"}},
+    "remote": {"send_command": {"command"}},
 }
