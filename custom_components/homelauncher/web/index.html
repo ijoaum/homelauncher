@@ -225,6 +225,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tv .vol i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--light); opacity: .35; }
 .tv .vol span { position: relative; white-space: nowrap; }
 .tv:not(.on) .vol { opacity: .4; }
+.pop-link { justify-content: center; gap: 12px; }
+.pop-link input { width: 100%; min-width: 0; height: 56px; flex: 0 1 56px; padding: 0 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface-2); color: var(--fg); font: 600 16px var(--f-body); user-select: text; -webkit-user-select: text; touch-action: auto; }
+.pop-link input:focus { border-color: var(--light); }
 
 /* ---------- cor ---------- */
 .swatches { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 10px; }
@@ -1775,7 +1778,7 @@ function tvLe(k) {
   real.vol = som?.volume_level ?? null; real.mudo = !!som?.is_volume_muted;
   for (const q in want) if (want[q] === real[q] || (q === "vol" && real.vol != null && Math.abs(want.vol - real.vol) < .006)) delete want[q];
   const r = { ...real, ...want };
-  return { ...r, gone: (!t || TV_FORA.includes(t.state)) && !real.on, indo: "on" in want, quem: { liga: tv, toca: cast ? toca : tv, nivel: c?.attributes.volume_level != null ? toca : tv },
+  return { ...r, gone: (!t || TV_FORA.includes(t.state)) && !real.on, indo: "on" in want, abre: !!(t?.attributes.supported_features & 512), quem: { liga: tv, toca: cast ? toca : tv, nivel: c?.attributes.volume_level != null ? toca : tv },
     titulo: a.media_title || null, sub: [a.media_series_title || a.media_artist || a.media_channel, a.media_title ? appCast && cast ? appCast : appTela : null].filter(Boolean).join(" · "),
     app: cast ? appCast || appTela : appTela, img: r.on && a.entity_picture || null };
 }
@@ -1791,7 +1794,44 @@ async function tvPede(k, q, v, ent, servico, dados) {
   try { await command("media_player", servico, ent, dados); }
   catch (e) { if (q) delete want[q]; toast(e.message === "offline" ? "Sem conexão com o Home Assistant" : `${APARELHOS[k].nome} não respondeu`); refresh(); }
 }
+/* ---------- colar um link do YouTube ---------- */
+const videoDoLink = t => String(t || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/|v\/))([\w-]{11})(?![\w-])/i)?.[1];
+const NAO_LINK = "O que você copiou não é um link de vídeo do YouTube";
+async function tvAbre(k, id) {
+  const eu = tvs[k], vez = eu.vez = (eu.vez || 0) + 1, espera = ms => new Promise(r => setTimeout(r, ms)), vale = () => eu.vez === vez && APARELHOS[k];
+  if (!online) return toast("Sem conexão com o Home Assistant");
+  let r = tvLe(k); if (r.gone) return toast(`${APARELHOS[k].nome} está sem sinal`);
+  eu.abrindo = true;
+  if (!r.on || r.indo) {
+    if (!r.on) tvPede(k, "on", true, r.quem.liga, "turn_on");
+    for (let i = 0; i < 50 && vale() && (r = tvLe(k), !r.on || r.indo) && "on" in eu.want; i++) await espera(500);
+    if (vale() && tvLe(k).on) { refresh(); await espera(10000); }   // recém-acordada, a TV ainda ignora o pedido
+  }
+  if (!vale()) return;
+  if (tvLe(k).on) {
+    await tvPede(k, null, null, r.quem.liga, "play_media", { media_content_type: "url", media_content_id: "vnd.youtube://" + id });
+    await espera(5000);
+  }
+  if (vale()) { eu.abrindo = false; refresh(); }
+}
+/* Em HTTPS o navegador deixa ler o que foi copiado. Em HTTP não deixa: aí o widget vira um campo, e colar nele já manda. */
+async function tvCola(k, dono) {
+  if (navigator.clipboard?.readText) {
+    let t = null; try { t = await navigator.clipboard.readText(); } catch {}
+    if (t != null) { const id = videoDoLink(t); return id ? tvAbre(k, id) : toast(NAO_LINK); }
+  }
+  const p = abrePop(dono, "pop-link", "Colar link do YouTube");
+  p.innerHTML = `<header><div><b>Link do YouTube</b><small>Segure no campo e toque em Colar</small></div>${botaoFecha}</header><input type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="Cole aqui" aria-label="Link do YouTube">`;
+  ligaFecha(p);
+  const campo = p.querySelector("input");
+  const vai = (t, reclama) => { const id = videoDoLink(t); if (id) { sfx.on(); p.fecha(); tvAbre(k, id); } else if (reclama) { campo.value = ""; toast(NAO_LINK); } };
+  campo.addEventListener("paste", e => { e.preventDefault(); vai(e.clipboardData?.getData("text"), true); });
+  campo.addEventListener("input", () => vai(campo.value));
+  campo.addEventListener("keydown", e => { if (e.key === "Enter") vai(campo.value, true); });
+  campo.focus();
+}
 const TV_G = {
+  cola: '<path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15M9 3h6v3.5H9zM10.3 10.8v5.4l4.5-2.7z"/>',
   toca: '<path class="cheio" fill="currentColor" d="M8 5l11 7-11 7z"/>', pausa: '<path d="M8.5 5.5v13M15.500 5.5v13" stroke-width="3.500"/>', ambos: '<path class="cheio" fill="currentColor" d="M3.500 6l8 6-8 6z"/><path d="M15.500 6.500v11M20 6.500v11" stroke-width="2.600"/>',
   menos: '<path d="M6 12h12"/>', mais: '<path d="M6 12h12M12 6v12"/>', mudo: '<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM16 10l4.500 4.500M20.500 10L16 14.500"/>',
 };
@@ -1799,7 +1839,7 @@ function tvWidget(el, k) {
   const nome = APARELHOS[k].nome, b = (q, rotulo, g) => `<button data-tv="${q}" class="${q}" aria-label="${rotulo}">${gl(g)}</button>`;
   el.classList.add("tv");
   el.innerHTML = `<div class="corpo"><div class="quadro">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
-    <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
+    <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${b("cola", "Abrir na TV o link do YouTube copiado", TV_G.cola)}${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
     <div class="teclas">${b("toca", "Tocar ou pausar", TV_G.ambos)}${b("menos", "Diminuir o volume", TV_G.menos)}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", TV_G.mais)}${b("mudo", "Tirar o som", TV_G.mudo)}</div></div></div>`;
   const $ = s => el.querySelector(s), img = $("img"), vol = $(".vol");
   img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; };
@@ -1807,7 +1847,8 @@ function tvWidget(el, k) {
     const r = tvLe(k);
     el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);
     setPixel($(".ic"), "tv", r.on && r.toca === true);
-    $(".txt b").textContent = r.gone ? "Sem sinal" : r.indo ? r.on ? "Ligando…" : "Desligando…" : !r.on ? "Desligada" : r.titulo || r.app || "Ligada";
+    $(".cola").hidden = !r.abre; $(".cola").disabled = r.gone;
+    $(".txt b").textContent = r.gone ? "Sem sinal" : r.on && !r.indo && tvs[k].abrindo ? "Abrindo o vídeo…" : r.indo ? r.on ? "Ligando…" : "Desligando…" : !r.on ? "Desligada" : r.titulo || r.app || "Ligada";
     $(".txt small").textContent = r.on && !r.indo && !r.gone ? r.sub || (r.toca === false ? "Pausado" : "") : "";
     if (img.dataset.src !== (r.img || "")) { img.dataset.src = r.img || ""; img.hidden = true; r.img ? img.src = r.img : img.removeAttribute("src"); }
     const g = r.toca == null ? "ambos" : r.toca ? "pausa" : "toca", t = $(".toca");
@@ -1821,7 +1862,8 @@ function tvWidget(el, k) {
   el.addEventListener("click", e => {
     const q = e.target.closest("[data-tv]")?.dataset.tv; if (!q || state.editing) return;
     const r = tvLe(k);
-    if (q === "liga") { r.on ? sfx.off() : sfx.on(); tvPede(k, "on", !r.on, r.quem.liga, r.on ? "turn_off" : "turn_on"); }
+    if (q === "cola") { sfx.tap(); tvCola(k, el); }
+    else if (q === "liga") { tvs[k].vez = (tvs[k].vez || 0) + 1; tvs[k].abrindo = false; r.on ? sfx.off() : sfx.on(); tvPede(k, "on", !r.on, r.quem.liga, r.on ? "turn_off" : "turn_on"); }
     else if (q === "toca") { sfx.tap(); r.toca == null ? tvPede(k, null, null, r.quem.toca, "media_play_pause") : tvPede(k, "toca", !r.toca, r.quem.toca, r.toca ? "media_pause" : "media_play"); }
     else if (q === "mudo") { sfx.tap(); tvPede(k, "mudo", !r.mudo, r.quem.nivel, "volume_mute", { is_volume_muted: !r.mudo }); }
     else { sfx.tick(r.vol ?? .5); tvPede(k, null, null, r.quem.liga, q === "mais" ? "volume_up" : "volume_down"); }
@@ -2251,7 +2293,7 @@ addEventListener("click", e => { if (engole) { engole = false; e.stopPropagation
 // Botão direito e tecla de menu abrem o mesmo painel; no toque, só impede o menu do navegador.
 addEventListener("contextmenu", e => {
   const s = e.target.closest?.("[data-segura]");
-  if (!s && !e.target.closest?.(TELAS)) return;
+  if (e.target.matches?.("input") || (!s && !e.target.closest?.(TELAS))) return;   // no campo, o menu tem o Colar
   e.preventDefault();
   if (s && !gesto && !pop && !state.editing) SEGURA[s.dataset.segura](s.dataset.id, s);
 }, true);
@@ -2261,6 +2303,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") pop?.fecha(); }, true
 let scale = 1;
 const app = document.getElementById("app");
 function fit() {
+  if (pop?.contains(document.activeElement) && document.activeElement.matches("input")) return document.activeElement.addEventListener("blur", () => setTimeout(fit, 300), { once: true });   // foi só o teclado abrindo
   const w = innerWidth, h = innerHeight, next = w < h * 1.1 ? "tall" : h < 500 ? "low" : "wide";
   const [bw, bh] = next === "wide" ? [1280, 800] : next === "low" ? [740, 360] : w >= 600 ? [620, 1000] : [390, 660];
   scale = Math.min(w / bw, h / bh);

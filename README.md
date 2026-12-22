@@ -37,6 +37,8 @@ Toda TV (`media_player` do tipo TV) ganha um widget no cômodo dela: o que está
 
 O título só aparece nos apps que contam ao Cast o que estão tocando, como o YouTube. Nos outros aparece o nome do app, e em TV aberta ou HDMI aparece só isso.
 
+O botão de colar abre na TV o link do YouTube que você copiou, e liga a TV se precisar. Navegador só deixa ler a área de transferência em HTTPS: nesse caso basta um toque. Em HTTP, o widget vira um campo, você cola nele e o vídeo abre sozinho.
+
 Arraste na barra para mudar o volume. Um toque solto nela não faz nada.
 
 ## Planta e apelidos (opcional)
