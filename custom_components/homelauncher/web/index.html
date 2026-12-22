@@ -199,6 +199,33 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .apar dl div { display: flex; justify-content: space-between; gap: 10px; background: var(--surface-2); border-radius: calc(var(--key-r) * .8); padding: 9px 12px; font-weight: 600; }
 .apar dt { color: var(--muted); } .apar dd { margin: 0; }
 
+/* ---------- TV ---------- */
+.tv { --tb: 48px; gap: 12px; }
+.tv .corpo { flex: 1; min-height: 0; min-width: 0; display: flex; gap: 14px; }
+.tv.h2 .corpo, .tv.h3 .corpo { flex-direction: column; }
+.tv .quadro { position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+.tv.h1 .quadro { flex: 0 0 34%; } .tv.h1.w2 .quadro { display: none; }
+.tv .quadro .ic { width: 84px; height: 84px; max-height: 70%; color: var(--muted); }
+.tv.on .quadro .ic { color: var(--ico, var(--light)); }
+.tv .quadro img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.tv .lado { flex: none; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.tv.h1 .lado { flex: 1; }
+.tv .cima { display: flex; align-items: center; gap: 12px; }
+.tv .txt { flex: 1; min-width: 0; }
+.tv .txt b { font-family: var(--f-display); font-size: 21px; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.tv .txt small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv .teclas { display: flex; align-items: center; gap: 10px; }
+.tv button { width: var(--tb); height: var(--tb); flex: none; border-radius: var(--key-r); background: var(--surface-2); box-shadow: 0 4px 0 var(--edge); display: grid; place-items: center; }
+.tv button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.tv button:disabled { opacity: .4; cursor: default; }
+.tv button .gl { width: 24px; height: 24px; }
+.tv.on .liga, .tv button[aria-pressed="true"] { background: var(--light); color: var(--ink); }
+.tv .vol { position: relative; flex: 1; min-width: 0; height: var(--tb); border-radius: var(--key-r); background: var(--surface-2); overflow: hidden; display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tv .vol.arrasta { touch-action: none; cursor: ew-resize; }
+.tv .vol i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--light); opacity: .35; }
+.tv .vol span { position: relative; white-space: nowrap; }
+.tv:not(.on) .vol { opacity: .4; }
+
 /* ---------- cor ---------- */
 .swatches { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 10px; }
 .w2 .swatches { grid-template-columns: repeat(4, 1fr); }
@@ -532,6 +559,8 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 :is(.tall, .low) .acview .ac[data-ac]:not(.sel) { display: none; }
 .low .dimmer.w1 .d-pct { display: none; } .low .dimmer.w1 .d-name { font-size: 12px; }
 :is(.tall, .low) .d-pw { width: 34px; height: 34px; top: 6px; left: 6px; }
+:is(.tall, .low) .tv { --tb: 40px; gap: 8px; } :is(.tall, .low) .tv .txt b { font-size: 16px; } :is(.tall, .low) .tv .txt small { font-size: 12px; } :is(.tall, .low) .tv .teclas { gap: 6px; } :is(.tall, .low) .tv .quadro .ic { width: 48px; height: 48px; } .low .tv .corpo, .low .tv .lado { gap: 6px; } .low .tv { --tb: 34px; padding: 10px; }
+.tall .tv.h1 .quadro { display: none; }
 :is(.tall, .low) .apar .topo .ic { width: 44px; height: 44px; } :is(.tall, .low) .apar .topo b { font-size: 19px; } :is(.tall, .low) .apar dl div { padding: 6px 10px; font-size: 13px; }
 :is(.tall, .low) .ac { padding: 14px 16px; gap: 6px; }
 .low .ac { padding: 10px 14px; } .low .ac[data-ac] { grid-row: 1 / 3; }
@@ -657,7 +686,7 @@ function usaConfig(c = {}) {
   PLANTA = Object.keys(c.planta?.pedacos || {}).length ? c.planta : null;
   if (PLANTA) { LYING = geometry(([x, y]) => [y, PLANTA.largura - x]); STANDING = geometry(p => p); }   // deitada: 90° anti-horário
 }
-/* Aparelhos que só mostram estado. */
+/* Geladeira e lavadora só mostram estado; a TV tem widget próprio (tvWidget). */
 const minutos = v => { const n = /^\d{4}-/.test(v) ? Math.round((new Date(v) - Date.now()) / 60000) : +v; return n > 0 ? n >= 60 ? `${Math.floor(n / 60)} h ${String(n % 60).padStart(2, "0")}` : `${n} min` : null; };
 const LAVADORA = { power_off: "Desligada", initial: "Pronta", pause: "Pausada", detecting: "Pesando a roupa", running: "Lavando", soaking: "De molho", rinsing: "Enxaguando", spinning: "Centrifugando", drying: "Secando", end: "Terminou", reserved: "Agendada", error: "Com erro" };
 const TIPOS = {
@@ -681,7 +710,8 @@ const noComodo = id => !comodo || areas[id] === comodo;
 const posLuz = id => { const i = Object.keys(LIGHT_INFO).indexOf(id); return i < 0 ? 99 : i; };
 const luzes = () => Object.keys(lights).filter(noComodo).sort((a, b) => posLuz(a) - posLuz(b));
 const aresDaqui = () => acIds().filter(noComodo);
-const aparelhosDaqui = () => Object.keys(APARELHOS).filter(k => Object.values(APARELHOS[k].ents).some(noComodo));
+const daqui = tv => Object.keys(APARELHOS).filter(k => (APARELHOS[k].tipo === "tv") === tv && Object.values(APARELHOS[k].ents).some(noComodo));
+const aparelhosDaqui = () => daqui(false), tvsDaqui = () => daqui(true);
 const nomeLuz = id => comodo ? lights[id].name : LIGHT_INFO[id]?.geral || lights[id].name;
 const AMBER = "#ffb547";
 const PALETTE = [
@@ -708,6 +738,7 @@ const SIZES = {
   dimmer: ["1x1", "2x2"],
   ac:     ["2x2", "2x3", "3x3", "3x2", "4x2"],
   aparelho: ["2x2", "2x1", "3x2", "3x3"],
+  tv:     ["2x2", "3x2", "3x1", "4x1", "2x1"],
   color:  ["1x2", "2x2"],
   clock:  ["2x1", "1x1", "2x2"],
   scenes: ["2x1", "3x1", "4x1", "2x2"],
@@ -791,7 +822,7 @@ function onState(id, s, quiet) {
     }
   }
   else if (id.startsWith("climate.")) onAc(id, s, quiet);
-  else if (s) outros[id] = s;
+  else if (s) outros[id] = id.startsWith("media_player.") ? guardaTv(id, s) : s;
   else delete outros[id];
   if (!quiet && pronto) refresh();
 }
@@ -1179,6 +1210,7 @@ const ART = {
   sun:    [".....#...../.#...#...#./..#.....#../....###..../...#####.../##.#####.##/...#####.../....###..../..#.....#../.#...#...#./.....#.....", ".........../..#..#..#../.........../....###..../...#####.../.#.#####.#./...#####.../....###..../.........../..#..#..#../..........."],
   cloud:  [".........../.........../....###..../...#####.../.########../###########/###########/.#########./.........../.........../...........", ".........../.........../.....###.../....#####../..########./###########/###########/.#########./.........../.........../..........."],
   geladeira: ["..#######../..#.....#../..#.#...#../..#.#...#../..#.....#../..#######../..#.#...#../..#.#...#../..#.....#../..#######../...#...#..."],
+  tv: ["...#...#.../....#.#..../###########/#.........#/#..#......#/#..###....#/#..####...#/#..###....#/#..#......#/#.........#/###########", "...#...#.../....#.#..../###########/#.........#/#...#.....#/#...###...#/#...####..#/#...###...#/#...#.....#/#.........#/###########"],
   lavadora: ["###########/#.#.#...#.#/###########/#...###...#/#..#...#..#/#.#.....#.#/#.#.#.#.#.#/#.##.#.##.#/#..#####..#/#...###...#/###########", "###########/#.#.#...#.#/###########/#...###...#/#..#...#..#/#.#.....#.#/#.##.#.##.#/#.#.#.#.#.#/#..#####..#/#...###...#/###########"],
   rain:   ["....###..../...#####.../.########../###########/.#########./.........../..#...#..../.#...#...#./........#../....#....../...#.......", "....###..../...#####.../.########../###########/.#########./.........../.........#./....#...#../...#......./.#......#../#......#..."],
 };
@@ -1216,6 +1248,7 @@ const TRACO = {
   fan_only: '<path class="n" d="M2.5 9H14a3 3 0 1 0-3-3M2.5 13H18a3 3 0 1 1-3 3M2.5 17h7a2.3 2.3 0 1 1-2.3 2.3"/>',
   geladeira: '<rect x="5" y="2.5" width="14" height="18" rx="2.5"/><path class="n" d="M5 9.5h14M8.5 5.5V7M8.5 12.5V16M8 20.5V22M16 20.5V22"/>',
   lavadora: '<rect x="3.5" y="2.5" width="17" height="19" rx="2.5"/><circle class="n" cx="12" cy="13.5" r="5"/><path class="n" d="M6.5 5.5h3M17 5.5h.01M7.5 13.5c1.5-1.5 3-1.5 4.500 0s3 1.500 4.500 0"/>',
+  tv: '<rect x="2.500" y="4.500" width="19" height="13" rx="2.500"/><path class="n" d="M8 20.500h8M10.500 8.500v5l4-2.500z"/>',
   auto: FAN, sun: '<circle cx="12" cy="12" r="4.5"/>' + RAYS8,
   cloud: '<path d="M7 18a4.3 4.3 0 0 1-.5-8.5A5.7 5.7 0 0 1 17.3 9a4.5 4.5 0 0 1 .2 9z"/>',
   rain: '<path d="M7 14a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 5.5a4.3 4.3 0 0 1 .3 8.5z"/><path class="n" d="M8 17.5L7 20.5M12 17.5L11 20.5M16 17.5L15 20.5"/>',
@@ -1402,7 +1435,12 @@ function loadLayout() {
   const saved = store.get(layoutKey());
   if (Array.isArray(saved) && saved.length) {
     widgets = saved.filter(w => SIZES[w.type]?.includes(w.size) && (PLANTA || w.type !== "map") && (!comodo || w.type !== "master")).map(w => W(w.type, w.size, w.ref));
-    if (widgets.length) return;
+    if (widgets.length) {
+      // Quem já arrumou este cômodo antes de existir o widget da TV ganha ele uma vez só; se tirar, não volta.
+      const avisou = layoutKey() + "/tv", novas = comodo && !store.get(avisou) ? tvsDaqui().filter(k => !widgets.some(w => w.type === "tv" && w.ref === k)) : [];
+      if (novas.length) { for (const k of novas) widgets.push(W("tv", shape === "wide" ? "4x1" : "2x1", k)); saveLayout(); }
+      return;
+    }
   }
   if (comodo) { widgets = arrumaComodo(); return; }
   const first = luzes()[0];
@@ -1420,8 +1458,13 @@ function loadLayout() {
 }
 /* Arrumação de fábrica de cada cômodo, montada com o que existe nele. Apagar tudo fica só no Geral. */
 function arrumaComodo() {
-  const [luz, ...mais] = luzes(), ar = aresDaqui(), ap = aparelhosDaqui(), w = [], poe = (t, ...x) => (PLANTA || t !== "map") && w.push(W(t, ...x));   // sem planta, sem mapa
-  if (luz) {
+  const [luz, ...mais] = luzes(), ar = aresDaqui(), ap = aparelhosDaqui(), tv = tvsDaqui(), w = [], poe = (t, ...x) => (PLANTA || t !== "map") && w.push(W(t, ...x));   // sem planta, sem mapa
+  if (!luz && tv.length && ar.length > 1) {   // sala: a TV divide a tela com os ares
+    if (shape === "wide") { for (const a of ar.slice(0, 2)) poe("ac", "2x2", a); poe("map", "1x2"); poe("tv", "4x1", tv[0]); poe("clock", "1x1"); }
+    else if (shape === "tall") { poe("clock", "2x1"); poe("tv", "2x2", tv[0]); poe("acs", "2x1"); }
+    else { poe("tv", "2x2", tv[0]); for (const a of ar.slice(0, 2)) poe("ac", "2x2", a); }
+    tv.shift();
+  } else if (luz) {
     if (shape === "wide") { poe("clock", "2x1"); poe("scenes", "3x1"); poe("dimmer", "2x2", luz); if (ar[0]) poe("ac", "2x2", ar[0]); }
     else if (shape === "tall") { poe("clock", "1x1"); poe(ar.length ? "acs" : "map", "1x1"); poe("scenes", "2x1"); poe("dimmer", "2x2", luz); }
     else { poe("dimmer", "2x2", luz); poe("scenes", "2x1"); poe("clock", "2x1"); }
@@ -1438,11 +1481,15 @@ function arrumaComodo() {
   } else if (shape === "wide") { poe("map", "3x3"); poe("clock", "2x1"); }
   else if (shape === "tall") poe("clock", "2x1");
   else { poe("map", "3x2"); }
+  for (const k of tv) poe("tv", shape === "low" ? "2x1" : "2x2", k);
   for (const k of ap) poe("aparelho", shape === "low" ? luz || ar.length ? "2x1" : "3x2" : "2x2", k);
   if (shape === "tall" && !luz && !ar.length) poe("map", "2x2");
   return w;
 }
-const saveLayout = () => store.set(layoutKey(), widgets.map(({ type, size, ref }) => ({ type, size, ref })));
+const saveLayout = () => {
+  store.set(layoutKey(), widgets.map(({ type, size, ref }) => ({ type, size, ref })));
+  if (comodo && tvsDaqui().length) store.set(layoutKey() + "/tv", 1);   // arrumado já sabendo da TV
+};
 
 /* ================= planta ================= */
 function geometry(turn) {
@@ -1697,6 +1744,106 @@ function aparelhoWidget(el, k) {
   el._update();
 }
 
+/* ================= TV =================
+ * tv: o controle remoto da TV (liga, desliga, volume de tecla, app aberto). toca: o Cast da mesma TV, que sabe título, imagem e nível do volume. */
+const APPS = [[/youtube\.tvkids/, "YouTube Kids"], [/youtube\.tvmusic|youtube\.music/, "YouTube Music"], [/youtube/, "YouTube"], [/netflix/, "Netflix"], [/amazonvideo/, "Prime Video"],
+  [/globotv|globoplay/, "Globoplay"], [/disney/, "Disney+"], [/wbd\.stream|hbo/, "Max"], [/apple\.atve/, "Apple TV"], [/spotify/, "Spotify"], [/plex/, "Plex"], [/xbmc|kodi/, "Kodi"], [/jellyfin/, "Jellyfin"],
+  [/twitch/, "Twitch"], [/pluto/, "Pluto TV"], [/cbs|paramount/, "Paramount+"], [/crunchyroll/, "Crunchyroll"], [/steamlink/, "Steam Link"],
+  [/wwtv|tvcenter|\.tvinput|livetv|tv\.player/, "TV aberta ou HDMI"], [/backdrop|dream|screensaver/, "Descanso de tela"], [/settings/, "Configurações"], [/launcher|tvhome/, "Tela inicial"], [/vending/, "Loja de apps"]];
+const nomeApp = (id, nome) => id && APPS.find(([re]) => re.test(id))?.[1] || (nome && !/^[\w]+(\.[\w]+)+$/.test(nome) && nome !== "android" ? nome : null);
+const tvs = {};             // ref -> { want: o que foi pedido e a TV ainda não confirmou }
+const TV_FORA = ["unavailable", "unknown"], TV_PARADA = ["off", "standby", ...TV_FORA];
+/* O Wi-Fi da TV cai por alguns segundos e volta: nesse meio-tempo vale o último estado bom. */
+const SOLUCO = 90000;
+function guardaTv(id, s) {
+  const antes = outros[id];
+  if (!s || !TV_FORA.includes(s.state) || !antes) return s;
+  const bom = antes.bom || (TV_FORA.includes(antes.state) ? null : antes), caiu = antes.caiu || Date.now();
+  if (!antes.caiu) setTimeout(() => { if (pronto) refresh(); }, SOLUCO + 100);
+  return { ...s, bom, caiu };
+}
+const tvEnt = id => { const s = outros[id]; return s?.bom && Date.now() - s.caiu < SOLUCO ? s.bom : s; };
+function tvLe(k) {
+  const { tv, toca } = APARELHOS[k].ents, t = tvEnt(tv), c = tvEnt(toca), want = (tvs[k] ||= { want: {}, prazos: {} }).want;
+  const real = { on: t && !TV_FORA.includes(t.state) ? !TV_PARADA.includes(t.state) : !!c && !TV_PARADA.includes(c.state) };
+  const appTela = nomeApp(t?.attributes.app_id, t?.attributes.app_name), appCast = nomeApp(c?.attributes.app_id, c?.attributes.app_name);
+  // Pausado no Cast com outro app na frente: o que vale é o que está na tela.
+  const cast = real.on && c && (["playing", "buffering"].includes(c.state) || (c.state === "paused" && (!appTela || appTela === appCast)));
+  const fonte = cast || c && !TV_PARADA.includes(c.state) && !t ? c : ["playing", "paused", "buffering"].includes(t?.state) || t?.attributes.media_title ? t : null;
+  const a = fonte?.attributes || {}, som = [c, t].find(s => s?.attributes.volume_level != null)?.attributes;
+  real.toca = fonte ? fonte.state !== "paused" : null;    // null: a TV não conta se está tocando
+  real.vol = som?.volume_level ?? null; real.mudo = !!som?.is_volume_muted;
+  for (const q in want) if (want[q] === real[q] || (q === "vol" && real.vol != null && Math.abs(want.vol - real.vol) < .006)) delete want[q];
+  const r = { ...real, ...want };
+  return { ...r, gone: (!t || TV_FORA.includes(t.state)) && !real.on, indo: "on" in want, quem: { liga: tv, toca: cast ? toca : tv, nivel: c?.attributes.volume_level != null ? toca : tv },
+    titulo: a.media_title || null, sub: [a.media_series_title || a.media_artist || a.media_channel, a.media_title ? appCast && cast ? appCast : appTela : null].filter(Boolean).join(" · "),
+    app: cast ? appCast || appTela : appTela, img: r.on && a.entity_picture || null };
+}
+async function tvPede(k, q, v, ent, servico, dados) {
+  if (!online) return toast("Sem conexão com o Home Assistant");
+  const { want, prazos } = tvs[k];
+  if (q) {
+    want[q] = v; clearTimeout(prazos[q]);
+    // A TV demora a acordar; o resto ela confirma rápido, e se não confirmar a tela volta ao que é.
+    prazos[q] = setTimeout(() => { if (want[q] !== v) return; delete want[q]; if (q === "on") toast(`${APARELHOS[k].nome} não respondeu`); refresh(); }, q === "on" ? 20000 : 4000);
+  }
+  refresh();
+  try { await command("media_player", servico, ent, dados); }
+  catch (e) { if (q) delete want[q]; toast(e.message === "offline" ? "Sem conexão com o Home Assistant" : `${APARELHOS[k].nome} não respondeu`); refresh(); }
+}
+const TV_G = {
+  toca: '<path class="cheio" fill="currentColor" d="M8 5l11 7-11 7z"/>', pausa: '<path d="M8.5 5.5v13M15.500 5.5v13" stroke-width="3.500"/>', ambos: '<path class="cheio" fill="currentColor" d="M3.500 6l8 6-8 6z"/><path d="M15.500 6.500v11M20 6.500v11" stroke-width="2.600"/>',
+  menos: '<path d="M6 12h12"/>', mais: '<path d="M6 12h12M12 6v12"/>', mudo: '<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM16 10l4.500 4.500M20.500 10L16 14.500"/>',
+};
+function tvWidget(el, k) {
+  const nome = APARELHOS[k].nome, b = (q, rotulo, g) => `<button data-tv="${q}" class="${q}" aria-label="${rotulo}">${gl(g)}</button>`;
+  el.classList.add("tv");
+  el.innerHTML = `<div class="corpo"><div class="quadro">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
+    <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
+    <div class="teclas">${b("toca", "Tocar ou pausar", TV_G.ambos)}${b("menos", "Diminuir o volume", TV_G.menos)}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", TV_G.mais)}${b("mudo", "Tirar o som", TV_G.mudo)}</div></div></div>`;
+  const $ = s => el.querySelector(s), img = $("img"), vol = $(".vol");
+  img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; };
+  el._update = () => {
+    const r = tvLe(k);
+    el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);
+    setPixel($(".ic"), "tv", r.on && r.toca === true);
+    $(".txt b").textContent = r.gone ? "Sem sinal" : r.indo ? r.on ? "Ligando…" : "Desligando…" : !r.on ? "Desligada" : r.titulo || r.app || "Ligada";
+    $(".txt small").textContent = r.on && !r.indo && !r.gone ? r.sub || (r.toca === false ? "Pausado" : "") : "";
+    if (img.dataset.src !== (r.img || "")) { img.dataset.src = r.img || ""; img.hidden = true; r.img ? img.src = r.img : img.removeAttribute("src"); }
+    const g = r.toca == null ? "ambos" : r.toca ? "pausa" : "toca", t = $(".toca");
+    if (t.dataset.g !== g) { t.dataset.g = g; t.innerHTML = gl(TV_G[g]); t.setAttribute("aria-label", { ambos: "Tocar ou pausar", pausa: "Pausar", toca: "Tocar" }[g]); }
+    el.querySelectorAll(".teclas button").forEach(x => { x.disabled = !r.on || r.gone; }); $(".liga").disabled = r.gone;
+    $(".liga").setAttribute("aria-pressed", String(r.on)); $(".mudo").setAttribute("aria-pressed", String(r.on && r.mudo));
+    vol.classList.toggle("arrasta", r.on && r.vol != null);
+    vol.firstChild.style.width = r.on && r.vol != null && !r.mudo ? r.vol * 100 + "%" : 0;
+    vol.lastChild.textContent = r.on && r.mudo ? "Sem som" : r.on && r.vol != null ? Math.round(r.vol * 100) : "Volume";
+  };
+  el.addEventListener("click", e => {
+    const q = e.target.closest("[data-tv]")?.dataset.tv; if (!q || state.editing) return;
+    const r = tvLe(k);
+    if (q === "liga") { r.on ? sfx.off() : sfx.on(); tvPede(k, "on", !r.on, r.quem.liga, r.on ? "turn_off" : "turn_on"); }
+    else if (q === "toca") { sfx.tap(); r.toca == null ? tvPede(k, null, null, r.quem.toca, "media_play_pause") : tvPede(k, "toca", !r.toca, r.quem.toca, r.toca ? "media_pause" : "media_play"); }
+    else if (q === "mudo") { sfx.tap(); tvPede(k, "mudo", !r.mudo, r.quem.nivel, "volume_mute", { is_volume_muted: !r.mudo }); }
+    else { sfx.tick(r.vol ?? .5); tvPede(k, null, null, r.quem.liga, q === "mais" ? "volume_up" : "volume_down"); }
+  });
+  // Arrastar na barra muda o volume a partir de onde está. Toque solto não faz nada: ninguém quer a TV no máximo por engano.
+  let g = null;
+  vol.addEventListener("pointerdown", e => {
+    const r = tvLe(k); if (state.editing || !online || !r.on || r.vol == null) return;
+    g = { x: e.clientX, de: r.vol, ent: r.quem.nivel, foi: 0 }; vol.setPointerCapture(e.pointerId);
+  });
+  const manda = v => { g.foi = Date.now(); tvPede(k, "vol", v, g.ent, "volume_set", { volume_level: v }); };
+  vol.addEventListener("pointermove", e => {
+    if (!g || (g.v == null && Math.abs(e.clientX - g.x) < 7)) return;
+    const v = Math.round(Math.max(0, Math.min(1, g.de + (e.clientX - g.x) / vol.getBoundingClientRect().width)) * 100) / 100;
+    if (v === g.v) return;
+    g.v = tvs[k].want.vol = v;
+    if (Date.now() - g.foi > 300) manda(v); else refresh();
+  });
+  for (const ev of ["pointerup", "pointercancel"]) vol.addEventListener(ev, () => { if (g?.v != null) manda(g.v); g = null; });
+  el._update();
+}
+
 function masterWidget(el) {
   el.classList.add("master");
   el.innerHTML = `<div class="pw">${pixel("power")}</div><div class="count"></div>`;
@@ -1714,8 +1861,8 @@ function masterWidget(el) {
   el._update();
 }
 
-const BUILD = { dimmer: dimmerWidget, clock: clockWidget, scenes: scenesWidget, color: colorWidget, map: mapWidget, master: masterWidget, ac: acWidget, aparelho: aparelhoWidget, acs: acsWidget };
-const NAMES = { dimmer: "Interruptor", clock: "Relógio e clima", scenes: "Cenas", color: "Cor", map: "Planta", master: "Apagar tudo", acs: "Lista de ares", ac: "Ar completo", aparelho: "Aparelho" };
+const BUILD = { dimmer: dimmerWidget, clock: clockWidget, scenes: scenesWidget, color: colorWidget, map: mapWidget, master: masterWidget, ac: acWidget, aparelho: aparelhoWidget, tv: tvWidget, acs: acsWidget };
+const NAMES = { dimmer: "Interruptor", clock: "Relógio e clima", scenes: "Cenas", color: "Cor", map: "Planta", master: "Apagar tudo", acs: "Lista de ares", ac: "Ar completo", aparelho: "Aparelho", tv: "TV" };
 
 /* ================= grade e modo edição ================= */
 const grid = document.getElementById("grid");
@@ -1803,6 +1950,7 @@ function openSheet() {
     ...livre("color", luzes().filter(k => lights[k].rgb || lights[k].white)).map(k => ({ type: "color", ref: k, label: NAMES.color, sub: nomeLuz(k) })),
     ...livre("ac", aresDaqui()).map(k => ({ type: "ac", ref: k, label: NAMES.ac, sub: acs[k].name })),
     ...livre("aparelho", aparelhosDaqui()).map(k => ({ type: "aparelho", ref: k, label: APARELHOS[k].nome, sub: "Estado" })),
+    ...livre("tv", tvsDaqui()).map(k => ({ type: "tv", ref: k, label: APARELHOS[k].nome, sub: "O que está passando" })),
     ...["clock", ...(PLANTA ? ["map"] : []), ...(luzes().length ? ["scenes"] : []), ...(aresDaqui().length ? ["acs"] : []), ...(comodo ? [] : ["master"])].map(t => ({ type: t, label: NAMES[t], sub: SIZES[t].join(" · ").replaceAll("x", "×") })),
   ];
   bg.innerHTML = `<div class="sheet" role="dialog" aria-label="Adicionar widget"><h2>Adicionar widget</h2><div class="sheet-grid">${
@@ -2061,7 +2209,7 @@ addEventListener("pointerdown", e => {
   }
   const tela = e.target.closest(TELAS), segura = e.target.closest("[data-segura]"), dim = e.target.closest(".dimmer");
   if (!tela) return;
-  const livre = !e.target.closest(".ruler") && !(dim && !e.target.closest("button") && dim._noAnel(e.clientX, e.clientY));
+  const livre = !e.target.closest(".ruler, .arrasta") && !(dim && !e.target.closest("button") && dim._noAnel(e.clientX, e.clientY));
   if (!livre && !segura) return;
   const g = gesto = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, tela, livre };
   if (segura) g.timer = setTimeout(() => {

@@ -22,4 +22,6 @@ COMANDOS = {
     "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},
                 "set_fan_mode": {"fan_mode"}, "set_swing_mode": {"swing_mode"},
                 "set_swing_horizontal_mode": {"swing_horizontal_mode"}},
+    "media_player": {"turn_on": set(), "turn_off": set(), "media_play": set(), "media_pause": set(), "media_play_pause": set(),
+                     "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"}},
 }

@@ -1,6 +1,6 @@
 # HomeLauncher
 
-Painel da casa para o Home Assistant: luzes e ar-condicionado por cômodo, geladeira e lavadora LG, cenas e planta. Feito para tablet na parede, mas funciona em celular e computador.
+Painel da casa para o Home Assistant: luzes, ar-condicionado e TV por cômodo, geladeira e lavadora LG, cenas e planta. Feito para tablet na parede, mas funciona em celular e computador.
 
 Luzes, ares, aparelhos e cômodos aparecem sozinhos, com o nome e a área que têm no Home Assistant.
 
@@ -31,6 +31,14 @@ Para um tablet na parede, entre com uma conta que não seja de administrador: o 
 
 Um toque num ar do widget de ares abre esse ar no painel de ares. Solte o dedo sem arrastar e o controle fica aberto, no lugar do widget. Arraste até uma opção e solte para aplicar e fechar. Um toque fora fecha. No computador, o botão direito também abre. As cores favoritas ficam guardadas em cada aparelho.
 
+## TV
+
+Toda TV (`media_player` do tipo TV) ganha um widget no cômodo dela: o que está passando, tocar e pausar, volume, sem som, liga e desliga. Numa Android TV, use as duas integrações do Home Assistant: **Android TV Remote** liga, muda o volume e diz qual app está aberto; **Google Cast** conta o título, a imagem e o nível do volume. O painel junta as duas quando têm o mesmo nome de aparelho, e só a primeira precisa estar numa área.
+
+O título só aparece nos apps que contam ao Cast o que estão tocando, como o YouTube. Nos outros aparece o nome do app, e em TV aberta ou HDMI aparece só isso.
+
+Arraste na barra para mudar o volume. Um toque solto nela não faz nada.
+
 ## Planta e apelidos (opcional)
 
 Copie [`casa.exemplo.json`](casa.exemplo.json) para `homelauncher/casa.json`, dentro da pasta de configuração do Home Assistant, e troque pelos seus cômodos. Os nomes em `comodos` são os das áreas do Home Assistant. Depois de mudar, recarregue a integração. Sem esse arquivo, tudo funciona, mas a aba Mapa não aparece.
@@ -39,7 +47,7 @@ Copie [`casa.exemplo.json`](casa.exemplo.json) para `homelauncher/casa.json`, de
 
 A mesma página também roda fora do Home Assistant, num servidor próprio que usa um token.
 
-> **Sem login:** nesse modo, quem estiver na sua rede de casa consegue abrir o painel e mexer nas luzes e nos ares. Não exponha na internet.
+> **Sem login:** nesse modo, quem estiver na sua rede de casa consegue abrir o painel e mexer nas luzes, nos ares e na TV. Não exponha na internet.
 
 ### Instalar pela loja do LarOS
 
