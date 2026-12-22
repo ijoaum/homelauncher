@@ -21,7 +21,7 @@ from .const import CONFIG, DOMINIO, ENDERECO, PAINEL, RECARREGOU
 log = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMINIO)
 AQUI = Path(__file__).parent
-WEB = AQUI / "web"           # index.html, fonts/ e fundos/, so no tema LarOS
+WEB = AQUI / "web"           # index.html, fonts/, icones/ e fundos/, so no tema LarOS
 MARCA = "<script>"
 
 
@@ -69,7 +69,7 @@ async def async_setup(hass, config):
     # Rotas e comandos nao tem como ser retirados: registra uma vez so, mesmo que a integracao seja recarregada.
     await hass.http.async_register_static_paths([
         StaticPathConfig(f"{ENDERECO}/{p.name}", str(p), True)
-        for p in (AQUI / "pagina", WEB / "fonts", WEB / "fundos") if await hass.async_add_executor_job(p.is_dir)])
+        for p in (AQUI / "pagina", WEB / "fonts", WEB / "icones", WEB / "fundos") if await hass.async_add_executor_job(p.is_dir)])
     hass.http.register_view(Tela())
     websocket_api.async_register_command(hass, ponte.assina)
     websocket_api.async_register_command(hass, ponte.comando)
