@@ -87,6 +87,9 @@ Depois abra `http://IP-do-servidor:18590`.
 | `CASA_LAROS` | Porta do LarOS na mesma máquina, se o painel ficar na frente dele na porta 80 | desligado | desligado |
 | `CASA_NOMES` | Com `CASA_LAROS`, outros nomes da máquina onde o painel abre em `/casa/` | nenhum | nenhum |
 | `CASA_HA_NOMES` | Nomes, separados por espaço, que o servidor repassa inteiros ao `CASA_HA` (WebSocket incluso), para abrir o Home Assistant sem porta. Vai sem cabeçalhos `X-Forwarded-*`, então o Home Assistant vê o pedido vindo do servidor | nenhum | nenhum |
+| `CASA_TLS_PORTA` | Porta extra em HTTPS. A porta HTTP continua no ar | desligado | desligado |
+| `CASA_TLS_CERT`, `CASA_TLS_CHAVE` | Caminhos do certificado (cadeia completa, PEM) e da chave. São lidos ao iniciar: reinicie o servidor depois de renovar | nenhum | nenhum |
+| `CASA_TLS_NOMES` | Nomes do certificado, separados por espaço. Abrem o painel na raiz e, em HTTP, redirecionam para `https://` na porta 443 | nenhum | nenhum |
 
 Sem `CASA_TOKEN`, o servidor procura o token num arquivo chamado `token`, na pasta de `CREDENTIALS_DIRECTORY` (o `LoadCredential` do systemd preenche essa variável) ou em `/run/secrets`. Sem token em nenhum dos dois, ele não inicia.
 
