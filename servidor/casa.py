@@ -5,7 +5,7 @@ O token do Home Assistant so existe aqui. O navegador recebe os estados por SSE
 (api/eventos) e manda comandos por POST (api/comando), limitados a lista COMANDOS.
 So biblioteca padrao do Python.
 """
-import asyncio, hashlib, http.client, ipaddress, json, logging, os, pathlib, re, threading, time
+import asyncio, hashlib, http.client, ipaddress, json, logging, os, pathlib, re, ssl, threading, time
 from urllib.parse import urlsplit
 
 PORTA = int(os.environ.get("CASA_PORTA", "8090"))
@@ -13,6 +13,11 @@ LAROS = ("127.0.0.1", int(os.environ.get("CASA_LAROS") or 0))   # sem CASA_LAROS
 HA = urlsplit(os.environ.get("CASA_HA") or "http://127.0.0.1:8123")
 REDE = [ipaddress.ip_network(n) for n in os.environ.get("CASA_REDE", "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 127.0.0.0/8").split()]
 NOMES = {"homelauncher.local", "homelauncher"}          # abrem o dash direto na raiz
+# Opcional: HTTPS numa porta a mais. Os CASA_TLS_NOMES abrem o dash na raiz e, em HTTP, vao para o HTTPS.
+TLS_PORTA = int(os.environ.get("CASA_TLS_PORTA") or 0)
+TLS_CERT, TLS_CHAVE = os.environ.get("CASA_TLS_CERT", ""), os.environ.get("CASA_TLS_CHAVE", "")
+TLS_NOMES = set(os.environ.get("CASA_TLS_NOMES", "").lower().split()) if TLS_PORTA else set()
+NOMES |= TLS_NOMES
 DONOS = NOMES | {"localhost"} | set(os.environ.get("CASA_NOMES", "").lower().split())   # aqui o dash fica em /casa/
 HA_NOMES = set(os.environ.get("CASA_HA_NOMES", "").lower().split())   # nomes repassados inteiros ao Home Assistant
 WEB = pathlib.Path(os.environ.get("CASA_WEB", "/opt/casa-dash/web"))
@@ -53,6 +58,7 @@ COMANDOS = {
 }
 TIPOS = {".html": "text/html; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}
 log = logging.getLogger("casa")
+tls_no_ar = False
 
 
 # ---------- Home Assistant ----------
@@ -273,7 +279,7 @@ async def repassa(r, w, linhas, cab, destino, nome, encaminha=None, tls=False):
     fora = {"x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "x-forwarded-port", "x-forwarded-server",
             "x-real-ip", "forwarded"} | (set() if sobe else {"connection", "keep-alive"})
     cabeca = [linhas[0]] + [l for l in linhas[1:] if l.split(b":", 1)[0].strip().lower().decode("latin-1") not in fora]
-    if encaminha: cabeca += [b"X-Forwarded-For: " + encaminha.encode(), b"X-Forwarded-Proto: http"]
+    if encaminha: cabeca += [b"X-Forwarded-For: " + encaminha.encode(), b"X-Forwarded-Proto: " + (b"https" if w.get_extra_info("ssl_object") else b"http")]
     if not sobe: cabeca.append(b"Connection: close")
     try: lr, lw = await asyncio.open_connection(*destino, **({"ssl": True, "server_hostname": destino[0]} if tls else {}))
     except OSError: return resposta(w, 502, f"{nome} fora do ar".encode())
@@ -309,6 +315,8 @@ async def atende(r, w):
             cab[k.strip().lower()] = v.strip()
         host = cab.get("host", "").lower().rsplit(":", 1)[0].rstrip(".")
         rota = alvo.split("?", 1)[0]
+        if tls_no_ar and host in TLS_NOMES and not w.get_extra_info("ssl_object"):
+            return resposta(w, 302, Location=f"https://{host}{alvo if alvo.startswith('/') else '/'}")
         if host in HA_NOMES:
             await homeassistant(r, w, linhas, cab)
         elif not LAROS[1] or host in NOMES or ((host in DONOS or host == w.get_extra_info("sockname")[0]) and (rota == "/casa" or rota.startswith("/casa/"))):
@@ -324,12 +332,27 @@ async def atende(r, w):
         w.close()
 
 
+async def liga_tls():
+    """Certificado com problema nao derruba o painel: ele segue so em HTTP."""
+    global tls_no_ar
+    try:
+        ctx = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+        ctx.load_cert_chain(TLS_CERT, TLS_CHAVE or None)
+        s = await asyncio.start_server(atende, "0.0.0.0", TLS_PORTA, limit=65536, ssl=ctx, ssl_handshake_timeout=10)
+    except (OSError, ValueError) as e:   # ssl.SSLError e um OSError
+        return log.error("HTTPS desligado: %s", e)
+    tls_no_ar = True
+    log.info("HTTPS na porta %s", TLS_PORTA)
+    return s
+
+
 async def main():
     global central
     central = Central(asyncio.get_running_loop())
     threading.Thread(target=central.segue, daemon=True).start()
     s = await asyncio.start_server(atende, "0.0.0.0", PORTA, limit=65536)
     log.info("na porta %s, versao %s", PORTA, VERSAO)
+    seguro = await liga_tls() if TLS_PORTA else None   # guarda a referencia enquanto o servidor roda
     async with s: await s.serve_forever()
 
 
