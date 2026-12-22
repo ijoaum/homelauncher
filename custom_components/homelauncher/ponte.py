@@ -17,8 +17,24 @@ from .const import APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU
 log = logging.getLogger(__name__)
 
 
+def tvs(ents, devs):
+    """As TVs da casa. A mesma TV costuma aparecer duas vezes: o controle remoto dela liga e muda de app, e o Cast
+    sabe o que esta passando. As duas se reconhecem pelo nome que a propria TV da."""
+    grupos = {}
+    for e in ents.entities.values():
+        if e.domain != "media_player" or e.disabled_by: continue
+        d = devs.async_get(e.device_id) if e.device_id else None
+        g = grupos.setdefault((d and d.name) or e.entity_id, {"nome": None, "tv": None, "toca": None})
+        if (e.device_class or e.original_device_class) == "tv" and (g["tv"] is None or e.platform != "cast"):
+            g["tv"], g["nome"] = e.entity_id, (d and (d.name_by_user or d.name)) or e.name or e.original_name or "TV"
+        if e.platform == "cast": g["toca"] = e.entity_id
+    achadas = sorted((g for g in grupos.values() if g["tv"]), key=lambda g: g["tv"])
+    return [{"ref": "tv" if n == 1 else f"tv{n}", "tipo": "tv", "nome": g["nome"],
+             "ents": {k: g[k] for k in ("tv", "toca") if g[k]}} for n, g in enumerate(achadas, 1)]
+
+
 def descobre(hass):
-    """Em que comodo fica cada entidade que o dash mostra, e os aparelhos que so mostram estado."""
+    """Em que comodo fica cada entidade que o dash mostra, os aparelhos que so mostram estado e as TVs."""
     ents, devs, comodos = er.async_get(hass), dr.async_get(hass), ar.async_get(hass)
     aparelhos = []
     for tipo, (modelo, papeis) in APARELHOS.items():
@@ -33,6 +49,7 @@ def descobre(hass):
                 if dom == dp and obj.endswith(finais): a["ents"][papel] = e.entity_id
         for n, a in enumerate((a for _, a in sorted(donos.items()) if a["ents"]), 1):
             aparelhos.append({"ref": tipo if n == 1 else f"{tipo}{n}", "tipo": tipo, **a})
+    aparelhos += tvs(ents, devs)
     olhar = {e for a in aparelhos for e in a["ents"].values()}
     areas = {}
     for e in ents.entities.values():
@@ -107,7 +124,7 @@ def valida(dom, srv, ent, dados):
     vol.Optional("dados", default=dict): dict})
 @websocket_api.async_response
 async def comando(hass, connection, msg):
-    """So luz e ar. Quem decide se a pessoa pode mexer naquela entidade e o Home Assistant, pelo contexto dela."""
+    """So luz, ar e TV. Quem decide se a pessoa pode mexer naquela entidade e o Home Assistant, pelo contexto dela."""
     dom, srv, ent, dados = msg["dominio"], msg["servico"], msg["entidade"], msg["dados"]
     if hass.data.get(DOMINIO) is None:
         return connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "HomeLauncher desligado")
