@@ -41,13 +41,15 @@ TOCADORES = ("{% set cast = integration_entities('cast') %}{% set ns = namespace
              "device_attr(e, 'name_by_user') or device_attr(e, 'name') or s.name]] %}{% endfor %}{{ ns.o | to_json }}")
 AREAS = ("{% set ns = namespace(o=[]) %}{% for a in areas() %}{% for e in area_entities(a) %}"
          "{% set ns.o = ns.o + [[e, area_name(a)]] %}{% endfor %}{% endfor %}{{ ns.o | to_json }}")
+VIDEO = r"vnd\.youtube://[\w-]{11}"   # play_media so abre video do YouTube: nada de app ou endereco qualquer
 COMANDOS = {
     "light": {"turn_on": {"brightness_pct", "color_temp_kelvin", "hs_color"}, "turn_off": set()},
     "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},
                 "set_fan_mode": {"fan_mode"}, "set_swing_mode": {"swing_mode"},
                 "set_swing_horizontal_mode": {"swing_horizontal_mode"}},
     "media_player": {"turn_on": set(), "turn_off": set(), "media_play": set(), "media_pause": set(), "media_play_pause": set(),
-                     "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"}},
+                     "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"},
+                     "play_media": {"media_content_type", "media_content_id"}},
 }
 TIPOS = {".html": "text/html; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}
 log = logging.getLogger("casa")
@@ -184,6 +186,8 @@ def valida(m):
         raise ValueError("comando fora da lista")
     if not set(dados) <= COMANDOS[dom][srv]:
         raise ValueError("dado fora da lista")
+    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(VIDEO, str(dados.get("media_content_id")), re.A)):
+        raise ValueError("so abre video do YouTube")
     for v in dados.values():
         if not isinstance(v, (int, float, str)) and not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)):
             raise ValueError("dado invalido")
