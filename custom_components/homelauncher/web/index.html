@@ -690,7 +690,7 @@ let AC_INFO = {};           // id -> nome curto; a ordem aqui é a ordem na tela
 let COMODOS = {};           // área do HA -> { curto: nome na barra, planta: [pedaços] }
 let SOME = [];              // ares que saem da lista quando estão sem sinal
 let APELIDO = {};           // aparelho -> nome
-let ENTRADAS = {};          // TV -> [{ nome, hdmi }], os botões que trocam de entrada
+let ENTRADAS = {};          // TV -> [{ nome, endereco }], os botões que trocam de entrada
 let PLANTA = null;          // { largura, fora: [pedaços ao ar livre], pedacos: { id: polígono } }
 function usaConfig(c = {}) {
   LIGHT_INFO = c.luzes || {}; AC_INFO = c.ares || {}; SOME = c.some_sem_sinal || []; APELIDO = c.aparelhos || {}; ENTRADAS = c.entradas || {};
@@ -1800,16 +1800,16 @@ async function tvPede(k, q, v, ent, servico, dados) {
     prazos[q] = setTimeout(() => { if (want[q] !== v) return; delete want[q]; if (q === "on") toast(`${APARELHOS[k].nome} não respondeu`); refresh(); }, q === "on" ? 20000 : 4000);
   }
   refresh();
-  try { await command(ent.split(".")[0], servico, ent, dados); }
+  try { await command("media_player", servico, ent, dados); }
   catch (e) { if (q) delete want[q]; toast(e.message === "offline" ? "Sem conexão com o Home Assistant" : `${APARELHOS[k].nome} não respondeu`); refresh(); }
 }
 /* ---------- colar um link do YouTube ---------- */
 const videoDoLink = t => String(t || "").match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/|v\/))([\w-]{11})(?![\w-])/i)?.[1];
 const NAO_LINK = "O que você copiou não é um link de vídeo do YouTube";
 const tvAbre = (k, id) => tvFaz(k, "Abrindo o vídeo…", r => tvPede(k, null, null, r.quem.liga, "play_media", { media_content_type: "url", media_content_id: "vnd.youtube://" + id }));
-const tvEntrada = (k, { nome, hdmi }) => tvFaz(k, `Indo para ${nome}…`, () => tvPede(k, null, null, APARELHOS[k].ents.remoto, "send_command", { command: "TV_INPUT_HDMI_" + hdmi }));
+const tvEntrada = (k, { nome, endereco }) => tvFaz(k, `Indo para ${nome}…`, r => tvPede(k, null, null, r.quem.liga, "play_media", { media_content_type: "url", media_content_id: endereco }), 10000);   // a TV leva uns 9 s para trocar
 /* Faz um pedido à TV, ligando antes se precisar. O pedido mais novo cancela o anterior. */
-async function tvFaz(k, texto, pede) {
+async function tvFaz(k, texto, pede, demora = 5000) {
   const eu = tvs[k], vez = eu.vez = (eu.vez || 0) + 1, espera = ms => new Promise(r => setTimeout(r, ms)), vale = () => eu.vez === vez && APARELHOS[k];
   if (!online) return toast("Sem conexão com o Home Assistant");
   let r = tvLe(k); if (r.gone) return toast(`${APARELHOS[k].nome} está sem sinal`);
@@ -1822,7 +1822,7 @@ async function tvFaz(k, texto, pede) {
   if (!vale()) return;
   if (tvLe(k).on) {
     await pede(r);
-    await espera(5000);
+    await espera(demora);
   }
   if (vale()) { eu.abrindo = false; refresh(); }
 }
@@ -1848,7 +1848,7 @@ const TV_G = {
   menos: '<path d="M6 12h12"/>', mais: '<path d="M6 12h12M12 6v12"/>', mudo: '<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM16 10l4.500 4.500M20.500 10L16 14.500"/>',
 };
 function tvWidget(el, k) {
-  const entradas = APARELHOS[k].ents.remoto && ENTRADAS[k] || [];
+  const entradas = ENTRADAS[k] || [];
   const nome = APARELHOS[k].nome, b = (q, rotulo, g) => `<button data-tv="${q}" class="${q}" aria-label="${rotulo}">${gl(g)}</button>`;
   el.classList.add("tv"); el.classList.toggle("cheia", !!entradas.length);
   el.innerHTML = `<div class="corpo"><div class="quadro">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
@@ -1860,7 +1860,7 @@ function tvWidget(el, k) {
     const r = tvLe(k);
     el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);
     setPixel($(".ic"), "tv", r.on && r.toca === true);
-    $(".cola").hidden = !r.abre; $(".cola").disabled = r.gone; el.querySelectorAll(".entrada").forEach(x => { x.disabled = r.gone; });
+    $(".cola").hidden = !r.abre; $(".cola").disabled = r.gone; el.querySelectorAll(".entrada").forEach(x => { x.disabled = r.gone; x.hidden = !r.abre; });
     $(".txt b").textContent = r.gone ? "Sem sinal" : r.on && !r.indo && tvs[k].abrindo ? tvs[k].abrindo : r.indo ? r.on ? "Ligando…" : "Desligando…" : !r.on ? "Desligada" : r.titulo || r.app || "Ligada";
     $(".txt small").textContent = r.on && !r.indo && !r.gone ? r.sub || (r.toca === false ? "Pausado" : "") : "";
     if (img.dataset.src !== (r.img || "")) { img.dataset.src = r.img || ""; img.hidden = true; r.img ? img.src = r.img : img.removeAttribute("src"); }

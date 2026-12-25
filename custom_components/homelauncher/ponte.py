@@ -12,7 +12,7 @@ from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
-from .const import APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU, VIDEO, ENTRADA
+from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU
 
 log = logging.getLogger(__name__)
 
@@ -22,19 +22,15 @@ def tvs(ents, devs):
     sabe o que esta passando. As duas se reconhecem pelo nome que a propria TV da."""
     grupos = {}
     for e in ents.entities.values():
-        remoto = e.domain == "remote" and e.platform == "androidtv_remote"
-        if not (e.domain == "media_player" or remoto) or e.disabled_by: continue
+        if e.domain != "media_player" or e.disabled_by: continue
         d = devs.async_get(e.device_id) if e.device_id else None
-        g = grupos.setdefault((d and d.name) or e.entity_id, {"nome": None, "tv": None, "toca": None, "remoto": None})
-        if remoto:
-            g["remoto"] = e.entity_id
-            continue
+        g = grupos.setdefault((d and d.name) or e.entity_id, {"nome": None, "tv": None, "toca": None})
         if (e.device_class or e.original_device_class) == "tv" and (g["tv"] is None or e.platform != "cast"):
             g["tv"], g["nome"] = e.entity_id, (d and (d.name_by_user or d.name)) or e.name or e.original_name or "TV"
         if e.platform == "cast": g["toca"] = e.entity_id
     achadas = sorted((g for g in grupos.values() if g["tv"]), key=lambda g: g["tv"])
     return [{"ref": "tv" if n == 1 else f"tv{n}", "tipo": "tv", "nome": g["nome"],
-             "ents": {k: g[k] for k in ("tv", "toca", "remoto") if g[k]}} for n, g in enumerate(achadas, 1)]
+             "ents": {k: g[k] for k in ("tv", "toca") if g[k]}} for n, g in enumerate(achadas, 1)]
 
 
 def descobre(hass):
@@ -120,10 +116,8 @@ def valida(dom, srv, ent, dados):
         raise ValueError("comando fora da lista")
     if not set(dados) <= COMANDOS[dom][srv]:
         raise ValueError("dado fora da lista")
-    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(VIDEO, str(dados.get("media_content_id")), re.A)):
-        raise ValueError("so abre video do YouTube")
-    if srv == "send_command" and not re.fullmatch(ENTRADA, str(dados.get("command")), re.A):
-        raise ValueError("so troca de entrada")
+    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(ABRE, str(dados.get("media_content_id")), re.A)):
+        raise ValueError("so abre video do YouTube ou entrada da TV")
 
 
 @websocket_api.websocket_command({
