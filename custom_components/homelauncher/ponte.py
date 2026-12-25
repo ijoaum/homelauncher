@@ -12,7 +12,7 @@ from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
-from .const import APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU, VIDEO
+from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU
 
 log = logging.getLogger(__name__)
 
@@ -116,8 +116,8 @@ def valida(dom, srv, ent, dados):
         raise ValueError("comando fora da lista")
     if not set(dados) <= COMANDOS[dom][srv]:
         raise ValueError("dado fora da lista")
-    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(VIDEO, str(dados.get("media_content_id")), re.A)):
-        raise ValueError("so abre video do YouTube")
+    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(ABRE, str(dados.get("media_content_id")), re.A)):
+        raise ValueError("so abre video do YouTube ou entrada da TV")
 
 
 @websocket_api.websocket_command({

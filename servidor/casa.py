@@ -46,7 +46,8 @@ TOCADORES = ("{% set cast = integration_entities('cast') %}{% set ns = namespace
              "device_attr(e, 'name_by_user') or device_attr(e, 'name') or s.name]] %}{% endfor %}{{ ns.o | to_json }}")
 AREAS = ("{% set ns = namespace(o=[]) %}{% for a in areas() %}{% for e in area_entities(a) %}"
          "{% set ns.o = ns.o + [[e, area_name(a)]] %}{% endfor %}{% endfor %}{{ ns.o | to_json }}")
-VIDEO = r"vnd\.youtube://[\w-]{11}"   # play_media so abre video do YouTube: nada de app ou endereco qualquer
+# play_media so abre video do YouTube ou entrada da propria TV (HDMI): nada de app ou endereco qualquer
+ABRE = r"vnd\.youtube://[\w-]{11}|content://android\.media\.tv/passthrough/[\w.%-]+"
 COMANDOS = {
     "light": {"turn_on": {"brightness_pct", "color_temp_kelvin", "hs_color"}, "turn_off": set()},
     "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},
@@ -192,8 +193,8 @@ def valida(m):
         raise ValueError("comando fora da lista")
     if not set(dados) <= COMANDOS[dom][srv]:
         raise ValueError("dado fora da lista")
-    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(VIDEO, str(dados.get("media_content_id")), re.A)):
-        raise ValueError("so abre video do YouTube")
+    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(ABRE, str(dados.get("media_content_id")), re.A)):
+        raise ValueError("so abre video do YouTube ou entrada da TV")
     for v in dados.values():
         if not isinstance(v, (int, float, str)) and not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)):
             raise ValueError("dado invalido")

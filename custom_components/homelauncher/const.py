@@ -17,7 +17,8 @@ APARELHOS = {
         "falta": ("sensor", ("_tempo_restante", "_remaining_time")),
         "ciclos": ("sensor", ("_ciclos", "_cycles"))}),
 }
-VIDEO = r"vnd\.youtube://[\w-]{11}"   # play_media so abre video do YouTube: nada de app ou endereco qualquer
+# play_media so abre video do YouTube ou entrada da propria TV (HDMI): nada de app ou endereco qualquer
+ABRE = r"vnd\.youtube://[\w-]{11}|content://android\.media\.tv/passthrough/[\w.%-]+"
 COMANDOS = {
     "light": {"turn_on": {"brightness_pct", "color_temp_kelvin", "hs_color"}, "turn_off": set()},
     "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},

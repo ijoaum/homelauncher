@@ -2,6 +2,7 @@
  "luzes": { "light.sala_teto": { "name": "Teto", "geral": "Sala" } },
  "ares": { "climate.quarto": "Quarto" },
  "some_sem_sinal": ["climate.portatil"],
+ "entradas": { "tv": [{ "nome": "Videogame", "endereco": "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW5" }] },
  "aparelhos": { "geladeira": "Geladeira", "lavadora": "Lavadora" },
  "comodos": {
   "Sala de estar": { "curto": "Sala", "planta": ["sala"] },
