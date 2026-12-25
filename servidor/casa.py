@@ -215,15 +215,23 @@ def comanda(rota, corpo):
 
 
 # ---------- capa do YouTube ----------
-# A TV so conta o titulo e o canal: o video sai da busca do YouTube, a mesma do site. Na duvida nao devolve nada,
+# A TV so conta o titulo, o canal e a duracao: o video sai da busca do YouTube, a mesma do site. Na duvida nao devolve nada,
 # para nunca mostrar a capa de outro video. Copia de custom_components/homelauncher/capas.py.
 BUSCA = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
-LINGUAS = ("en", "pt")     # o YouTube traduz titulos: se um nao bate, tenta no outro
+CERTO = 3
 
 
-def pergunta(titulo, canal, lingua):
-    return {"context": {"client": {"clientName": "WEB", "clientVersion": "2.20261201.00.00", "hl": lingua}},
-            "query": f"{titulo} {canal}".strip(), "params": "EgIQAQ=="}     # params: so videos
+def so_canal(canal):
+    """Video em parceria vem como "Canal e mais 2", e com isso a busca volta vazia."""
+    return re.sub(r" (?:e mais|and) \d+(?: more)?$", "", canal.strip())
+
+
+def perguntas(titulo, canal):
+    """Do mais certeiro ao mais largo. O YouTube traduz titulos, por isso as duas linguas; emoji e pontuacao atrapalham a busca."""
+    t = " ".join(re.findall(r"[\w']+", titulo))
+    for lingua, texto in (("en", f"{t} {so_canal(canal)}"), ("pt", f"{t} {so_canal(canal)}"), ("pt", t)):
+        yield {"context": {"client": {"clientName": "WEB", "clientVersion": "2.20261201.00.00", "hl": lingua}},
+               "query": texto.strip(), "params": "EgIQAQ=="}     # params: so videos
 
 
 def palavras(t):
@@ -232,59 +240,69 @@ def palavras(t):
 
 
 def videos(resposta):
-    """(id, titulo, canal) de cada video da resposta, na ordem."""
+    """(id, titulo, canal, segundos) de cada video da resposta, na ordem."""
     if isinstance(resposta, list):
         for x in resposta: yield from videos(x)
     elif isinstance(resposta, dict):
         if v := resposta.get("videoRenderer"):
             junta = lambda p: "".join(r.get("text", "") for r in (v.get(p) or {}).get("runs", []))
-            yield v.get("videoId", ""), junta("title"), junta("ownerText")
+            seg = 0
+            for n in re.findall(r"\d+", (v.get("lengthText") or {}).get("simpleText", "")): seg = seg * 60 + int(n)
+            yield v.get("videoId", ""), junta("title"), junta("ownerText"), seg
         else:
             for x in resposta.values(): yield from videos(x)
 
 
-def escolhe(resposta, titulo, canal):
-    """O video com o mesmo canal e o mesmo titulo. Musica vem com o nome dela so, que precisa estar inteiro no titulo do video."""
+def escolhe(resposta, titulo, canal, dura):
+    """(certeza, id) do video do mesmo canal que tem o mesmo titulo ou, se o canal trocou o titulo depois, a mesma duracao.
+    Com CERTO ou mais nao precisa perguntar de novo; com menos, outra pergunta pode achar melhor.
+    Musica vem com o nome dela so, que precisa estar inteiro no titulo do video."""
+    canal = so_canal(canal)
     quer = palavras(re.sub(r"\((?:part|feat|ft)\.[^)]*\)", "", titulo, flags=re.I))
     donos = [d for d in ("".join(palavras(p)) for p in [canal, *re.split(r",| e | & | and ", canal)]) if len(d) > 2]
-    if not quer or not donos: return None
+    if not quer or not donos: return 0, None
     # "(Ao Vivo)" costuma faltar no titulo do video. So vale sem ele se o resto for longo o bastante para nao confundir.
     curto = palavras(re.sub(r"[(\[](?:ao vivo|live)[)\]]", "", titulo, flags=re.I))
     inteiros = [f" {' '.join(q)} " for q in (quer, curto if len(curto) > 3 else quer)]
     num = lambda ps: sorted(p for p in ps if p.isdigit())
-    parecido = None
-    for vid, t, dono in videos(resposta):
+    melhor, nota = None, 0
+    for vid, t, dono, seg in videos(resposta):
         tem, dono = palavras(t), "".join(palavras(dono))
         if not re.fullmatch(r"[\w-]{11}", vid, re.A) or not any(d in dono for d in donos): continue
-        if tem == quer: return vid
-        if parecido: continue
+        mesma = bool(dura) and abs(seg - dura) <= 1.5
+        if tem == quer: n = 4
         # Numero diferente e outro episodio, mesmo com o resto igual.
-        if num(tem) == num(quer) and difflib.SequenceMatcher(None, " ".join(quer), " ".join(tem)).ratio() >= .9: parecido = vid
-        elif any(q in f" {' '.join(tem)} " for q in inteiros): parecido = vid
-    return parecido
+        elif num(tem) == num(quer) and difflib.SequenceMatcher(None, " ".join(quer), " ".join(tem)).ratio() >= .9: n = 2
+        elif any(q in f" {' '.join(tem)} " for q in inteiros): n = 2
+        # Duas musicas do mesmo artista podem durar igual: sem o titulo, so vale para video longo ou com metade das palavras.
+        elif mesma and (dura >= 600 or len(set(curto) & set(tem)) * 2 >= len(set(curto)) > 0): n = 1
+        else: continue
+        if n + mesma > nota: melhor, nota = vid, n + mesma
+    return nota, melhor
 
 
 def tocando(s):
-    """(titulo, canal) do video do YouTube nessa TV. None se nao for YouTube ou se ela ja mandou a imagem."""
+    """(titulo, canal, duracao) do video do YouTube nessa TV. None se nao for YouTube ou se ela ja mandou a imagem."""
     a = s["attributes"] if s and s["entity_id"].startswith("media_player.") else {}
     if a.get("entity_picture") or not a.get("media_title") or "youtube" not in str(a.get("app_name")).lower(): return None
-    return str(a["media_title"])[:200], str(a.get("media_artist") or "")[:200]
+    return str(a["media_title"])[:200], str(a.get("media_artist") or "")[:200], round(a.get("media_duration") or 0)
 
 
-capas, uma_capa = {}, threading.Lock()     # (titulo, canal) -> id do video ou None
+capas, uma_capa = {}, threading.Lock()     # (titulo, canal, duracao) -> id do video
 
 
-def capa(titulo, canal):
-    k = (titulo, canal)
+def capa(*k):
     with uma_capa:                          # varias telas perguntam ao mesmo tempo: a busca e uma so
         if k not in capas:
-            achado = None
-            for lingua in LINGUAS:
-                p = urllib.request.Request(BUSCA, json.dumps(pergunta(titulo, canal, lingua)).encode(), {"Content-Type": "application/json"})
-                with urllib.request.urlopen(p, timeout=10) as r: achado = escolhe(json.loads(r.read(16_000_000)), titulo, canal)
-                if achado: break
+            melhor = 0, None
+            for corpo in perguntas(*k[:2]):
+                p = urllib.request.Request(BUSCA, json.dumps(corpo).encode(), {"Content-Type": "application/json"})
+                with urllib.request.urlopen(p, timeout=10) as r: achado = escolhe(json.loads(r.read(16_000_000)), *k)
+                melhor = max(melhor, achado, key=lambda m: m[0])
+                if melhor[0] >= CERTO: break
             if len(capas) >= 200: capas.pop(next(iter(capas)))
-            capas[k] = achado
+            if not melhor[1]: return None       # nao guarda: a busca varia, e a proxima pergunta pode achar
+            capas[k] = melhor[1]
         return capas[k]
 
 
