@@ -15,7 +15,7 @@ from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
-from . import ponte, titulos
+from . import ponte
 from .const import CONFIG, DOMINIO, ENDERECO, PAINEL, RECARREGOU
 
 log = logging.getLogger(__name__)
@@ -84,7 +84,6 @@ async def async_setup_entry(hass, entry):
         hass, frontend_url_path=PAINEL, webcomponent_name="homelauncher-painel",
         module_url=f"{ENDERECO}/pagina/painel.js?v={pagina.versao}",
         sidebar_title="HomeLauncher", sidebar_icon="mdi:home-lightbulb", require_admin=False)
-    entry.async_on_unload(titulos.vigia(hass))
     async_dispatcher_send(hass, RECARREGOU)      # telas abertas recebem a pagina e o casa.json novos
     return True
 

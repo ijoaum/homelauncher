@@ -148,24 +148,24 @@ async def comando(hass, connection, msg):
         connection.send_result(msg["id"])
 
 
-achadas = {}                # (titulo, canal) -> id do video
+achadas = {}                # (titulo, canal, duracao) -> id do video
 uma_capa = asyncio.Lock()   # varias telas perguntam ao mesmo tempo: a busca e uma so
 
 
-async def _capa(hass, titulo, canal):
-    k = (titulo, canal)
+async def _capa(hass, *k):
     async with uma_capa:
         if k not in achadas:
-            achado = None
-            for lingua in capas.LINGUAS:
-                async with asyncio.timeout(10), async_get_clientsession(hass).post(capas.BUSCA, json=capas.pergunta(titulo, canal, lingua)) as r:
+            melhor = 0, None
+            for pergunta in capas.perguntas(*k[:2]):
+                async with asyncio.timeout(10), async_get_clientsession(hass).post(capas.BUSCA, json=pergunta) as r:
                     r.raise_for_status()
                     corpo = await r.read()
-                achado = await hass.async_add_executor_job(lambda: capas.escolhe(json.loads(corpo), titulo, canal))   # a resposta e grande
-                if achado: break
+                achado = await hass.async_add_executor_job(lambda: capas.escolhe(json.loads(corpo), *k))   # a resposta e grande
+                melhor = max(melhor, achado, key=lambda m: m[0])
+                if melhor[0] >= capas.CERTO: break
             if len(achadas) >= 200: achadas.pop(next(iter(achadas)))
-            if not achado: return None       # nao guarda: a busca varia, e a proxima pergunta pode achar
-            achadas[k] = achado
+            if not melhor[1]: return None       # nao guarda: a busca varia, e a proxima pergunta pode achar
+            achadas[k] = melhor[1]
         return achadas[k]
 
 

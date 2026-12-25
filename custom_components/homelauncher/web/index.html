@@ -1764,10 +1764,10 @@ const APPS = [[/youtube\.tvkids/, "YouTube Kids"], [/youtube\.tvmusic|youtube\.m
   [/wwtv|tvcenter|\.tvinput|livetv|tv\.player/, "TV aberta ou HDMI"], [/backdrop|dream|screensaver/, "Descanso de tela"], [/settings/, "Configurações"], [/launcher|tvhome/, "Tela inicial"], [/vending/, "Loja de apps"]];
 const nomeApp = (id, nome) => id && APPS.find(([re]) => re.test(id))?.[1] || (nome && !/^[\w]+(\.[\w]+)+$/.test(nome) && nome !== "android" ? nome : null);
 /* O YouTube na TV não manda a capa: o servidor acha o vídeo pelo título e canal. */
-const capas = {};           // título e canal -> endereço da capa, ou "" enquanto não há
+const capas = {};           // título, canal e duração -> endereço da capa, ou "" enquanto não há
 function capaDe(id, a) {
   if (!/youtube/i.test(a.app_name) || !a.media_title) return null;
-  const k = a.media_title + "\n" + (a.media_artist || "");
+  const k = [a.media_title, a.media_artist, Math.round(a.media_duration || 0)].join("\n");
   if (capas[k] == null) {
     capas[k] = "";
     (window.PONTE ? PONTE.capa(id) : fetch("api/capa/" + id).then(r => r.ok ? r.json() : Promise.reject(r.status)))
