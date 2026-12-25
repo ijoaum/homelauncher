@@ -221,9 +221,14 @@ BUSCA = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
 LINGUAS = ("en", "pt")     # o YouTube traduz titulos: se um nao bate, tenta no outro
 
 
+def so_canal(canal):
+    """Video em parceria vem como "Canal e mais 2", e com isso a busca volta vazia."""
+    return re.sub(r" (?:e mais|and) \d+(?: more)?$", "", canal.strip())
+
+
 def pergunta(titulo, canal, lingua):
     return {"context": {"client": {"clientName": "WEB", "clientVersion": "2.20261201.00.00", "hl": lingua}},
-            "query": f"{titulo} {canal}".strip(), "params": "EgIQAQ=="}     # params: so videos
+            "query": f"{titulo} {so_canal(canal)}".strip(), "params": "EgIQAQ=="}     # params: so videos
 
 
 def palavras(t):
@@ -245,6 +250,7 @@ def videos(resposta):
 
 def escolhe(resposta, titulo, canal):
     """O video com o mesmo canal e o mesmo titulo. Musica vem com o nome dela so, que precisa estar inteiro no titulo do video."""
+    canal = so_canal(canal)
     quer = palavras(re.sub(r"\((?:part|feat|ft)\.[^)]*\)", "", titulo, flags=re.I))
     donos = [d for d in ("".join(palavras(p)) for p in [canal, *re.split(r",| e | & | and ", canal)]) if len(d) > 2]
     if not quer or not donos: return None
@@ -271,7 +277,7 @@ def tocando(s):
     return str(a["media_title"])[:200], str(a.get("media_artist") or "")[:200]
 
 
-capas, uma_capa = {}, threading.Lock()     # (titulo, canal) -> id do video ou None
+capas, uma_capa = {}, threading.Lock()     # (titulo, canal) -> id do video
 
 
 def capa(titulo, canal):
@@ -284,6 +290,7 @@ def capa(titulo, canal):
                 with urllib.request.urlopen(p, timeout=10) as r: achado = escolhe(json.loads(r.read(16_000_000)), titulo, canal)
                 if achado: break
             if len(capas) >= 200: capas.pop(next(iter(capas)))
+            if not achado: return None       # nao guarda: a busca varia, e a proxima pergunta pode achar
             capas[k] = achado
         return capas[k]
 

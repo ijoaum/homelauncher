@@ -1771,7 +1771,7 @@ function capaDe(id, a) {
   if (capas[k] == null) {
     capas[k] = "";
     (window.PONTE ? PONTE.capa(id) : fetch("api/capa/" + id).then(r => r.ok ? r.json() : Promise.reject(r.status)))
-      .then(r => { if (r.titulo !== a.media_title) return delete capas[k]; if (r.id) { capas[k] = `https://i.ytimg.com/vi/${r.id}/hq720.jpg`; refresh(); } })
+      .then(r => { if (r.titulo !== a.media_title) return delete capas[k]; if (!r.id) setTimeout(() => delete capas[k], 300000); else { capas[k] = `https://i.ytimg.com/vi/${r.id}/hq720.jpg`; refresh(); } })
       .catch(() => setTimeout(() => delete capas[k], 60000));
   }
   return capas[k];

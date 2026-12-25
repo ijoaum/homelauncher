@@ -3,12 +3,12 @@
   "name": "HomeLauncher",
   "codeowners": ["@ijoaum"],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "panel_custom", "websocket_api"],
+  "dependencies": ["frontend", "http", "media_player", "panel_custom", "websocket_api"],
   "documentation": "https://github.com/ijoaum/homelauncher",
   "integration_type": "service",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/ijoaum/homelauncher/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.6.0"
+  "version": "1.6.1"
 }

@@ -148,7 +148,7 @@ async def comando(hass, connection, msg):
         connection.send_result(msg["id"])
 
 
-achadas = {}                # (titulo, canal) -> id do video ou None
+achadas = {}                # (titulo, canal) -> id do video
 uma_capa = asyncio.Lock()   # varias telas perguntam ao mesmo tempo: a busca e uma so
 
 
@@ -164,6 +164,7 @@ async def _capa(hass, titulo, canal):
                 achado = await hass.async_add_executor_job(lambda: capas.escolhe(json.loads(corpo), titulo, canal))   # a resposta e grande
                 if achado: break
             if len(achadas) >= 200: achadas.pop(next(iter(achadas)))
+            if not achado: return None       # nao guarda: a busca varia, e a proxima pergunta pode achar
             achadas[k] = achado
         return achadas[k]
 

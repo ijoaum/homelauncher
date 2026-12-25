@@ -37,7 +37,7 @@ Toda TV (`media_player` do tipo TV) ganha um widget no cômodo dela: o que está
 
 O título só aparece nos apps que contam ao Cast o que estão tocando, como o YouTube. Nos outros aparece o nome do app, e em TV aberta ou HDMI aparece só isso.
 
-No YouTube, a TV conta o título e o canal, mas não manda a capa. O painel então procura o vídeo na busca do YouTube, a mesma do site, e mostra a capa só quando o título e o canal batem. Essa busca não é uma API oficial: se o YouTube mudar algo, a capa some e o resto continua.
+No YouTube, a TV conta o título e o canal, mas não manda a capa. O painel então procura o vídeo na busca do YouTube, a mesma do site, e mostra a capa só quando o título e o canal batem. Muitas vezes o título demora a chegar ao Home Assistant; a integração pergunta de novo à TV quando o vídeo começa sem ele. Essa busca não é uma API oficial: se o YouTube mudar algo, a capa some e o resto continua.
 
 O botão de colar abre na TV o link do YouTube que você copiou, e liga a TV se precisar. Navegador só deixa ler a área de transferência em HTTPS: nesse caso basta um toque. Em HTTP, o widget vira um campo, você cola nele e o vídeo abre sozinho.
 
