@@ -5,7 +5,7 @@ O token do Home Assistant so existe aqui. O navegador recebe os estados por SSE
 (api/eventos) e manda comandos por POST (api/comando), limitados a lista COMANDOS.
 So biblioteca padrao do Python.
 """
-import asyncio, hashlib, http.client, ipaddress, json, logging, os, pathlib, re, ssl, threading, time
+import asyncio, difflib, hashlib, http.client, ipaddress, json, logging, os, pathlib, re, ssl, threading, time, unicodedata, urllib.request
 from urllib.parse import urlsplit
 
 PORTA = int(os.environ.get("CASA_PORTA", "8090"))
@@ -214,6 +214,80 @@ def comanda(rota, corpo):
     return 502, {"erro": msg or f"Home Assistant respondeu {r.status}"}
 
 
+# ---------- capa do YouTube ----------
+# A TV so conta o titulo e o canal: o video sai da busca do YouTube, a mesma do site. Na duvida nao devolve nada,
+# para nunca mostrar a capa de outro video. Copia de custom_components/homelauncher/capas.py.
+BUSCA = "https://www.youtube.com/youtubei/v1/search?prettyPrint=false"
+LINGUAS = ("en", "pt")     # o YouTube traduz titulos: se um nao bate, tenta no outro
+
+
+def pergunta(titulo, canal, lingua):
+    return {"context": {"client": {"clientName": "WEB", "clientVersion": "2.20261201.00.00", "hl": lingua}},
+            "query": f"{titulo} {canal}".strip(), "params": "EgIQAQ=="}     # params: so videos
+
+
+def palavras(t):
+    t = "".join(c for c in unicodedata.normalize("NFKD", t.casefold()) if not unicodedata.combining(c))
+    return re.findall(r"\w+", t)
+
+
+def videos(resposta):
+    """(id, titulo, canal) de cada video da resposta, na ordem."""
+    if isinstance(resposta, list):
+        for x in resposta: yield from videos(x)
+    elif isinstance(resposta, dict):
+        if v := resposta.get("videoRenderer"):
+            junta = lambda p: "".join(r.get("text", "") for r in (v.get(p) or {}).get("runs", []))
+            yield v.get("videoId", ""), junta("title"), junta("ownerText")
+        else:
+            for x in resposta.values(): yield from videos(x)
+
+
+def escolhe(resposta, titulo, canal):
+    """O video com o mesmo canal e o mesmo titulo. Musica vem com o nome dela so, que precisa estar inteiro no titulo do video."""
+    quer = palavras(re.sub(r"\((?:part|feat|ft)\.[^)]*\)", "", titulo, flags=re.I))
+    donos = [d for d in ("".join(palavras(p)) for p in [canal, *re.split(r",| e | & | and ", canal)]) if len(d) > 2]
+    if not quer or not donos: return None
+    # "(Ao Vivo)" costuma faltar no titulo do video. So vale sem ele se o resto for longo o bastante para nao confundir.
+    curto = palavras(re.sub(r"[(\[](?:ao vivo|live)[)\]]", "", titulo, flags=re.I))
+    inteiros = [f" {' '.join(q)} " for q in (quer, curto if len(curto) > 3 else quer)]
+    num = lambda ps: sorted(p for p in ps if p.isdigit())
+    parecido = None
+    for vid, t, dono in videos(resposta):
+        tem, dono = palavras(t), "".join(palavras(dono))
+        if not re.fullmatch(r"[\w-]{11}", vid, re.A) or not any(d in dono for d in donos): continue
+        if tem == quer: return vid
+        if parecido: continue
+        # Numero diferente e outro episodio, mesmo com o resto igual.
+        if num(tem) == num(quer) and difflib.SequenceMatcher(None, " ".join(quer), " ".join(tem)).ratio() >= .9: parecido = vid
+        elif any(q in f" {' '.join(tem)} " for q in inteiros): parecido = vid
+    return parecido
+
+
+def tocando(s):
+    """(titulo, canal) do video do YouTube nessa TV. None se nao for YouTube ou se ela ja mandou a imagem."""
+    a = s["attributes"] if s and s["entity_id"].startswith("media_player.") else {}
+    if a.get("entity_picture") or not a.get("media_title") or "youtube" not in str(a.get("app_name")).lower(): return None
+    return str(a["media_title"])[:200], str(a.get("media_artist") or "")[:200]
+
+
+capas, uma_capa = {}, threading.Lock()     # (titulo, canal) -> id do video ou None
+
+
+def capa(titulo, canal):
+    k = (titulo, canal)
+    with uma_capa:                          # varias telas perguntam ao mesmo tempo: a busca e uma so
+        if k not in capas:
+            achado = None
+            for lingua in LINGUAS:
+                p = urllib.request.Request(BUSCA, json.dumps(pergunta(titulo, canal, lingua)).encode(), {"Content-Type": "application/json"})
+                with urllib.request.urlopen(p, timeout=10) as r: achado = escolhe(json.loads(r.read(16_000_000)), titulo, canal)
+                if achado: break
+            if len(capas) >= 200: capas.pop(next(iter(capas)))
+            capas[k] = achado
+        return capas[k]
+
+
 # ---------- HTTP ----------
 def resposta(w, status, corpo=b"", tipo="text/plain; charset=utf-8", **extra):
     if isinstance(corpo, dict): corpo, tipo = json.dumps(corpo).encode(), "application/json"
@@ -254,6 +328,14 @@ async def dash(r, w, metodo, rota, cab):
         try: st, corpo = await asyncio.to_thread(comanda, *pedido)
         except OSError: st, corpo = 504, {"erro": "Home Assistant demorou demais"}
         return resposta(w, st, corpo)
+    if metodo == "GET" and rota.startswith("/api/capa/"):
+        # So o que esta passando numa TV da casa: ninguem usa o servidor para buscar outra coisa.
+        o_que = tocando(central.estados.get(rota[10:]))
+        if not o_que: return resposta(w, 404, {"erro": "nada do YouTube nessa TV"})
+        try: return resposta(w, 200, {"titulo": o_que[0], "id": await asyncio.to_thread(capa, *o_que)})
+        except (OSError, ValueError, http.client.HTTPException) as e:
+            log.warning("sem capa: %s", e)
+            return resposta(w, 502, {"erro": "YouTube fora do ar"})
     if metodo not in ("GET", "HEAD"): return resposta(w, 405)
     nome = "index.html" if rota == "/" else rota.lstrip("/")
     arq = (WEB / nome).resolve()

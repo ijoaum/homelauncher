@@ -1,17 +1,22 @@
 """O que a pagina recebe e o que ela pode mandar, pelo WebSocket do Home Assistant."""
+import asyncio
+import json
 import logging
 import re
 
+from aiohttp import ClientError
 from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.components import websocket_api
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
+from . import capas
 from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU
 
 log = logging.getLogger(__name__)
@@ -141,3 +146,39 @@ async def comando(hass, connection, msg):
         connection.send_error(msg["id"], websocket_api.ERR_HOME_ASSISTANT_ERROR, str(e))
     else:
         connection.send_result(msg["id"])
+
+
+achadas = {}                # (titulo, canal) -> id do video ou None
+uma_capa = asyncio.Lock()   # varias telas perguntam ao mesmo tempo: a busca e uma so
+
+
+async def _capa(hass, titulo, canal):
+    k = (titulo, canal)
+    async with uma_capa:
+        if k not in achadas:
+            achado = None
+            for lingua in capas.LINGUAS:
+                async with asyncio.timeout(10), async_get_clientsession(hass).post(capas.BUSCA, json=capas.pergunta(titulo, canal, lingua)) as r:
+                    r.raise_for_status()
+                    corpo = await r.read()
+                achado = await hass.async_add_executor_job(lambda: capas.escolhe(json.loads(corpo), titulo, canal))   # a resposta e grande
+                if achado: break
+            if len(achadas) >= 200: achadas.pop(next(iter(achadas)))
+            achadas[k] = achado
+        return achadas[k]
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMINIO}/capa", vol.Required("entidade"): str})
+@websocket_api.async_response
+async def capa(hass, connection, msg):
+    """O video do YouTube que esta passando numa TV que a pessoa pode ver."""
+    ent = msg["entidade"]
+    s = hass.states.get(ent) if connection.user.permissions.check_entity(ent, POLICY_READ) else None
+    o_que = capas.tocando(s and {"entity_id": ent, "attributes": s.attributes})
+    if not o_que:
+        return connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "nada do YouTube nessa TV")
+    try: achado = await _capa(hass, *o_que)
+    except (ClientError, TimeoutError, ValueError) as e:
+        log.debug("sem capa: %s", e)
+        return connection.send_error(msg["id"], websocket_api.ERR_UNKNOWN_ERROR, "YouTube fora do ar")
+    connection.send_result(msg["id"], {"titulo": o_que[0], "id": achado})
