@@ -213,7 +213,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tv.h1 .quadro { flex: 0 0 34%; } .tv.h1.w2 .quadro { display: none; }
 .tv .quadro .ic { width: 84px; height: 84px; max-height: 70%; color: var(--muted); }
 .tv.on .quadro .ic { color: var(--ico, var(--light)); }
-.tv .quadro img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.tv .quadro img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .tv .lado { flex: none; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
 .tv.h1 .lado { flex: 1; }
 .tv .cima { display: flex; align-items: center; gap: 12px; }
@@ -1763,6 +1763,19 @@ const APPS = [[/youtube\.tvkids/, "YouTube Kids"], [/youtube\.tvmusic|youtube\.m
   [/twitch/, "Twitch"], [/pluto/, "Pluto TV"], [/cbs|paramount/, "Paramount+"], [/crunchyroll/, "Crunchyroll"], [/steamlink/, "Steam Link"],
   [/wwtv|tvcenter|\.tvinput|livetv|tv\.player/, "TV aberta ou HDMI"], [/backdrop|dream|screensaver/, "Descanso de tela"], [/settings/, "Configurações"], [/launcher|tvhome/, "Tela inicial"], [/vending/, "Loja de apps"]];
 const nomeApp = (id, nome) => id && APPS.find(([re]) => re.test(id))?.[1] || (nome && !/^[\w]+(\.[\w]+)+$/.test(nome) && nome !== "android" ? nome : null);
+/* O YouTube na TV não manda a capa: o servidor acha o vídeo pelo título e canal. */
+const capas = {};           // título e canal -> endereço da capa, ou "" enquanto não há
+function capaDe(id, a) {
+  if (!/youtube/i.test(a.app_name) || !a.media_title) return null;
+  const k = a.media_title + "\n" + (a.media_artist || "");
+  if (capas[k] == null) {
+    capas[k] = "";
+    (window.PONTE ? PONTE.capa(id) : fetch("api/capa/" + id).then(r => r.ok ? r.json() : Promise.reject(r.status)))
+      .then(r => { if (r.titulo !== a.media_title) return delete capas[k]; if (r.id) { capas[k] = `https://i.ytimg.com/vi/${r.id}/hq720.jpg`; refresh(); } })
+      .catch(() => setTimeout(() => delete capas[k], 60000));
+  }
+  return capas[k];
+}
 const tvs = {};             // ref -> { want: o que foi pedido e a TV ainda não confirmou }
 const TV_FORA = ["unavailable", "unknown"], TV_PARADA = ["off", "standby", ...TV_FORA];
 /* O Wi-Fi da TV cai por alguns segundos e volta: nesse meio-tempo vale o último estado bom. */
@@ -1789,7 +1802,7 @@ function tvLe(k) {
   const r = { ...real, ...want };
   return { ...r, gone: (!t || TV_FORA.includes(t.state)) && !real.on, indo: "on" in want, abre: !!(t?.attributes.supported_features & 512), quem: { liga: tv, toca: cast ? toca : tv, nivel: c?.attributes.volume_level != null ? toca : tv },
     titulo: a.media_title || null, sub: [a.media_series_title || a.media_artist || a.media_channel, a.media_title ? appCast && cast ? appCast : appTela : null].filter(Boolean).join(" · "),
-    app: cast ? appCast || appTela : appTela, img: r.on && a.entity_picture || null };
+    app: cast ? appCast || appTela : appTela, img: r.on && (a.entity_picture || fonte && capaDe(fonte.entity_id, a)) || null };
 }
 async function tvPede(k, q, v, ent, servico, dados) {
   if (!online) return toast("Sem conexão com o Home Assistant");
@@ -1855,7 +1868,8 @@ function tvWidget(el, k) {
     <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${entradas.map((x, i) => `<button data-tv="entrada" data-i="${i}" class="entrada" aria-label="Mudar a TV para ${esc(x.nome)}">${esc(x.nome)}</button>`).join("")}${b("cola", "Abrir na TV o link do YouTube copiado", TV_G.cola)}${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
     <div class="teclas">${b("toca", "Tocar ou pausar", TV_G.ambos)}${b("menos", "Diminuir o volume", TV_G.menos)}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", TV_G.mais)}${b("mudo", "Tirar o som", TV_G.mudo)}</div></div></div>`;
   const $ = s => el.querySelector(s), img = $("img"), vol = $(".vol");
-  img.onload = () => { img.hidden = false; }; img.onerror = () => { img.hidden = true; };
+  // Sem capa grande, o YouTube manda uma figura cinza de 120 px no lugar: aí vale a menor, que sempre existe.
+  img.onload = () => { if (img.naturalWidth === 120 && /\/hq720\.jpg$/.test(img.src)) img.src = img.src.replace("hq720", "mqdefault"); else img.hidden = false; }; img.onerror = () => { img.hidden = true; };
   el._update = () => {
     const r = tvLe(k);
     el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);

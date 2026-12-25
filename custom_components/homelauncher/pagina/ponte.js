@@ -101,5 +101,5 @@
     abre(false);
     return atual = eu;
   }
-  window.PONTE = { versao: VERSAO, eventos, comando: ({ id, ...resto }) => atual ? atual.manda({ type: "homelauncher/comando", entidade: id, ...resto }) : Promise.reject(new Error("offline")) };
+  window.PONTE = { versao: VERSAO, eventos, capa: id => atual ? atual.manda({ type: "homelauncher/capa", entidade: id }) : Promise.reject(new Error("offline")), comando: ({ id, ...resto }) => atual ? atual.manda({ type: "homelauncher/comando", entidade: id, ...resto }) : Promise.reject(new Error("offline")) };
 })();

@@ -73,6 +73,7 @@ async def async_setup(hass, config):
     hass.http.register_view(Tela())
     websocket_api.async_register_command(hass, ponte.assina)
     websocket_api.async_register_command(hass, ponte.comando)
+    websocket_api.async_register_command(hass, ponte.capa)
     return True
 
 
