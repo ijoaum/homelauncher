@@ -241,6 +241,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .w2 .swatches { grid-template-columns: repeat(4, 1fr); }
 .sw { border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; transition: transform .15s, box-shadow .2s; }
 .sw i { width: 34px; height: 34px; border-radius: 50%; background: var(--c); }
+.sw i { display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 11px; color: #1b1b1b; }
 .sw:active { transform: scale(.94); }
 .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c) inset; }
 .gone { opacity: .45; }
@@ -621,6 +622,7 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .mosaico > div { flex: 1; min-height: 0; display: flex; gap: 5px; }
 .mosaico button { flex: 1; padding: 0; display: grid; place-items: center; border-radius: 16px; }
 .mosaico.miudo, .mosaico.miudo > div { gap: 3px; } .mosaico.miudo button { border-radius: 10px; }
+.pop .bola { color: #1b1b1b; font-size: 13px; font-weight: 700; } .miudo .bola { font-size: 10px !important; }
 .pop .bola { background: var(--c); box-shadow: inset 0 0 0 1px rgba(127,127,127,.3); }
 .pop .bola[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--c), inset 0 0 0 6px var(--ink); }
 .pop .bola.mira { transform: scale(1.06); position: relative; z-index: 1; }
@@ -727,9 +729,9 @@ const aparelhosDaqui = () => daqui(false), tvsDaqui = () => daqui(true);
 const nomeLuz = id => comodo ? lights[id].name : LIGHT_INFO[id]?.geral || lights[id].name;
 const AMBER = "#ffb547";
 const PALETTE = [
-  { name: "Vela",     css: "#ffc58a", k: 2700 },
-  { name: "Neutra",   css: "#ffe9d2", k: 4000 },
-  { name: "Fria",     css: "#e4eeff", k: 6500 },
+  { name: "Branco 3000K", css: "#ffcd9b", k: 3000 },
+  { name: "Branco 4500K", css: "#fae9db", k: 4500 },
+  { name: "Branco 6000K", css: "#e9edf6", k: 6000 },
   { name: "Âmbar",    css: "#ff9500", hs: [35, 100] },
   { name: "Laranja",  css: "#ff5500", hs: [20, 100] },
   { name: "Vermelho", css: "#ff2a1a", hs: [0, 100] },
@@ -1696,7 +1698,7 @@ function clockWidget(el) {
 }
 
 const SCENES = [
-  { id: "manha",  label: "Manhã",  b: 100, color: "Fria" },
+  { id: "manha",  label: "Manhã",  b: 100, color: "Branco 6000K" },
   { id: "jantar", label: "Jantar", b: 45,  color: "Âmbar" },
   { id: "cinema", label: "Cinema", b: 10,  color: "Azul" },
   { id: "noite",  label: "Noite",  b: 5,   color: "Laranja" },
@@ -1726,7 +1728,7 @@ const isColor = (l, p) => !!l.c && (p.k ? Math.abs((l.c.k || 0) - p.k) < 150 : !
 function colorWidget(el, id) {
   const l = lights[id], opts = PALETTE.filter(p => canShow(l, p));
   el.innerHTML = `<span class="w-label">Cor · ${esc(nomeLuz(id))}</span><div class="swatches">${opts.map((p, i) =>
-    `<button class="sw" data-segura="cor" data-id="${esc(id)}" data-i="${i}" aria-label="${p.name}" style="--c:${p.css}"><i></i></button>`).join("")}</div>`;
+    `<button class="sw" data-segura="cor" data-id="${esc(id)}" data-i="${i}" aria-label="${p.name}" style="--c:${p.css}"><i>${p.k || ""}</i></button>`).join("")}</div>`;
   el.querySelectorAll(".sw").forEach(b => b.onclick = () => { sfx.tick(b.dataset.i / opts.length); paint(id, opts[+b.dataset.i]); });
   el._update = () => {
     el.classList.toggle("gone", !!l.gone);
@@ -2122,7 +2124,7 @@ function abreCor(id, dono) {
   const p = abrePop(dono, "pop-cor", "Cor de " + nomeLuz(id));
   let opts = [];
   const estrela = `<button class="redondo" data-fav>${gl(GL.estrela)}</button>`, arco = '<button class="redondo" data-tudo aria-label="Paleta completa"><span class="arco"></span></button>';
-  const bola = (c, i) => `<button class="bola" data-c="${i}" style="--c:${c.css}" aria-label="${c.name || "Cor favorita"}"></button>`;
+  const bola = (c, i) => `<button class="bola" data-c="${i}" style="--c:${c.css}" aria-label="${c.name || "Cor favorita"}">${c.k ? c.k + "K" : ""}</button>`;
   // Enche o widget: escolhe quantas fileiras deixam os blocos maiores. Sem altura para o rodapé, os controles viram blocos também.
   const mosaico = cores => {
     const L = p.clientWidth, A = p.clientHeight, pe = A >= 150, alto = pe ? A - 46 : A;
