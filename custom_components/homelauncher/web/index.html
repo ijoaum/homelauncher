@@ -41,7 +41,7 @@
   --radius: 26px;
   color-scheme: dark;
 }
-/* Sempre escuro: o tablet fica na parede, independente do tema do sistema. */
+/* Claro ou escuro é escolha de cada aparelho, no seletor de temas; não segue o sistema. */
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -398,7 +398,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
  * O painel de LED é a base; cada tema troca cores, letras, forma das teclas, desenhos e sons (ver TEMAS no script).
  * As variáveis ficam na classe para a amostra do seletor usar as mesmas. Fundos são desenhos parados, pintados uma vez. */
 :root, .th { --wall: radial-gradient(circle, #1a1f27 1.2px, transparent 1.4px) 0 0 / 16px 16px; --ico: initial; --pct: initial; --wx: initial; --f-num: initial; --f-num-w: initial; --tab-ink: initial; --kbd: initial;
-  --ink: #14161a; --edge: #0a0c0f; --off-ico: #3a434f; --off-dot: #20252d; --bd: 0 solid transparent; --num-on: var(--ac); --key-r: 16px; --iw: 1.9; --if: .28; --core-st: none; --face-off: var(--muted); }
+  --ink: #14161a; --edge: #0a0c0f; --off-ico: #3a434f; --off-dot: #20252d; --bd: 0 solid transparent; --num-on: var(--ac); --key-r: 16px; --iw: 1.9; --if: .28; --core-st: none; --face-off: var(--muted); --aro: #fff;
+  --relevo: linear-gradient(180deg, rgba(255,255,255,.32), rgba(255,255,255,0) 60%, rgba(0,0,0,.1)); }
 body { font-family: var(--f-body); color: var(--fg); background: var(--wall); background-color: var(--bg); }
 .tab[aria-selected="true"] { color: var(--tab-ink, var(--bg)); }
 .time .seg { display: block; }
@@ -427,6 +428,8 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .themes { width: min(1180px, 100%); padding: 14px; gap: 10px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.15); color: var(--fg); }
 .themes h2 { display: flex; justify-content: space-between; align-items: center; }
 .themes h2 button { padding: 8px 14px; border-radius: 12px; background: var(--surface-2); font: 600 14px var(--f-body); }
+.modo { display: flex; gap: 4px; margin-left: auto; margin-right: 10px; padding: 3px; border-radius: 14px; background: var(--surface-2); }
+.themes .modo button { background: none; color: var(--muted); padding: 6px 14px; } .themes .modo button[aria-pressed="true"] { background: var(--fg); color: var(--surface); }
 .themes-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; max-height: 56vh; overflow-y: auto; padding: 4px; }
 .th { background: var(--wall); background-color: var(--bg); color: var(--fg); border-radius: 14px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 12px var(--f-body); min-width: 0; }
 .th svg { width: 100%; height: 66px; overflow: visible; }
@@ -439,8 +442,10 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 
 /* Espaço: painel de nave, mostrador de sete segmentos */
 .t-espaco { --bg: #05060f; --surface: #10132a; --surface-2: #1c2145; --fg: #eef0ff; --muted: #959cc9; --line: #2d3468; --ray-off: #272d58; --edge: #03040a; --off-ico: #474f8a; --off-dot: #1a1f40; --light: #ffd166; --bd: 1.5px solid #2d3468; --radius: 26px; --key-r: 18px; --wx: #b9c3ff; --if: .2;
+  --card: linear-gradient(160deg, #20275a 0%, #141841 48%, #0b0e26 100%); --card-sh: inset 0 1px 0 rgba(176,186,255,.24), 0 14px 30px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.4); --tecla: linear-gradient(180deg, #2d3570, #1a1f48); --tecla-sh: inset 0 1px 0 rgba(255,255,255,.13), 0 3px 8px rgba(0,0,0,.42);
+  --cheio: linear-gradient(180deg, #fff, #c3caff); --cheio-sh: 0 2px 10px rgba(130,140,255,.5); --g1: rgba(255,170,80,.26); --g2: rgba(150,90,255,.32); --g3: rgba(50,150,255,.28); --g4: rgba(255,90,170,.22); --comodo: #2c346e; --parede: #11153a;
   --f-body: "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, sans-serif; --f-display: var(--f-body);
-  --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23aab4ff'%3E%3Ccircle cx='20' cy='30' r='1.4'/%3E%3Ccircle cx='90' cy='14' r='.9'/%3E%3Ccircle cx='150' cy='60' r='1.7'/%3E%3Ccircle cx='60' cy='96' r='1'/%3E%3Ccircle cx='120' cy='130' r='1.2'/%3E%3Ccircle cx='28' cy='156' r='1.6'/%3E%3C/svg%3E"); }
+  --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%23aab4ff'%3E%3Ccircle cx='20' cy='30' r='1.4'/%3E%3Ccircle cx='90' cy='14' r='.9'/%3E%3Ccircle cx='150' cy='60' r='1.7'/%3E%3Ccircle cx='60' cy='96' r='1'/%3E%3Ccircle cx='120' cy='130' r='1.2'/%3E%3Ccircle cx='28' cy='156' r='1.6'/%3E%3C/svg%3E"), radial-gradient(90% 70% at 88% 0, rgba(126,72,255,.42), transparent 65%), radial-gradient(90% 75% at 0 100%, rgba(0,150,255,.28), transparent 65%), linear-gradient(170deg, #0d1030, #04050d); }
 
 /* Vinil: sala de som dos anos 70 */
 .t-vinil { --bg: #e9d5ae; --surface: #fbf1db; --surface-2: #efdcb7; --fg: #3b2012; --muted: #85634a; --line: #d3b78a; --ray-off: #dcc59a; --edge: #b98f5c; --off-ico: #b79a74; --off-dot: #eddcbb; --ink: #2c170c; --light: #e98a2b; --num-on: #a8401a; --ico: #a8401a; --pct: #a8401a; --wx: #a8401a; --radius: 30px; --key-r: 14px; --if: .3;
@@ -452,32 +457,38 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 /* Interface: linha fina sobre azul quase preto, borda dupla de instrumento */
 .t-hud { --bg: #02090f; --surface: #061520; --surface-2: #0a2130; --fg: #d8f6ff; --muted: #6fa3b5; --line: #17465a; --ray-off: #143546; --edge: transparent; --off-ico: #2b6076; --off-dot: #0c2836; --ink: #02131c; --light: #4fdcff; --bd: 1px solid #123a4c; --kbd: 1px solid #17465a; --radius: 28px; --key-r: 20px; --iw: 1.3; --if: 0; --wx: #4fdcff; --ico: #4fdcff; --f-num-w: 300;
   --f-body: "Bahnschrift", "Roboto Condensed", sans-serif-condensed, "Avenir Next Condensed", sans-serif; --f-display: var(--f-body); --f-num: "Segoe UI Light", sans-serif-light, "Helvetica Neue", sans-serif;
-  --wall: linear-gradient(#071a26 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, #071a26 1px, transparent 1px) 0 0 / 40px 40px; }
-.t-hud :is(.w, .ac) { border: 1.5px solid #2b89a3; box-shadow: inset 0 0 0 4px #061520, inset 0 0 0 5px #103344; }
+  --wall: linear-gradient(#071a26 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, #071a26 1px, transparent 1px) 0 0 / 40px 40px, radial-gradient(90% 80% at 80% 0, rgba(0,120,160,.38), transparent 68%), linear-gradient(170deg, #051a26, #01060a); --traco: #2b89a3; --comodo: #0a2130;
+  --card: linear-gradient(165deg, #0f3a4f 0%, #082231 48%, #041019 100%); --card-sh: inset 0 0 0 4px rgba(2,9,15,.5), inset 0 0 0 5px rgba(79,220,255,.13), 0 0 18px rgba(79,220,255,.12), 0 14px 28px rgba(0,0,0,.6); --tecla: linear-gradient(180deg, #11394c, #08212e); --tecla-sh: inset 0 1px 0 rgba(150,235,255,.16), 0 3px 8px rgba(0,0,0,.4);
+  --cheio: linear-gradient(180deg, #9cefff, #2fc4ea); --cheio-sh: 0 0 14px rgba(79,220,255,.4); --g1: rgba(79,220,255,.2); --g2: rgba(40,130,255,.2); --g3: rgba(0,220,200,.17); --g4: rgba(79,220,255,.2); }
+.t-hud :is(.w, .ac) { border: 1.5px solid var(--traco); }
 .t-hud .w-label { letter-spacing: .18em; }
 :is(.t-hud, .t-neon) :is(.ac-list, .chips) button[aria-pressed="true"], :is(.t-hud, .t-neon) .ac.on .ac-pw { background: var(--surface-2); color: var(--ac); border-color: var(--ac); }
 :is(.t-hud, .t-neon) .ac-list button[aria-pressed="true"] :is(.ic, small, b) { color: var(--ac); } :is(.t-hud, .t-neon) .ac-list button[aria-pressed="true"] span { color: var(--fg); }
 :is(.t-hud, .t-neon) .ac.on .ac-pw svg { stroke: var(--ac); }
-.t-hud .scene[aria-pressed="true"] { background: #4fdcff; }
-.t-hud .master.lit .pw { background: var(--surface-2); color: var(--amb, var(--light)); border-color: currentColor; }
+.t-hud .scene[aria-pressed="true"] { background: var(--cheio); box-shadow: var(--cheio-sh); }
+.t-hud .master.lit .pw { background: var(--surface-2); color: var(--ambr, var(--light)); border-color: currentColor; }
 
 /* Lunar: cápsula branca, cinza frio e um ponto de laranja */
 .t-lunar { --bg: #d9dee3; --surface: #f4f6f8; --surface-2: #e4e8ec; --fg: #20262d; --muted: #68727d; --line: #cbd2d9; --ray-off: #d3d9df; --edge: transparent; --off-ico: #a5afb9; --off-dot: #e6eaee; --ink: #20262d; --light: #ff5a1f; --num-on: #20262d; --ico: #20262d; --wx: #20262d; --radius: 44px; --key-r: 30px; --iw: 1.3; --if: 0; --f-num-w: 200;
   --f-num: "Segoe UI Light", sans-serif-thin, "Helvetica Neue", sans-serif; --wall: linear-gradient(#e8ecef, #cfd5db); }
-.t-lunar :is(.w, .ac) { border: 2px solid #fff; padding: 18px 20px; }
+.t-lunar :is(.w, .ac) { border: 2px solid var(--aro); padding: 18px 20px; }
 .t-lunar:is(.tall, .low) :is(.w, .ac) { padding: 10px 14px; }
 .t-lunar .tab-pill { background: #ff5a1f; } .t-lunar { --tab-ink: #20262d; }
 .t-lunar .scene[aria-pressed="true"] { background: #ff5a1f; }
 
 /* ---- neon ---- */
-/* Neon: tubo de vidro rosa e ciano na parede escura. O brilho é um contorno fraco em volta, sem desfoque. */
+/* Neon: tubo de vidro rosa e ciano na parede escura. O brilho é sombra parada em volta. */
 .t-neon { --bg: #0c0616; --surface: #150b24; --surface-2: #211238; --fg: #fff0fb; --muted: #b294cf; --line: #43246b; --ray-off: #2f1b4d; --edge: transparent; --off-ico: #65458c; --off-dot: #1f1233; --ink: #14061f; --light: #ff2fa0; --num-on: var(--ac); --ico: #22e6ff; --wx: #22e6ff; --bd: 2px solid #ff2fa0; --radius: 40px; --key-r: 26px; --iw: 1.6; --if: 0; --f-num: "Sora", sans-serif; --f-num-w: 600; --tab-ink: #14061f;
-  --wall: radial-gradient(circle, #1d0f33 1.5px, transparent 2px) 0 0 / 26px 26px; }
-.t-neon :is(.w, .ac) { box-shadow: 0 0 0 4px rgba(255,47,160,.16); }
-.t-neon :is(.w:nth-child(even), .ac:nth-child(even)) { border-color: #22e6ff; box-shadow: 0 0 0 4px rgba(34,230,255,.14); }
-.t-neon .time { color: #ff6fbe; } .t-neon .tab-pill { background: #22e6ff; }
-.t-neon .scene[aria-pressed="true"] { background: var(--surface-2); color: #fff; box-shadow: inset 0 0 0 2px #22e6ff, 0 0 0 4px rgba(34,230,255,.18); } .t-neon .scene[aria-pressed="true"] i { color: #22e6ff; }
-.t-neon .master.lit .pw { background: var(--surface-2); color: var(--amb, var(--light)); box-shadow: inset 0 0 0 4px currentColor; }
+  --wall: radial-gradient(circle, #24123f 1.5px, transparent 2px) 0 0 / 26px 26px, radial-gradient(80% 70% at 100% 0, rgba(0,190,255,.26), transparent 65%), radial-gradient(90% 80% at 0 100%, rgba(255,30,150,.3), transparent 65%), linear-gradient(160deg, #170a2b, #07030e); --rosa: 255,47,160; --ciano: 34,230,255; --tubo: #22e6ff; --hora: #ff6fbe;
+  --card: linear-gradient(160deg, #2f1450 0%, #1a0c30 48%, #0f0620 100%); --card-sh: 0 0 0 4px rgba(var(--brilho), .14), 0 0 20px rgba(var(--brilho), .34), inset 0 0 20px rgba(var(--brilho), .1), var(--chao); --chao: 0 14px 28px rgba(0,0,0,.5); --tecla: linear-gradient(180deg, #3a1d61, #1f1038); --tecla-sh: inset 0 1px 0 rgba(255,190,240,.16), 0 3px 8px rgba(0,0,0,.4);
+  --cheio: linear-gradient(180deg, #8df5ff, #12cdea); --cheio-sh: 0 0 14px rgba(var(--ciano), .5); --g1: rgba(255,47,160,.26); --g2: rgba(34,230,255,.18); --g3: rgba(150,70,255,.3); --g4: rgba(34,230,255,.16); --comodo: #381c5e; --parede: #180b2c; }
+/* --card-sh é repetida aqui para o brilho sair na cor de cada cartão. */
+.t-neon :is(.w, .ac, .tabs, .edit-btn, .sheet) { --brilho: var(--rosa); --card-sh: 0 0 0 4px rgba(var(--brilho), .14), 0 0 20px rgba(var(--brilho), .34), inset 0 0 20px rgba(var(--brilho), .1), var(--chao); }
+.t-neon :is(.tabs, .edit-btn) { --card-sh: 0 0 12px rgba(var(--brilho), .3); }
+.t-neon :is(.w:nth-child(even), .ac:nth-child(even)) { --brilho: var(--ciano); border-color: var(--tubo); }
+.t-neon .time { color: var(--hora); }
+.t-neon .scene[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 2px var(--tubo), 0 0 14px rgba(var(--ciano), .45); } .t-neon .scene[aria-pressed="true"] i { color: var(--ico); }
+.t-neon .master.lit .pw { background: var(--surface-2); color: var(--ambr, var(--light)); box-shadow: inset 0 0 0 4px currentColor, 0 0 18px rgba(var(--rosa), .4); }
 
 /* Ácido: blocos redondos de cor cheia, limão, violeta e ciano */
 .t-acido { --bg: #08080d; --surface: #15151f; --surface-2: #252534; --fg: #f7f7ff; --muted: #a1a1ba; --line: #34344a; --ray-off: #2d2d40; --edge: transparent; --off-ico: #5b5b78; --off-dot: #a8ee24; --ink: #08080d; --light: #b8ff2e; --num-on: var(--ac); --ico: #fff; --wx: #08080d; --pct: #b8ff2e; --radius: 46px; --key-r: 32px; --iw: 2.2; --if: 0; --f-num: "Sora", sans-serif; --f-num-w: 700; --tab-ink: #08080d; --wall: linear-gradient(#08080d, #08080d); }
@@ -501,23 +512,81 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .t-areia { --bg: #e6ddd0; --surface: #f6f1e9; --surface-2: #eae1d4; --fg: #3b352e; --muted: #7d7265; --line: #d8ccbb; --ray-off: #dcd1c1; --edge: transparent; --off-ico: #b3a692; --off-dot: #ebe3d7; --ink: #3b352e; --light: #b8643f; --num-on: #3b352e; --ico: #7c8a68; --wx: #7c8a68; --radius: 28px; --key-r: 20px; --iw: 1.5; --if: .18; --f-num-w: 400; --tab-ink: #f6f1e9; --f-num: "Sora", sans-serif; --wall: linear-gradient(#e6ddd0, #e6ddd0); }
 .t-areia .scene[aria-pressed="true"] { background: #7c8a68; color: #fff; } .t-areia .scene[aria-pressed="true"] i { color: #fff; }
 
+/* ================= claro e escuro =================
+ * O corpo da página leva .claro ou .escuro. Cada tema nasceu de um lado; aqui está o outro. */
+.claro { color-scheme: light; } .escuro { color-scheme: dark; }
+/* No claro, --lr é a cor da lâmpada escurecida o bastante para aparecer no cartão branco (ver naTela). */
+.claro .ray.lit { stroke: var(--lr, var(--lc)); } .claro :is(g.ray, .ray.shape).lit { fill: var(--lr, var(--lc)); stroke: none; }
+.claro .on .acc { stroke: var(--lr, var(--lc)); } .claro .on .d-pw { color: var(--lr, var(--lc)); }
+
+.t-led.claro { --bg: #dce1e6; --surface: #f8fafb; --surface-2: #e5eaee; --fg: #1a2027; --muted: #5c6772; --line: #c9d1d8; --ray-off: #d5dbe1; --edge: #c0c9d1; --off-ico: #a3aeb8; --off-dot: #e3e8ec; --ink: #14181d; --light: #ffb02e; --num-on: #1a2027; --ico: #1a2027; --pct: #1a2027; --wx: #4a5866; --core-st: rgba(20,24,29,.16);
+  --wall: radial-gradient(circle, #c5ced6 1.2px, transparent 1.4px) 0 0 / 16px 16px; }
+
+.t-espaco.claro { --bg: #dfe3fa; --surface: #fbfbff; --surface-2: #e4e8fb; --fg: #1b1f4a; --muted: #5a619a; --line: #c0c8ef; --ray-off: #cfd5f3; --edge: #bcc4ec; --off-ico: #98a1d6; --off-dot: #e4e7f8; --ink: #1b1f4a; --light: #ffc53d; --num-on: #1b1f4a; --ico: #5a4fd6; --pct: #4a41bd; --wx: #5a4fd6; --bd: 1.5px solid #fff; --core-st: rgba(27,31,74,.2);
+  --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='%237d86d8'%3E%3Ccircle cx='20' cy='30' r='1.4'/%3E%3Ccircle cx='90' cy='14' r='.9'/%3E%3Ccircle cx='150' cy='60' r='1.7'/%3E%3Ccircle cx='60' cy='96' r='1'/%3E%3Ccircle cx='120' cy='130' r='1.2'/%3E%3Ccircle cx='28' cy='156' r='1.6'/%3E%3C/svg%3E"), radial-gradient(90% 70% at 88% 0, rgba(255,150,214,.5), transparent 65%), radial-gradient(90% 75% at 0 100%, rgba(92,190,255,.55), transparent 65%), linear-gradient(170deg, #f1f0ff, #cfd6fa);
+  --card: linear-gradient(160deg, #fff 0%, #f6f6ff 50%, #e6e9fd 100%); --card-sh: inset 0 1px 0 #fff, 0 14px 30px rgba(62,64,160,.22), 0 2px 6px rgba(62,64,160,.14); --tecla: linear-gradient(180deg, #f3f4ff, #dce1fa); --tecla-sh: inset 0 1px 0 #fff, 0 3px 7px rgba(62,64,160,.2);
+  --g1: rgba(255,176,84,.34); --g2: rgba(140,96,255,.22); --g3: rgba(60,170,255,.26); --g4: rgba(255,110,190,.24); --cheio: linear-gradient(180deg, #7a70f0, #4f45cf); --cheio-sh: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 9px rgba(79,69,207,.4); --tab-ink: #fff; --comodo: #ccd3f4; --parede: #fbfbff; }
+
+.t-vinil.escuro { --bg: #1b100a; --surface: #2f1e13; --surface-2: #432c1c; --fg: #fbeeda; --muted: #c3a486; --line: #5c3f28; --ray-off: #553924; --edge: #150b06; --off-ico: #8a6748; --off-dot: #3a271a; --ink: #2c170c; --light: #f0983a; --num-on: #f7b04f; --ico: #f2a950; --pct: #f2a950; --wx: #f2a950; --core-st: #150b06;
+  --wall: linear-gradient(115deg, transparent 56%, #3a1c0e 56% 62%, #7d3114 62% 68%, #9a581b 68% 74%, #a57d2f 74% 80%, transparent 80%); }
+.t-vinil.escuro .ray.lit { stroke: none; }
+
+.t-hud.claro { --bg: #dbe9ef; --surface: #f6fbfd; --surface-2: #dcebf1; --fg: #06303f; --muted: #456f80; --line: #a5c7d5; --ray-off: #c2d8e1; --off-ico: #7fa9ba; --off-dot: #dfebf0; --ink: #04222d; --light: #22b4d8; --bd: 1px solid #a5c7d5; --kbd: 1px solid #afcedb; --wx: #00809f; --ico: #00809f; --pct: #00708c; --num-on: #06303f; --traco: #3fa3bf;
+  --wall: linear-gradient(rgba(0,128,159,.13) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(0,128,159,.13) 1px, transparent 1px) 0 0 / 40px 40px, radial-gradient(90% 80% at 80% 0, rgba(255,255,255,.95), transparent 70%), linear-gradient(170deg, #e6f3f8, #bfdae5);
+  --card: linear-gradient(165deg, #fff 0%, #f1f9fc 50%, #d9ebf2 100%); --card-sh: inset 0 0 0 4px rgba(255,255,255,.8), inset 0 0 0 5px rgba(0,128,159,.16), 0 14px 28px rgba(6,60,80,.2), 0 2px 5px rgba(6,60,80,.14); --tecla: linear-gradient(180deg, #f4fbfd, #d3e6ee); --tecla-sh: inset 0 1px 0 #fff, 0 2px 6px rgba(6,60,80,.16);
+  --g1: rgba(0,190,230,.2); --g2: rgba(0,140,220,.16); --g3: rgba(0,200,190,.18); --g4: rgba(0,190,230,.2); --cheio: linear-gradient(180deg, #7fe2f7, #2fbfe0); --tab-ink: #04222d; --comodo: #c9dfe8; }
+
+.t-lunar.escuro { --bg: #0e1115; --surface: #1d2228; --surface-2: #2b3139; --fg: #eef2f6; --muted: #98a2ad; --line: #3a424c; --ray-off: #353d47; --off-ico: #5f6a76; --off-dot: #262c33; --ink: #14181c; --light: #ff6a33; --num-on: #eef2f6; --ico: #eef2f6; --wx: #eef2f6; --aro: #303740; --wall: linear-gradient(#1a1f25, #08090c); }
+
+.t-neon.claro { --bg: #fbe3f3; --surface: #fffafd; --surface-2: #f8e3f3; --fg: #3b0f4d; --muted: #85508f; --line: #e6b9dc; --ray-off: #efd3e9; --off-ico: #c493c6; --off-dot: #f8e6f4; --ink: #2a0838; --light: #ff5cb5; --num-on: #3b0f4d; --ico: #0092b3; --wx: #0092b3; --pct: #c4107a; --bd: 2px solid #ff3fa8; --rosa: 255,47,160; --ciano: 0,190,225; --tubo: #00b4d8; --tab-ink: #2a0838; --hora: #d4147f;
+  --wall: radial-gradient(circle, rgba(255,47,160,.2) 1.5px, transparent 2px) 0 0 / 26px 26px, radial-gradient(80% 70% at 100% 0, rgba(60,220,255,.5), transparent 65%), radial-gradient(90% 80% at 0 100%, rgba(255,90,180,.45), transparent 65%), linear-gradient(160deg, #fff0fa, #f3d9ff);
+  --card: linear-gradient(160deg, #fff 0%, #fff5fb 50%, #fbe2f4 100%); --tecla: linear-gradient(180deg, #fff3fa, #f5daee); --tecla-sh: inset 0 1px 0 #fff, 0 3px 8px rgba(150,30,120,.18); --chao: 0 14px 28px rgba(130,30,110,.2);
+  --g1: rgba(255,47,160,.18); --g2: rgba(0,190,225,.2); --g3: rgba(150,80,255,.18); --g4: rgba(0,190,225,.2); --comodo: #efc6e4; --parede: #fffafd; }
+
+.t-acido.claro { --bg: #ececf2; --surface: #fff; --surface-2: #e6e6ef; --fg: #08080d; --muted: #5d5d74; --line: #cfcfdd; --ray-off: #dadae5; --off-ico: #a0a0b8; --light: #b8ff2e; --num-on: #08080d; --ico: #08080d; --pct: #08080d; --core-st: rgba(8,8,13,.14); --wall: linear-gradient(#ececf2, #ececf2); }
+.t-acido.claro .scenes { --ico: #fff; color: #fff; }
+
+.t-grafite.claro { --bg: #e4e4e6; --surface: #fafafa; --surface-2: #eaeaec; --fg: #1a1a1c; --muted: #66666c; --line: #d0d0d5; --ray-off: #d2d2d7; --off-ico: #a2a2aa; --off-dot: #ededf0; --ink: #fafafa; --light: #1a1a1c; --num-on: #1a1a1c; --ico: #1a1a1c; --wx: #1a1a1c; --wall: linear-gradient(#e4e4e6, #e4e4e6); }
+.t-grafite.claro .mapview .lbl.on { fill: #1a1a1c; } .t-grafite.claro .master.lit .pw { color: #1a1a1c; }
+
+.t-areia.escuro { --bg: #1f1b16; --surface: #302a23; --surface-2: #3f382f; --fg: #f3ebdf; --muted: #b8ab99; --line: #524939; --ray-off: #4d4539; --off-ico: #82765f; --off-dot: #3a332a; --ink: #2a241d; --light: #dc8a62; --num-on: #f3ebdf; --ico: #adbd93; --wx: #adbd93; --tab-ink: #1f1b16; --wall: linear-gradient(#1f1b16, #1f1b16); }
+/* O copo enche por trás do número: um contorno segura a leitura com ele vazio, cheio ou no meio. */
+.t-areia.escuro .on .face text { fill: var(--fg); stroke: #2a241d; stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+
+/* ---------- degradê, brilho no canto e sombra: Espaço, Interface e Neon ----------
+ * Só box-shadow e gradiente parados, sem desfoque do que está atrás: o tablet da parede é fraco. */
+:is(.t-espaco, .t-hud, .t-neon) :is(.w, .ac) { background: radial-gradient(120% 95% at 0 0, var(--g, transparent), transparent 62%), var(--card); box-shadow: var(--card-sh); }
+:is(.t-espaco, .t-hud, .t-neon) :is(.clock, .tv) { --g: var(--g1); } :is(.t-espaco, .t-hud, .t-neon) :is(.scenes, .mapw) { --g: var(--g2); }
+:is(.t-espaco, .t-hud, .t-neon) :is(.acs, .ac, .apar) { --g: var(--g3); } :is(.t-espaco, .t-hud, .t-neon) :is(.master, .dimmer) { --g: var(--g4); }
+:is(.t-espaco, .t-hud, .t-neon) :is(.tabs, .edit-btn, .sheet) { background: var(--card); box-shadow: var(--card-sh); }
+:is(.t-espaco, .t-hud, .t-neon) .edit-btn[aria-pressed="true"]:not(.snd) { background: var(--light); }
+:is(.t-espaco, .t-hud, .t-neon) :is(.scene, .chips button, .ac-list button, .ac-t button, .ac-pw, .master .pw, .tv button, .tv .vol, .tv .quadro, .apar dl div, .d-pw, .sw) { background: var(--tecla); box-shadow: var(--tecla-sh); }
+:is(.t-espaco, .t-hud, .t-neon) .tab-pill { background: var(--cheio); box-shadow: var(--cheio-sh); }
+:is(.t-espaco, .t-hud, .t-neon) .plan-room:not(.out) { fill: var(--comodo); } :is(.t-espaco, .t-neon) :is(.plan-room, .plan-glow) { stroke: var(--parede); }
+/* Ligado: a cor do aparelho com luz de cima e a sombra dele */
+.t-espaco :is(.ac-list, .chips) button[aria-pressed="true"], .t-espaco .ac.on .ac-pw { background: var(--relevo), var(--ac); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 12px rgba(0,0,0,.3); }
+.t-espaco .scene[aria-pressed="true"] { background: var(--relevo), var(--sc); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 4px 14px rgba(0,0,0,.3); }
+:is(.t-espaco, .t-hud, .t-neon) :is(.tv.on .liga, .tv button[aria-pressed="true"]) { background: var(--relevo), var(--light); }
+.t-espaco .master.lit .pw { background: var(--relevo), var(--amb, var(--light)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 20px rgba(0,0,0,.35); }
+/* Cena marcada: a branca some em cartão claro, então ganha contorno. */
+:is(.t-led, .t-espaco, .t-vinil).claro .scene[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--fg); }
+
 /* Números no centro da lâmpada (temas sem personagem) */
 .face text { fill: var(--fc); font-family: var(--f-num); font-weight: var(--f-num-w); text-anchor: middle; letter-spacing: -.03em; }
 .lin { fill: none; stroke: var(--line); }
 .on .acc { fill: none; stroke: var(--lc); } .acc { fill: none; stroke: var(--ray-off); }
 
 /* Acabamentos dos temas claros */
-:is(.t-vinil, .t-areia, .t-lunar) { color-scheme: light; }
 .t-vinil { --core-st: var(--ink); }
-.t-vinil .ray.lit { stroke: var(--ink); stroke-width: 1.5; }
+.t-vinil.claro .ray.shape.lit { fill: var(--lc); stroke: var(--ink); stroke-width: 1.5; }
 :is(.t-vinil, .t-areia, .t-lunar) .plan-room { stroke: var(--surface); }
 :is(.t-vinil, .t-areia, .t-lunar) .plan-glow { stroke: var(--ink); stroke-width: 4; }
-.t-hud .plan-room { stroke: #2b6076; stroke-width: 3; }
+.t-hud .plan-room { stroke: var(--off-ico); stroke-width: 3; }
 .t-vinil .mapview { background: var(--surface); border-radius: var(--radius); padding: 12px; }
 .tall .brand { flex: 1 1 0; align-items: flex-start; overflow: hidden; } .tall .brand small { max-width: 100%; }
 /* No celular os cantos dos cartões encolhem; estes seguem mais redondos. */
 body:is(.tall, .low):is(.t-neon, .t-acido) .app { --radius: 26px; }
-.t-neon :is(.ac-list, .chips) button[aria-pressed="true"], .t-neon .ac.on .ac-pw { box-shadow: inset 0 0 0 2px var(--ac); }
+.t-neon :is(.ac-list, .chips) button[aria-pressed="true"], .t-neon .ac.on .ac-pw { box-shadow: inset 0 0 0 2px var(--ac), 0 0 12px rgba(var(--brilho), .3); }
 :is(.t-laros, .t-neon, .t-acido, .t-hud, .t-lunar, .t-espaco) :is(.color-dot, .tk i) { border-radius: 99px; }
 :is(.t-neon, .t-acido, .t-hud, .t-lunar) .master .pw { border-radius: 50% !important; }
 
@@ -975,7 +1044,7 @@ function acStatus(a) {
   return MODES[acMode(a)]?.[0] || "Ligado";
 }
 
-const corModo = m => tema.modos?.[m] || MODES[m]?.[1] || "var(--cool)";
+const corModo = m => (ehClaro() && tema.modosClaro?.[m]) || tema.modos?.[m] || MODES[m]?.[1] || "var(--cool)";
 const acView = document.getElementById("acview");
 let acSel = null;           // no celular, o ar aberto
 function acCard(id) {
@@ -1352,72 +1421,99 @@ const numero = (b, tam, y, cor) => `<text y="${y}" font-size="${tam}"${cor ? ` s
 const DESLIGADO = '<path class="s" d="M0-17V-2M-10-11a15 15 0 1 0 20 0"/>';
 /* temas extras: js */
 const CHEIAS = { cool: "#2bb8ff", heat: "#ff5a3c", auto: "#2dff9d", heat_cool: "#2dff9d", dry: "#ffe03d", fan_only: "#c7a6ff" };   // modos do ar em cor cheia
+// As mesmas em tom que se lê em cima de branco.
+const CHEIAS_CLARO = { cool: "#0080c8", heat: "#d8371a", auto: "#00875a", heat_cool: "#00875a", dry: "#957000", fan_only: "#7a48d0" };
 const TEMAS = {
-  led: { nome: "LED", icones: "led", numeros: "led", rosto: "led", cor: "#0c0e12",
+  led: { nome: "LED", icones: "led", numeros: "led", rosto: "led",
     raio: () => '<line class="ray" x1="100" y1="36" x2="100" y2="12"/>', corpo: bola(44) },
   /* temas extras: temas */
-  espaco: { nome: "Espaço", numeros: "seg", cor: "#05060f", troca: { jantar: "ovni", cinema: "foguete" },
+  espaco: { nome: "Espaço", numeros: "seg", troca: { jantar: "ovni", cinema: "foguete" },
     raio: i => i % 2 ? '<circle class="ray shape" cx="100" cy="24" r="3.5"/>' : forma("M100 10l3.5 10.5L114 24l-10.5 3.5L100 38l-3.5-10.5L86 24l10.5-3.5z"),
     corpo: bola(40) + '<g fill="#000" fill-opacity=".14"><circle cx="78" cy="80" r="7"/><circle cx="122" cy="121" r="9"/><circle cx="118" cy="74" r="4"/><circle cx="76" cy="122" r="4"/></g><path d="M61 112C20 138 52 141 104 119 160 95 178 68 137 84" fill="none" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/>', rosto: [100, 96, .85] },
-  vinil: { nome: "Vinil", cor: "#e9d5ae", troca: { jantar: "drinque", cinema: "fita" },
+  vinil: { nome: "Vinil", claro: true, troca: { jantar: "drinque", cinema: "fita" },
     raio: i => forma(i % 5 ? "M98 22h4v14h-4z" : "M96.5 12h7v24h-7z"),
     // O brilho do disco anda um pouquinho por batida quando a luz está acesa.
     corpo: '<circle cx="100" cy="100" r="54" fill="#1d120c"/><g fill="none" stroke="#49301f" stroke-width="1.5"><circle cx="100" cy="100" r="49"/><circle cx="100" cy="100" r="44"/><circle cx="100" cy="100" r="39"/></g><path class="gira" d="M100 100L88 48a54 54 0 0 1 24 0zM100 100l12 52a54 54 0 0 1-24 0z" fill="#fff" fill-opacity=".16"/>' + bola(32), rosto: [100, 99, .72] },
   // Daqui para baixo, sem personagem: miolo(b) desenha o centro; b é o brilho de 1 a 100, ou null apagada.
-  hud: { nome: "Interface", cor: "#02090f",
+  hud: { nome: "Interface", modosClaro: CHEIAS_CLARO,
     raio: i => forma(i % 5 ? "M99 18h2v14h-2z" : "M98.5 10h3v22h-3zM96 5h8v2h-8z"),
     corpo: '<circle class="lin" cx="100" cy="100" r="54" stroke-width="1"/><circle class="acc" cx="100" cy="100" r="48" stroke-width="3" stroke-dasharray="55 20.4" transform="rotate(8 100 100)"/><path class="lin" d="M100 38v14M100 148v14M38 100h14M148 100h14" stroke-width="1.5"/>',
-    miolo: b => b ? numero(b, 42, 13, "#d8f6ff") : DESLIGADO },
-  lunar: { nome: "Lunar", cor: "#d9dee3",
+    miolo: b => b ? numero(b, 42, 13, "var(--fg)") : DESLIGADO },
+  lunar: { nome: "Lunar", claro: true,
     raio: () => '<rect class="ray shape" x="97.5" y="15" width="5" height="18" rx="2.5"/>',
-    corpo: '<circle cx="100" cy="100" r="54" fill="#fff"/><circle class="core" cx="100" cy="100" r="46"/><circle cx="100" cy="100" r="36" fill="#f4f6f8"/>',
-    miolo: b => b ? numero(b, 36, 12, "#20262d") : DESLIGADO },
-  neon: { nome: "Neon", cor: "#0c0616", modos: CHEIAS,
+    corpo: '<circle cx="100" cy="100" r="54" fill="var(--aro)"/><circle class="core" cx="100" cy="100" r="46"/><circle cx="100" cy="100" r="36" fill="var(--surface)"/>',
+    miolo: b => b ? numero(b, 36, 12, "var(--fg)") : DESLIGADO },
+  neon: { nome: "Neon", modos: CHEIAS, modosClaro: CHEIAS_CLARO,
     raio: () => '<g class="ray"><rect x="95.5" y="11" width="9" height="24" rx="4.5"/><rect class="fio" x="98.7" y="15" width="2.6" height="16" rx="1.3" fill="#fff"/></g>',
-    corpo: '<g fill="none"><circle class="acc" cx="100" cy="100" r="51" stroke-width="12" stroke-opacity=".2"/><circle class="acc" cx="100" cy="100" r="51" stroke-width="5"/><circle cx="100" cy="100" r="41" stroke="#22e6ff" stroke-width="8" stroke-opacity=".18"/><circle cx="100" cy="100" r="41" stroke="#22e6ff" stroke-width="2.5"/></g>',
-    miolo: b => b ? numero(b, 36, 13, "#fff0fb") : DESLIGADO },
+    corpo: '<g fill="none"><circle class="acc" cx="100" cy="100" r="51" stroke-width="12" stroke-opacity=".2"/><circle class="acc" cx="100" cy="100" r="51" stroke-width="5"/><circle cx="100" cy="100" r="41" stroke="var(--tubo)" stroke-width="8" stroke-opacity=".18"/><circle cx="100" cy="100" r="41" stroke="var(--tubo)" stroke-width="2.5"/></g>',
+    miolo: b => b ? numero(b, 36, 13, "var(--fg)") : DESLIGADO },
   // As bolas crescem junto com a luz.
-  acido: { nome: "Ácido", cor: "#08080d", modos: CHEIAS,
+  acido: { nome: "Ácido", modos: CHEIAS,
     raio: i => `<circle class="ray shape" cx="100" cy="23" r="${(2.5 + i * .19).toFixed(2)}"/>`,
     corpo: bola(53), miolo: b => b ? numero(b, 46, 16) : DESLIGADO },
   // Botão de volume: o risco aponta para o brilho.
-  grafite: { nome: "Grafite", cor: "#151516",
+  grafite: { nome: "Grafite", modosClaro: CHEIAS_CLARO,
     raio: () => forma("M91.5 20h17v5h-17z"),
     corpo: '<circle cx="100" cy="100" r="55" fill="var(--surface-2)"/><circle class="lin" cx="100" cy="100" r="55" stroke-width="1.5"/>',
-    miolo: b => b ? `<path d="M0-49v13" stroke="var(--lc)" stroke-width="5" stroke-linecap="round" transform="rotate(${(-150 + b * 3).toFixed(0)})"/>${numero(b, 34, 12, "#f1f1f0")}` : DESLIGADO },
+    miolo: b => b ? `<path d="M0-49v13" stroke="var(--lr, var(--lc))" stroke-width="5" stroke-linecap="round" transform="rotate(${(-150 + b * 3).toFixed(0)})"/>${numero(b, 34, 12, "var(--fg)")}` : DESLIGADO },
   // Copo de luz: enche conforme o brilho.
-  areia: { nome: "Areia", cor: "#e6ddd0",
+  areia: { nome: "Areia", claro: true,
     raio: () => '<circle class="ray shape" cx="100" cy="24" r="4"/>',
     corpo: '<circle cx="100" cy="100" r="52" fill="var(--surface-2)"/>',
-    miolo: b => { if (!b) return DESLIGADO; const y = 52 - 1.04 * b, x = Math.sqrt(Math.max(0, 2704 - y * y)); return `<path fill="var(--lc)" d="M${-x.toFixed(1)} ${y.toFixed(1)}A52 52 0 ${b > 50 ? 1 : 0} 0 ${x.toFixed(1)} ${y.toFixed(1)}z"/>${numero(b, 34, 12)}`; } },
+    miolo: b => { if (!b) return DESLIGADO; const y = 52 - 1.04 * Math.min(b, 99.9), x = Math.sqrt(Math.max(0, 2704 - y * y)); return `<path fill="var(--lc)" d="M${-x.toFixed(1)} ${y.toFixed(1)}A52 52 0 ${b > 50 ? 1 : 0} 0 ${x.toFixed(1)} ${y.toFixed(1)}z"/>${numero(b, 34, 12)}`; } },
 };
 const TEMA = "casa.tema";
 let shown = "home";           // home (Geral), map, ac ou "c:" + cômodo
 let temaId = store.get(TEMA); if (!TEMAS[temaId]) temaId = "led";
 tema = TEMAS[temaId];
-const temaClasse = () => "t-" + temaId;
+/* Claro ou escuro: enquanto ninguém escolhe, cada tema fica do lado em que nasceu. */
+const MODO = "casa.modo";
+let modo = store.get(MODO); if (modo !== "claro" && modo !== "escuro") modo = null;
+const ladoDe = t => modo || (t.claro ? "claro" : "escuro"), ehClaro = () => ladoDe(tema) === "claro";
+// Cor da lâmpada para desenhar traço fino no cartão branco: as muito claras escurecem sem mudar de tom.
+function naTela(cor) {
+  if (!ehClaro()) return cor;
+  const n = cor[0] === "#" ? [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16)) : (cor.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  if (n.length < 3) return cor;
+  const y = (n[0] * .3 + n[1] * .59 + n[2] * .11) / 255, k = Math.min(1, .62 / y);
+  return `rgb(${n.map(v => Math.round(v * k)).join(",")})`;
+}
+function pintaCorpo() {
+  document.body.className = `${shape} t-${temaId} ${ladoDe(tema)}${tema.miolo ? " semrosto" : ""}`;
+  document.documentElement.style.colorScheme = ehClaro() ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue("--bg").trim();
+}
 const rostoG = t => { const [x, y, s] = Array.isArray(t.rosto) ? t.rosto : t.miolo ? [100, 100, 1] : [100, 98, 1]; return `<g class="face" transform="translate(${x} ${y}) scale(${s})">`; };
 const personagem = t => `<g class="body">${t.corpo}${rostoG(t)}</g></g>`;
-function vestir(id) {
+function vestir(id, lado) {
   temaId = id; tema = TEMAS[id]; store.set(TEMA, id);
-  document.body.className = shape + " " + temaClasse() + (tema.miolo ? " semrosto" : "");
-  document.querySelector('meta[name="theme-color"]').content = tema.cor;
+  if (lado) { modo = lado; store.set(MODO, lado); }
+  pintaCorpo();
   if (pronto) { render(); renderAcs(); setView(shown); }
   sfx.scene(0);
 }
 function abrirTemas() {
   const bg = document.createElement("div"); bg.className = "sheet-bg theme-bg";
   const guarda = tema;
-  bg.innerHTML = `<div class="sheet themes" role="dialog" aria-label="Escolher tema"><h2>Tema<button>Pronto</button></h2><div class="themes-grid">${Object.entries(TEMAS).map(([id, t]) => {
+  bg.innerHTML = `<div class="sheet themes" role="dialog" aria-label="Escolher tema"><h2>Tema<span class="modo" role="group" aria-label="Claro ou escuro"><button data-modo="claro">Claro</button><button data-modo="escuro">Escuro</button></span><button data-pronto>Pronto</button></h2><div class="themes-grid">${Object.entries(TEMAS).map(([id, t]) => {
     tema = t;
     const cara = faceArt({ on: true, b: 60 }, null, false);
-    return `<button class="th t-${id} on" data-tema="${id}" aria-pressed="${t === guarda}" style="--lc:#ffb02e"><svg viewBox="35 40 130 124">${personagem(t).replace(/(<g class="face"[^>]*>)/, "$1" + cara)}</svg><span>${t.nome}</span></button>`;
+    return `<button class="th t-${id} on" data-tema="${id}" style="--lc:#ffb02e"><svg viewBox="35 40 130 124">${personagem(t).replace(/(<g class="face"[^>]*>)/, "$1" + cara)}</svg><span>${t.nome}</span></button>`;
   }).join("")}</div></div>`;
   tema = guarda;
+  const marca = () => {
+    for (const x of bg.querySelectorAll("[data-tema]")) {
+      const lado = ladoDe(TEMAS[x.dataset.tema]);
+      x.classList.toggle("claro", lado === "claro"); x.classList.toggle("escuro", lado === "escuro");
+      x.setAttribute("aria-pressed", String(x.dataset.tema === temaId));
+    }
+    for (const x of bg.querySelectorAll("[data-modo]")) x.setAttribute("aria-pressed", String(x.dataset.modo === ladoDe(tema)));
+  };
+  marca();
   bg.onclick = e => {
-    const b = e.target.closest("[data-tema]");
-    if (b) { vestir(b.dataset.tema); bg.querySelectorAll("[data-tema]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); }
-    else if (e.target === bg || e.target.closest("h2 button")) { sfx.tap(); bg.remove(); }
+    const b = e.target.closest("[data-tema]"), m = e.target.closest("[data-modo]");
+    if (b || m) { vestir(b ? b.dataset.tema : temaId, m?.dataset.modo); marca(); }
+    else if (e.target === bg || e.target.closest("[data-pronto]")) { sfx.tap(); bg.remove(); }
   };
   document.body.append(bg);
 }
@@ -1594,7 +1690,7 @@ function dimmerWidget(el, id) {
       r.classList.toggle("lit", i < lit);
       r.classList.toggle("edge", l.on && i === lit - 1);
     });
-    el.style.setProperty("--lc", l.color);
+    el.style.setProperty("--lc", l.color); el.style.setProperty("--lr", naTela(l.color));
     el.style.setProperty("--level", l.on ? l.b / 100 : 0);
     el.classList.toggle("on", l.on);
     el.classList.toggle("gone", !!l.gone);
@@ -1958,7 +2054,7 @@ function render() {
 }
 function refresh() {
   grid.querySelectorAll(".w").forEach(el => el._update?.());
-  paintPlans(); refreshAcs(); pop?._update(); document.body.style.setProperty("--amb", Object.values(lights).find(l => l.on)?.color || "");
+  paintPlans(); refreshAcs(); pop?._update(); const amb = Object.values(lights).find(l => l.on)?.color || ""; document.body.style.setProperty("--amb", amb); document.body.style.setProperty("--ambr", amb && naTela(amb));
   const n = Object.values(lights).filter(l => l.on).length;
   const total = Object.keys(lights).length;
   app.classList.toggle("offline", !online);
@@ -2343,13 +2439,12 @@ function fit() {
   app.style.setProperty("--ch", h / scale + "px");
   const changed = next !== shape;
   shape = next;
-  document.body.className = shape + " " + temaClasse() + (tema.miolo ? " semrosto" : "");
+  pintaCorpo();
   if (changed && pronto) { loadLayout(); render(); }
   setView(shown);
 }
 addEventListener("resize", fit);
 fit();
-document.querySelector('meta[name="theme-color"]').content = tema.cor;
 document.fonts?.ready.then(() => setView(shown));
 setInterval(() => grid.querySelectorAll(".clock").forEach(el => el._tick?.()), 15000);
 
