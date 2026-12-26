@@ -113,7 +113,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .w.target { outline: 2px dashed var(--light); outline-offset: 3px; }
 .w-tools { display: none; position: absolute; inset: 8px 8px auto 8px; justify-content: space-between; z-index: 5; }
 .editing .w-tools { display: flex; }
-.tool { width: 30px; height: 30px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+.tool { width: 30px; height: 30px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-weight: 700; font-size: 20px; line-height: 1; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
 .tool.rm { background: var(--danger); color: #fff; }
 .tool.size { width: auto; padding: 0 10px; border-radius: 99px; font-size: 12px; font-variant-numeric: tabular-nums; }
 /* ---------- interruptor dimmer ---------- */
@@ -149,7 +149,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .dimmer.dragging .d-pct { color: var(--lc); }
 .color-dot { position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--lc); box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line); z-index: 2; }
 .d-pw { position: absolute; top: 8px; left: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); color: var(--muted); display: grid; place-items: center; z-index: 2; }
-.d-pw .ic { width: 20px !important; height: 20px; flex: none !important; }
+.d-pw .ic { width: 28px !important; height: 28px; flex: none !important; }
 .on .d-pw { color: var(--lc); }
 .d-pw:active { opacity: .6; }
 .big-pct { font-family: var(--f-display); font-weight: 600; fill: var(--fg); font-size: 30px; text-anchor: middle; dominant-baseline: central; opacity: 0; transition: opacity .2s; font-variant-numeric: tabular-nums; }
@@ -198,7 +198,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- geladeira e lavadora ---------- */
 .apar { gap: 10px; }
 .apar .topo { display: flex; align-items: center; gap: 16px; flex: 1; min-height: 0; }
-.apar .topo .ic { width: 84px; height: 84px; flex: none; color: var(--ico, var(--light)); }
+.apar .topo .ic { width: 124px; height: 124px; max-height: 100%; flex: none; color: var(--ico, var(--light)); }
 .apar .topo b { display: block; font-family: var(--f-display); font-size: 26px; font-weight: 600; line-height: 1.15; }
 .apar.alerta .topo b { color: var(--danger); }
 .apar dl { margin: 0; display: grid; gap: 6px; }
@@ -211,7 +211,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tv.h2 .corpo, .tv.h3 .corpo { flex-direction: column; }
 .tv .quadro { position: relative; flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
 .tv.h1 .quadro { flex: 0 0 34%; } .tv.h1.w2 .quadro { display: none; }
-.tv .quadro .ic { width: 84px; height: 84px; max-height: 70%; color: var(--muted); }
+.tv .quadro .ic { position: absolute; inset: 0; margin: auto; width: 72%; height: 72%; color: var(--muted); }
 .tv.on .quadro .ic { color: var(--ico, var(--light)); }
 .tv .quadro img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .tv .lado { flex: none; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
@@ -225,7 +225,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tv .entrada { width: auto; min-width: var(--tb); padding: 0 14px; font-weight: 700; white-space: nowrap; }
 .tv button:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 .tv button:disabled { opacity: .4; cursor: default; }
-.tv button .gl { width: 24px; height: 24px; }
+.tv button .gl { width: calc(var(--tb) * .74); height: calc(var(--tb) * .74); }
 .tv.on .liga, .tv button[aria-pressed="true"] { background: var(--light); color: var(--ink); }
 .tv .vol { position: relative; flex: 1; min-width: 0; height: var(--tb); border-radius: var(--key-r); background: var(--surface-2); overflow: hidden; display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tv .vol.arrasta { touch-action: none; cursor: ew-resize; }
@@ -273,12 +273,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ac header b { font-family: var(--f-display); font-size: 18px; font-weight: 600; display: block; }
 .ac small { color: var(--muted); font-weight: 500; font-size: 13px; }
 .ac-pw { width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; transition: background .25s; }
-.ac-pw svg { width: 22px; fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; }
+.ac-pw svg { width: 70%; fill: none; stroke: var(--fg); stroke-width: 2.2; stroke-linecap: round; }
 .ac.on .ac-pw { background: var(--ac); } .ac.on .ac-pw svg { stroke: var(--ink); }
 .ac-t { display: flex; align-items: center; justify-content: space-between; }
 .ac-t .num { font-family: var(--f-display); font-weight: 600; font-size: 52px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--muted); }
 .ac.on .num { color: var(--fg); }
-.ac-t button { width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2); font-size: 26px; font-weight: 600; }
+.ac-t button { width: 56px; height: 56px; border-radius: 50%; background: var(--surface-2); font-size: 40px; line-height: 1; font-weight: 600; }
 .ac button { transition: background .2s, transform .15s, opacity .2s; } .ac button:active { transform: scale(.95); }
 .ac button:disabled { opacity: .4; cursor: default; transform: none; }
 .chips { display: flex; gap: 5px; }
@@ -323,8 +323,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
  * O movimento vem do relógio de quadros (bate), poucos desenhos por segundo, como num joguinho antigo. */
 .px { display: block; fill: currentColor !important; stroke: none !important; overflow: visible; }
 .edit-btn:active, .tab:active { opacity: .7; }
-.snd { padding: 9px 11px; display: grid; place-items: center; }
-.snd svg { width: 20px; height: 20px; fill: none; stroke: var(--fg); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.snd { padding: 5px 9px; display: grid; place-items: center; }
+.snd svg { width: 28px; height: 28px; fill: none; stroke: var(--fg); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .snd .no, .snd[aria-pressed="false"] .wv { opacity: 0; }
 .snd[aria-pressed="false"] .no { opacity: 1; }
 .snd[aria-pressed="true"] { background: var(--surface); color: var(--fg); }
@@ -351,7 +351,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .clock .time svg { height: 100%; max-width: 100%; }
 .time .seg { padding: 3px 0; }
 .clock .time .offd { fill: var(--off-dot); }
-.clock .wx svg { width: 44px; height: 44px; }
+.clock .wx svg { width: 60px; height: 60px; flex: none; }
 .clock.w1 .time { height: 56px; }
 
 /* ---------- cenas ---------- */
@@ -363,7 +363,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- apagar tudo ---------- */
 .master .pw { border-radius: 26%; transition: none; color: var(--fg); box-shadow: 0 7px 0 var(--edge); }
-.master .pw svg { width: 58%; }
+.master .pw svg { width: 74%; }
 .master.lit .pw { background: var(--amb, var(--light)); color: var(--ink); }
 .master:active .pw { transform: translateY(5px); box-shadow: 0 2px 0 var(--edge); }
 
@@ -380,7 +380,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ac-list button > .ic { width: 28px; height: 28px; flex: none; color: var(--off-ico); }
 .ac-list button[aria-pressed="true"] > .ic { color: var(--ink); }
 .ac-pick button.cur { box-shadow: 0 0 0 3px var(--fg) !important; }
-.ac header > .ic { width: 42px; height: 42px; flex: none; margin-right: 12px; color: var(--off-ico); }
+.ac header > .ic { width: 52px; height: 52px; flex: none; margin-right: 12px; color: var(--off-ico); }
 .ac header > div { margin-right: auto; min-width: 0; }
 .ac.on header > .ic { color: var(--num-on); }
 .ac-pw { border-radius: 14px; } .ac-t button { border-radius: 16px; }
@@ -424,7 +424,7 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .face .f { fill: var(--fc); }
 
 /* ---------- seletor ---------- */
-.theme-btn .vi { width: 20px; height: 20px; --iw: 1.8; --if: 0; }
+.theme-btn .vi { width: 28px; height: 28px; --iw: 1.8; --if: 0; }
 .theme-bg { background: none; }
 .themes { width: min(1180px, 100%); padding: 14px; gap: 10px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.15); color: var(--fg); }
 .themes h2 { display: flex; justify-content: space-between; align-items: center; }
@@ -588,7 +588,7 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .tall .app { padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 0px)); }
 .low .app { padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
 .tall .top { flex-wrap: nowrap; gap: 8px; min-height: 42px; }
-:is(.tall, .low) .snd { padding: 8px 10px; }
+:is(.tall, .low) .snd { padding: 5px 7px; } :is(.tall, .low) .snd svg { width: 26px; height: 26px; }
 .tall #addBtn:not([hidden]) ~ .snd { display: none; }
 .tall .brand { flex-direction: column; gap: 0; line-height: 1.2; min-width: 0; }
 .tall .brand small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -616,10 +616,8 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 :is(.tall, .low) .scenes .w-label { display: none; }
 :is(.tall, .low) .scenes-list { margin-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :is(.tall, .low) .scene { align-items: center; justify-content: center; gap: 2px; padding: 4px; font-size: 12px; border-radius: 14px; }
-:is(.tall, .low) .scene i { width: 28px !important; height: 28px !important; }
-:is(.tall, .low) .ac-list button > .ic { width: 22px; height: 22px; }
 .tall .ac-list span { white-space: normal; line-height: 1.1; }
-:is(.tall, .low) .clock .wx svg { width: 28px; height: 28px; }
+:is(.tall, .low) .clock .wx svg { width: 40px; height: 40px; }
 :is(.tall, .low) .acs { gap: 6px; } :is(.tall, .low) .ac-list { gap: 6px; }
 :is(.tall, .low) .ac-list small { display: none; }
 :is(.tall, .low) .ac-list button { border-radius: 12px; padding: 0 10px; font-size: 13px; } :is(.tall, .low) .ac-list b { font-size: 15px; }
@@ -632,9 +630,9 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 :is(.tall, .low) .acview .ac[data-ac]:not(.sel) { display: none; }
 .low .dimmer.w1 .d-pct { display: none; } .low .dimmer.w1 .d-name { font-size: 12px; }
 :is(.tall, .low) .d-pw { width: 34px; height: 34px; top: 6px; left: 6px; }
-:is(.tall, .low) .tv { --tb: 40px; gap: 8px; } :is(.tall, .low) .tv .txt b { font-size: 16px; } :is(.tall, .low) .tv .txt small { font-size: 12px; } :is(.tall, .low) .tv .teclas { gap: 6px; } :is(.tall, .low) .tv .quadro .ic { width: 48px; height: 48px; } .low .tv .corpo, .low .tv .lado { gap: 6px; } .low .tv { --tb: 34px; padding: 10px; } .low .tv.h2.cheia .cima { flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; } .low .tv.h2.cheia .txt { flex: 1 1 100%; }
+:is(.tall, .low) .tv { --tb: 40px; gap: 8px; } :is(.tall, .low) .tv .txt b { font-size: 16px; } :is(.tall, .low) .tv .txt small { font-size: 12px; } :is(.tall, .low) .tv .teclas { gap: 6px; } .low .tv .corpo, .low .tv .lado { gap: 6px; } .low .tv { --tb: 34px; padding: 10px; } .low .tv.h2.cheia .cima { flex-wrap: wrap; justify-content: flex-end; gap: 6px 8px; } .low .tv.h2.cheia .txt { flex: 1 1 100%; }
 .tall .tv.h1 .quadro { display: none; }
-:is(.tall, .low) .apar .topo .ic { width: 44px; height: 44px; } :is(.tall, .low) .apar .topo b { font-size: 19px; } :is(.tall, .low) .apar dl div { padding: 6px 10px; font-size: 13px; }
+:is(.tall, .low) .apar .topo .ic { width: 68px; height: 68px; } :is(.tall, .low) .apar .topo b { font-size: 19px; } :is(.tall, .low) .apar dl div { padding: 6px 10px; font-size: 13px; }
 :is(.tall, .low) .ac { padding: 14px 16px; gap: 6px; }
 .low .ac { padding: 10px 14px; } .low .ac[data-ac] { grid-row: 1 / 3; }
 :is(.tall, .low) .ac-all { grid-column: auto; padding: 0; }
@@ -643,13 +641,13 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .wide .ac-pick { display: none; }
 .tall .ac .chips { flex: 1 1 34px; max-height: 64px; } .tall .ac .chips button { height: auto; }
 :is(.tall, .low) .acw .ac { padding: 10px 12px; gap: 5px; } :is(.tall, .low) .acw .ac-t button { width: 46px; height: 40px; } :is(.tall, .low) .acw .ac-pw { width: 40px; height: 40px; } :is(.tall, .low) .acw .ac-t .num { height: 32px; }
-:is(.tall, .low) .acw .tk { height: 10px; margin-top: 3px; } :is(.tall, .low) .acw .ac.on .tk i.cur { height: 10px; } :is(.tall, .low) .acw header > .ic { width: 32px; height: 32px; }
+:is(.tall, .low) .acw .tk { height: 10px; margin-top: 3px; } :is(.tall, .low) .acw .ac.on .tk i.cur { height: 10px; } :is(.tall, .low) .acw header > .ic { width: 40px; height: 40px; }
 :is(.tall, .low) .acw .chips { flex: 1 1 24px; min-height: 0; max-height: 54px; } :is(.tall, .low) .acw .chips button { height: auto; font-size: 12px; }
 .ac-pick small { display: block !important; font-size: 11px !important; }
 .ac-pick button.cur { box-shadow: 0 0 0 2px var(--fg) inset; }
 :is(.tall, .low) .ac-t button { width: 48px; height: 48px; } :is(.tall, .low) .ac-t .num { height: 30px; }
 :is(.tall, .low) .chips button { height: 34px; }
-.low .ac-pw { width: 40px; height: 40px; } .low .ac-t button { width: 40px; height: 40px; } .low .ac-t .num { height: 24px; } .low .ac header > .ic { width: 34px; height: 34px; } .low .chips button { height: 32px; }
+.low .ac-pw { width: 40px; height: 40px; } .low .ac-t button { width: 40px; height: 40px; } .low .ac-t .num { height: 24px; } .low .ac header > .ic { width: 40px; height: 40px; } .low .chips button { height: 32px; }
 .sheet-grid { max-height: 60vh; overflow-y: auto; }
 
 /* ---------- gestos: deslizar troca de cômodo; segurar abre um painel junto do dedo ---------- */
@@ -663,6 +661,23 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .chips button { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .chips button span { display: none; }
 .wide .acw.h3 .chips button { flex-direction: column; gap: 2px; height: 54px; font-size: 11.5px; } .wide .acw.h3 .chips button span { display: block; }
+/* ---------- ícone do tamanho do botão ----------
+ * O botão é a medida (cqw e cqh são a largura e a altura de dentro dele): o ícone cresce até quase encostar na borda, em qualquer tela.
+ * O valor em px antes de cada um vale para navegador sem essas medidas. */
+.scene, .chips button, .ac-list button, .pop .op button, .sw { container-type: size; }
+.scene i, .scene[aria-pressed="true"] i { width: 64px; height: 64px; width: min(100cqw, 100cqh - 26px); height: min(100cqw, 100cqh - 26px); }
+.scene i svg { height: 100%; }
+:is(.tall, .low) .scene i, :is(.tall, .low) .scene[aria-pressed="true"] i { width: 36px; height: 36px; width: min(100cqw, 100cqh - 20px); height: min(100cqw, 100cqh - 20px); }
+.chips button { padding: 0 2px; } .chips .gl { width: 30px; height: 30px; width: min(92cqw, 82cqh, 46px); height: min(92cqw, 82cqh, 46px); }
+.wide .acw.h2 .chips button { height: 50px; }
+.wide .acw.h3 .chips button { height: 68px; } .wide .acw.h3 .chips .gl { width: 44px; height: 44px; }
+.ac-list button > .ic { width: 40px; height: 40px; width: min(40px, 84cqh, 20cqw); height: min(40px, 84cqh, 20cqw); }
+:is(.tall, .low) .ac-list button { gap: 5px; } :is(.tall, .low) .ac-list button > .ic { width: 28px; height: 28px; width: min(32px, 84cqh, 19cqw); height: min(32px, 84cqh, 19cqw); }
+:is(.pop-ar, .pop-link) .redondo .gl { width: 30px; height: 30px; }
+.pop .op .gl { width: 28px; height: 28px; width: min(90cqw, 100cqh - 18px, 46px); height: min(90cqw, 100cqh - 18px, 46px); }
+.pop-ar.baixo .op .gl { width: min(92cqw, 84cqh, 46px); height: min(92cqw, 84cqh, 46px); }
+.sw i { width: min(76cqw, 76cqh); height: min(76cqw, 76cqh); }
+
 /* Segurar transforma o próprio widget: o conteúdo dele some e o controle ocupa o mesmo cartão. */
 .ocupado > *:not(.pop) { visibility: hidden; }
 .pop { position: absolute; inset: 10px; z-index: 4; touch-action: none; cursor: default; display: flex; flex-direction: column; gap: 8px; animation: surge .16s ease-out; }
@@ -676,7 +691,7 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .pop .redondo { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; }
 .pop [data-fav][aria-pressed="true"] { color: var(--light); } .pop [aria-pressed="true"] .cheio { fill: currentColor; }
 .pop .mira:not(:disabled) { outline: 3px solid var(--fg); outline-offset: 1px; }
-.arco { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
+.arco { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(red, #ff0, #0f0, #0ff, #00f, #f0f, red); }
 /* Blocos de cor de ponta a ponta: cada fileira divide a largura toda, então nunca sobra buraco. */
 .pop-cor { inset: 8px; }
 .mosaico { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
@@ -695,7 +710,7 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 .pop-ar { --ac: var(--cool); }
 .pop-ar .gr { font-family: var(--f-display); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pop-ar .passo { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 0 1 48px; min-height: 0; }
-.pop-ar .passo > button { width: 48px; height: 100%; flex: none; font-size: 22px; }
+.pop-ar .passo > button { width: 48px; height: 100%; flex: none; font-size: 34px; line-height: 1; }
 .pop-ar.baixo { gap: 6px; } .pop-ar.baixo .gr { font-size: 24px; flex: none; } .pop-ar.baixo .passo { flex: 1 1 0; } .pop-ar.baixo .passo > button { width: 40px; }
 .graus { display: flex; gap: 2px; flex: 1 1 40px; min-height: 0; min-width: 0; align-self: stretch; } .pop-ar:not(.baixo) .graus { flex: 0 1 44px; }
 .pop .graus button { flex: 1; border-radius: 6px; padding: 0; font-size: 10.5px; color: var(--muted); }
