@@ -245,6 +245,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sw:active { transform: scale(.94); }
 .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--c) inset; }
 .gone { opacity: .45; }
+.w.gone { opacity: 1; } .w.gone > *:not(.w-tools) { opacity: .5; }   /* o cartão segue inteiro: o fundo do tema não passa por trás do texto */
 
 /* ---------- apagar tudo ---------- */
 .master { align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
@@ -436,7 +437,7 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .th span { background: var(--surface); border-radius: 8px; padding: 3px 4px; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--lc); }
 .tall .themes-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .low .themes-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-:is(.tall, .low) .th svg { height: 46px; } :is(.tall, .low) .th { font-size: 11px; }
+:is(.tall, .low) .th svg { height: 46px; } :is(.tall, .low) .th { font-size: 11px; } .tall .th { font-size: 10.5px; letter-spacing: -.02em; } .tall .th span { padding: 3px 1px; }
 
 /* temas extras: css */
 
@@ -451,7 +452,25 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .t-vinil { --bg: #e9d5ae; --surface: #fbf1db; --surface-2: #efdcb7; --fg: #3b2012; --muted: #85634a; --line: #d3b78a; --ray-off: #dcc59a; --edge: #b98f5c; --off-ico: #b79a74; --off-dot: #eddcbb; --ink: #2c170c; --light: #e98a2b; --num-on: #a8401a; --ico: #a8401a; --pct: #a8401a; --wx: #a8401a; --radius: 30px; --key-r: 14px; --if: .3;
   --f-display: Georgia, "Noto Serif", serif; --f-num: Georgia, "Noto Serif", serif;
   --wall: linear-gradient(115deg, transparent 56%, #6b3318 56% 62%, #c2501d 62% 68%, #e98a2b 68% 74%, #f2bd4b 74% 80%, transparent 80%); }
-.t-vinil .tx { font-style: italic; }
+:is(.t-vinil, .t-arcoiris) .tx { font-style: italic; }
+
+/* Arco-íris: a mesma sala, com o arco pintado na parede */
+.t-arcoiris { --arco: #d8322b, #ee7a22, #f6b82c, #5da546, #1f93a8, #3a62b8, #8a4aa8; --radius: 30px; --key-r: 16px; --if: .3; --bg: #f6ead2; --surface: #fffaf0; --surface-2: #f4e7ce; --fg: #33241a; --muted: #7a604c; --line: #dcc9a6; --ray-off: #e4d5b6; --edge: #cbb186; --off-ico: #b8a282; --off-dot: #f0e4cc; --ink: #2a1a10; --light: #f6b82c; --num-on: #c62f28; --ico: #c62f28; --pct: #c62f28; --wx: #1c7f92;
+  --f-display: Georgia, "Noto Serif", serif; --f-num: Georgia, "Noto Serif", serif;
+  --wall: radial-gradient(circle at 100% 100%, transparent 29.8%, #8a4aa8 30% 35.8%, #3a62b8 36% 41.8%, #1f93a8 42% 47.8%, #5da546 48% 53.8%, #f6b82c 54% 59.8%, #ee7a22 60% 65.8%, #d8322b 66% 71.8%, transparent 72%); }
+.t-arcoiris .clock::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: linear-gradient(90deg, var(--arco)); }
+.t-arcoiris .ray.shape.lit { fill: var(--cor); }
+.t-arcoiris .scene:nth-child(1) { --ico: #d9601a; } .t-arcoiris .scene:nth-child(2) { --ico: #3f8a2c; } .t-arcoiris .scene:nth-child(3) { --ico: #1c7f92; } .t-arcoiris .scene:nth-child(4) { --ico: #7d3f9b; }
+
+/* Jazz: capa azul de selo antigo, com barras de equalizador */
+.t-jazz { --radius: 22px; --key-r: 10px; --if: .22; --bg: #0a1428; --surface: #12213f; --surface-2: #1e335c; --fg: #f4ecd8; --muted: #a3b4d2; --line: #2e4675; --ray-off: #2a4273; --edge: #060d1c; --off-ico: #5f7bae; --off-dot: #1a2b4e; --ink: #0a1428; --light: #f2a03d; --num-on: #ffb454; --ico: #7db8ff; --pct: #ffb454; --wx: #7db8ff; --core-st: #0a1428;
+  --f-num: "Sora", sans-serif; --f-num-w: 700; --b1: #1d4c9c; --b2: #2f7fd6; --b3: #8cc0f5; --b4: #f2a03d; --b5: #f4ecd8;
+  --wall: linear-gradient(var(--b1), var(--b1)) 46% 100% / 5% 52% no-repeat, linear-gradient(var(--b2), var(--b2)) 53% 100% / 5% 78% no-repeat, linear-gradient(var(--b3), var(--b3)) 60% 100% / 5% 36% no-repeat, linear-gradient(var(--b1), var(--b1)) 67% 100% / 5% 92% no-repeat, linear-gradient(var(--b4), var(--b4)) 74% 100% / 5% 60% no-repeat, linear-gradient(var(--b2), var(--b2)) 81% 100% / 5% 100% no-repeat, linear-gradient(var(--b5), var(--b5)) 88% 100% / 5% 44% no-repeat, linear-gradient(var(--b1), var(--b1)) 95% 100% / 5% 84% no-repeat; }
+
+/* Bossa: sol, morro e as ondas do calçadão */
+.t-bossa { --radius: 34px; --key-r: 20px; --if: .28; --bg: #f3e7c9; --surface: #fffaeb; --surface-2: #f1e7ca; --fg: #0f3d33; --muted: #51705f; --line: #d5c99f; --ray-off: #dfd5b0; --edge: #c2b684; --off-ico: #9fa37c; --off-dot: #efe6ca; --ink: #0c2f27; --light: #f2b632; --num-on: #0b7a5a; --ico: #0b7a5a; --pct: #c2471f; --wx: #cf5f1c;
+  --f-display: Georgia, "Noto Serif", serif; --f-num: Georgia, "Noto Serif", serif;
+  --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240' preserveAspectRatio='none'%3E%3Cpath fill='%23f2b632' d='M0 40C40 0 80 0 120 40S200 80 240 40V240H0z'/%3E%3Cpath fill='%23ee7446' d='M0 80C40 40 80 40 120 80S200 120 240 80V240H0z'/%3E%3Cpath fill='%23fbf0d2' d='M0 120C40 80 80 80 120 120S200 160 240 120V240H0z'/%3E%3Cpath fill='%2318a37b' d='M0 150C40 110 80 110 120 150S200 190 240 150V240H0z'/%3E%3Cpath fill='%230b6a50' d='M0 195C40 155 80 155 120 195S200 235 240 195V240H0z'/%3E%3C/svg%3E") 0 100% / 240px 56% repeat-x, radial-gradient(circle at 80% 26%, #ee7446 0 11%, transparent 11.2% 13%, #f2b632 13.2% 15%, transparent 15.2%); }
 
 /* ---- futuristas ---- */
 /* Interface: linha fina sobre azul quase preto, borda dupla de instrumento */
@@ -490,28 +509,6 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .t-neon .scene[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 2px var(--tubo), 0 0 14px rgba(var(--ciano), .45); } .t-neon .scene[aria-pressed="true"] i { color: var(--ico); }
 .t-neon .master.lit .pw { background: var(--surface-2); color: var(--ambr, var(--light)); box-shadow: inset 0 0 0 4px currentColor, 0 0 18px rgba(var(--rosa), .4); }
 
-/* Ácido: blocos redondos de cor cheia, limão, violeta e ciano */
-.t-acido { --bg: #08080d; --surface: #15151f; --surface-2: #252534; --fg: #f7f7ff; --muted: #a1a1ba; --line: #34344a; --ray-off: #2d2d40; --edge: transparent; --off-ico: #5b5b78; --off-dot: #a8ee24; --ink: #08080d; --light: #b8ff2e; --num-on: var(--ac); --ico: #fff; --wx: #08080d; --pct: #b8ff2e; --radius: 46px; --key-r: 32px; --iw: 2.2; --if: 0; --f-num: "Sora", sans-serif; --f-num-w: 700; --tab-ink: #08080d; --wall: linear-gradient(#08080d, #08080d); }
-.t-acido .clock { --surface: #b8ff2e; --fg: #08080d; --muted: #39520a; color: var(--fg); }
-.t-acido .scenes { --surface: #7a3cff; --surface-2: #5f22e0; --muted: #e6dbff; }
-.t-acido .master { --surface: #16e0ff; --surface-2: #08080d; --muted: #04495a; color: #08080d; } .t-acido .master .pw { color: #16e0ff; }
-.t-acido .master.lit .pw { color: #08080d; }
-.t-acido .tab-pill { background: #b8ff2e; }
-.t-acido .scene[aria-pressed="true"] { background: #b8ff2e; color: #08080d; } .t-acido .scene[aria-pressed="true"] i { color: #08080d; }
-.t-acido:is(.tall, .low) .clock .wx b { color: var(--muted); }
-
-/* ---- modernos ---- */
-/* Grafite: cinza neutro, quase sem cor; a única cor é a que está ligada */
-.t-grafite { --bg: #151516; --surface: #1f1f21; --surface-2: #2a2a2d; --fg: #f1f1f0; --muted: #96969a; --line: #37373b; --ray-off: #3a3a3e; --edge: transparent; --off-ico: #5c5c62; --off-dot: #27272a; --ink: #151516; --light: #f1f1f0; --num-on: #f1f1f0; --ico: #f1f1f0; --wx: #f1f1f0; --radius: 18px; --key-r: 12px; --iw: 1.4; --if: 0; --f-num-w: 400; --f-num: "Manrope", sans-serif; --f-display: "Manrope", sans-serif; --wall: linear-gradient(#151516, #151516); }
-.t-grafite .ac-list button[aria-pressed="true"] { background: linear-gradient(90deg, var(--ac) 4px, var(--surface-2) 4px); color: var(--fg); }
-.t-grafite .ac-list button[aria-pressed="true"] > .ic { color: var(--ac); } .t-grafite .ac-list button[aria-pressed="true"] small { color: var(--muted); }
-.t-grafite .chips button[aria-pressed="true"] { background: var(--fg); }
-.t-grafite .scene[aria-pressed="true"] { background: var(--fg); }
-
-/* Areia: casa contemporânea, linho, argila e sálvia */
-.t-areia { --bg: #e6ddd0; --surface: #f6f1e9; --surface-2: #eae1d4; --fg: #3b352e; --muted: #7d7265; --line: #d8ccbb; --ray-off: #dcd1c1; --edge: transparent; --off-ico: #b3a692; --off-dot: #ebe3d7; --ink: #3b352e; --light: #b8643f; --num-on: #3b352e; --ico: #7c8a68; --wx: #7c8a68; --radius: 28px; --key-r: 20px; --iw: 1.5; --if: .18; --f-num-w: 400; --tab-ink: #f6f1e9; --f-num: "Sora", sans-serif; --wall: linear-gradient(#e6ddd0, #e6ddd0); }
-.t-areia .scene[aria-pressed="true"] { background: #7c8a68; color: #fff; } .t-areia .scene[aria-pressed="true"] i { color: #fff; }
-
 /* ================= claro e escuro =================
  * O corpo da página leva .claro ou .escuro. Cada tema nasceu de um lado; aqui está o outro. */
 .claro { color-scheme: light; } .escuro { color-scheme: dark; }
@@ -530,6 +527,11 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .t-vinil.escuro { --bg: #1b100a; --surface: #2f1e13; --surface-2: #432c1c; --fg: #fbeeda; --muted: #c3a486; --line: #5c3f28; --ray-off: #553924; --edge: #150b06; --off-ico: #8a6748; --off-dot: #3a271a; --ink: #2c170c; --light: #f0983a; --num-on: #f7b04f; --ico: #f2a950; --pct: #f2a950; --wx: #f2a950; --core-st: #150b06;
   --wall: linear-gradient(115deg, transparent 56%, #3a1c0e 56% 62%, #7d3114 62% 68%, #9a581b 68% 74%, #a57d2f 74% 80%, transparent 80%); }
 .t-vinil.escuro .ray.lit { stroke: none; }
+.t-arcoiris.escuro { --bg: #17121c; --surface: #261f2c; --surface-2: #392f42; --fg: #fbf1e2; --muted: #bdadbc; --line: #4c4054; --ray-off: #483d51; --edge: #0e0a12; --off-ico: #857590; --off-dot: #30283a; --ink: #1c1420; --num-on: #ffc043; --ico: #ffc043; --pct: #ffc043; --wx: #5cc6d8; --core-st: #0e0a12; }
+.t-arcoiris.escuro .scene:nth-child(1) { --ico: #ff9a4a; } .t-arcoiris.escuro .scene:nth-child(2) { --ico: #8ed072; } .t-arcoiris.escuro .scene:nth-child(3) { --ico: #5cc6d8; } .t-arcoiris.escuro .scene:nth-child(4) { --ico: #cb93e6; }
+.t-jazz.claro { --bg: #cddbea; --surface: #f8f5eb; --surface-2: #dfe6ed; --fg: #10264a; --muted: #4c6186; --line: #b4c4d8; --ray-off: #c6d2e0; --edge: #9fb4cd; --off-ico: #8199ba; --off-dot: #e8eae8; --ink: #0d1f3d; --num-on: #b04a0c; --ico: #1f5fb8; --pct: #b04a0c; --wx: #1f5fb8; --b1: #1d4c9c; --b2: #2f7fd6; --b3: #7fb4ee; --b5: #10264a; }
+.t-bossa.escuro { --bg: #071f1c; --surface: #0f322c; --surface-2: #1b4a41; --fg: #f7efd5; --muted: #a6c2b1; --line: #2b6156; --ray-off: #28594f; --edge: #04130f; --off-ico: #5f9080; --off-dot: #153c35; --ink: #0a2620; --light: #f7c044; --num-on: #f7c044; --ico: #6fd6ae; --pct: #ff9a6b; --wx: #f7c044; --core-st: #04130f;
+  --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' width='240' height='240' preserveAspectRatio='none'%3E%3Cpath fill='%239a7420' d='M0 40C40 0 80 0 120 40S200 80 240 40V240H0z'/%3E%3Cpath fill='%23a34a2a' d='M0 80C40 40 80 40 120 80S200 120 240 80V240H0z'/%3E%3Cpath fill='%23cbbd92' d='M0 120C40 80 80 80 120 120S200 160 240 120V240H0z'/%3E%3Cpath fill='%23117257' d='M0 150C40 110 80 110 120 150S200 190 240 150V240H0z'/%3E%3Cpath fill='%23084a39' d='M0 195C40 155 80 155 120 195S200 235 240 195V240H0z'/%3E%3C/svg%3E") 0 100% / 240px 56% repeat-x, radial-gradient(circle at 80% 26%, #f7e6b4 0 11%, transparent 11.2% 13%, #9a7420 13.2% 15%, transparent 15.2%); }
 
 .t-hud.claro { --bg: #dbe9ef; --surface: #f6fbfd; --surface-2: #dcebf1; --fg: #06303f; --muted: #456f80; --line: #a5c7d5; --ray-off: #c2d8e1; --off-ico: #7fa9ba; --off-dot: #dfebf0; --ink: #04222d; --light: #22b4d8; --bd: 1px solid #a5c7d5; --kbd: 1px solid #afcedb; --wx: #00809f; --ico: #00809f; --pct: #00708c; --num-on: #06303f; --traco: #3fa3bf;
   --wall: linear-gradient(rgba(0,128,159,.13) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(0,128,159,.13) 1px, transparent 1px) 0 0 / 40px 40px, radial-gradient(90% 80% at 80% 0, rgba(255,255,255,.95), transparent 70%), linear-gradient(170deg, #e6f3f8, #bfdae5);
@@ -542,16 +544,6 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
   --wall: radial-gradient(circle, rgba(255,47,160,.2) 1.5px, transparent 2px) 0 0 / 26px 26px, radial-gradient(80% 70% at 100% 0, rgba(60,220,255,.5), transparent 65%), radial-gradient(90% 80% at 0 100%, rgba(255,90,180,.45), transparent 65%), linear-gradient(160deg, #fff0fa, #f3d9ff);
   --card: linear-gradient(160deg, #fff 0%, #fff5fb 50%, #fbe2f4 100%); --tecla: linear-gradient(180deg, #fff3fa, #f5daee); --tecla-sh: inset 0 1px 0 #fff, 0 3px 8px rgba(150,30,120,.18); --chao: 0 14px 28px rgba(130,30,110,.2);
   --g1: rgba(255,47,160,.18); --g2: rgba(0,190,225,.2); --g3: rgba(150,80,255,.18); --g4: rgba(0,190,225,.2); --comodo: #efc6e4; --parede: #fffafd; }
-
-.t-acido.claro { --bg: #ececf2; --surface: #fff; --surface-2: #e6e6ef; --fg: #08080d; --muted: #5d5d74; --line: #cfcfdd; --ray-off: #dadae5; --off-ico: #a0a0b8; --light: #b8ff2e; --num-on: #08080d; --ico: #08080d; --pct: #08080d; --core-st: rgba(8,8,13,.14); --wall: linear-gradient(#ececf2, #ececf2); }
-.t-acido.claro .scenes { --ico: #fff; color: #fff; }
-
-.t-grafite.claro { --bg: #e4e4e6; --surface: #fafafa; --surface-2: #eaeaec; --fg: #1a1a1c; --muted: #66666c; --line: #d0d0d5; --ray-off: #d2d2d7; --off-ico: #a2a2aa; --off-dot: #ededf0; --ink: #fafafa; --light: #1a1a1c; --num-on: #1a1a1c; --ico: #1a1a1c; --wx: #1a1a1c; --wall: linear-gradient(#e4e4e6, #e4e4e6); }
-.t-grafite.claro .mapview .lbl.on { fill: #1a1a1c; } .t-grafite.claro .master.lit .pw { color: #1a1a1c; }
-
-.t-areia.escuro { --bg: #1f1b16; --surface: #302a23; --surface-2: #3f382f; --fg: #f3ebdf; --muted: #b8ab99; --line: #524939; --ray-off: #4d4539; --off-ico: #82765f; --off-dot: #3a332a; --ink: #2a241d; --light: #dc8a62; --num-on: #f3ebdf; --ico: #adbd93; --wx: #adbd93; --tab-ink: #1f1b16; --wall: linear-gradient(#1f1b16, #1f1b16); }
-/* O copo enche por trás do número: um contorno segura a leitura com ele vazio, cheio ou no meio. */
-.t-areia.escuro .on .face text { fill: var(--fg); stroke: #2a241d; stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
 
 /* ---------- degradê, brilho no canto e sombra: Espaço, Interface e Neon ----------
  * Só box-shadow e gradiente parados, sem desfoque do que está atrás: o tablet da parede é fraco. */
@@ -569,7 +561,7 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 :is(.t-espaco, .t-hud, .t-neon) :is(.tv.on .liga, .tv button[aria-pressed="true"]) { background: var(--relevo), var(--light); }
 .t-espaco .master.lit .pw { background: var(--relevo), var(--amb, var(--light)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 8px 20px rgba(0,0,0,.35); }
 /* Cena marcada: a branca some em cartão claro, então ganha contorno. */
-:is(.t-led, .t-espaco, .t-vinil).claro .scene[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--fg); }
+:is(.t-led, .t-espaco, .t-vinil, .t-arcoiris, .t-jazz, .t-bossa).claro .scene[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--fg); }
 
 /* Números no centro da lâmpada (temas sem personagem) */
 .face text { fill: var(--fc); font-family: var(--f-num); font-weight: var(--f-num-w); text-anchor: middle; letter-spacing: -.03em; }
@@ -577,18 +569,18 @@ g.ray, .ray.shape { fill: var(--ray-off); stroke: none; stroke-dasharray: none; 
 .on .acc { fill: none; stroke: var(--lc); } .acc { fill: none; stroke: var(--ray-off); }
 
 /* Acabamentos dos temas claros */
-.t-vinil { --core-st: var(--ink); }
-.t-vinil.claro .ray.shape.lit { fill: var(--lc); stroke: var(--ink); stroke-width: 1.5; }
-:is(.t-vinil, .t-areia, .t-lunar) .plan-room { stroke: var(--surface); }
-:is(.t-vinil, .t-areia, .t-lunar) .plan-glow { stroke: var(--ink); stroke-width: 4; }
+:is(.t-vinil, .t-arcoiris, .t-jazz, .t-bossa).claro { --core-st: var(--ink); }
+:is(.t-vinil, .t-arcoiris, .t-jazz, .t-bossa).claro .ray.shape.lit { fill: var(--cor, var(--lc)); stroke: var(--ink); stroke-width: 1.5; }
+:is(.t-vinil, .t-arcoiris, .t-jazz, .t-bossa, .t-lunar) .plan-room { stroke: var(--surface); }
+:is(.t-vinil, .t-arcoiris, .t-jazz, .t-bossa, .t-lunar) .plan-glow { stroke: var(--ink); stroke-width: 4; }
 .t-hud .plan-room { stroke: var(--off-ico); stroke-width: 3; }
-.t-vinil .mapview { background: var(--surface); border-radius: var(--radius); padding: 12px; }
+:is(.t-vinil, .t-arcoiris, .t-jazz, .t-bossa) .mapview { background: var(--surface); border-radius: var(--radius); padding: 12px; }
 .tall .brand { flex: 1 1 0; align-items: flex-start; overflow: hidden; } .tall .brand small { max-width: 100%; }
 /* No celular os cantos dos cartões encolhem; estes seguem mais redondos. */
-body:is(.tall, .low):is(.t-neon, .t-acido) .app { --radius: 26px; }
+body:is(.tall, .low):is(.t-neon) .app { --radius: 26px; }
 .t-neon :is(.ac-list, .chips) button[aria-pressed="true"], .t-neon .ac.on .ac-pw { box-shadow: inset 0 0 0 2px var(--ac), 0 0 12px rgba(var(--brilho), .3); }
-:is(.t-laros, .t-neon, .t-acido, .t-hud, .t-lunar, .t-espaco) :is(.color-dot, .tk i) { border-radius: 99px; }
-:is(.t-neon, .t-acido, .t-hud, .t-lunar) .master .pw { border-radius: 50% !important; }
+:is(.t-laros, .t-neon, .t-hud, .t-lunar, .t-espaco) :is(.color-dot, .tk i) { border-radius: 99px; }
+:is(.t-neon, .t-hud, .t-lunar) .master .pw { border-radius: 50% !important; }
 
 g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 /* ---------- formatos: body.wide (tablet, PC), body.tall (em pé), body.low (celular deitado) ---------- */
@@ -1221,7 +1213,6 @@ const sfx = (() => {
     o.connect(b); b.connect(env(t, dur, vol)); o.start(t); o.stop(t + dur + .02);
   };
   const sinte = (f, at, v, d) => { for (const k of [.995, 1.006]) filtrada(f * k, at, d * 1.5 + .2, v * .8, 3200, 500, 1); };
-  const acida = (f, at, v, d, corte = 2800) => filtrada(f, at, d + .12, v * 1.1, corte, 180, 11);
   const laser = (f, at, v, d) => { tone(f * 3, at, Math.min(d, .12), v * .9, "sine", f * 3.06); tone(f * 6, at, .03, v * .35); };
   const feltro = (f, at, v, d) => { tone(f, at, d * 3 + .35, v * 1.6, "triangle"); tone(f * 2, at, d * 2 + .1, v * .4); air(at, .012, v * 1.5, 700, 400, .8); };
   const madeira = (f, at, v, d) => { tone(f, at, d + .2, v * 1.9); tone(f * 3.9, at, .04, v * .5); air(at, .01, v * 3, 1100, 700, 1.5); };
@@ -1245,10 +1236,16 @@ const sfx = (() => {
       wind() { air(0, .9, .22, 400, 2200, .5, .45); seda(587, .1, .05, .3); }, calm() { air(0, .8, .2, 2000, 350, .5, .1); seda(392, 0, .05, .3); } },
     neon: { ...instrumento(sinte, [[392, 494, 587, 784], [330, 392, 494, 587], [262, 330, 392, 494], [220, 262, 330, 440]], .07), tap() { sinte(523, 0, .05, .02); },
       on() { sinte(196, 0, .12, .3); sinte(392, .06, .08, .15); sinte(587, .12, .08, .15); sinte(784, .18, .09, .3); }, off() { sinte(587, 0, .08, .1); sinte(392, .08, .08, .1); sinte(196, .16, .13, .35); } },
-    acido: { ...instrumento(acida, [[131, 262, 196, 262], [110, 220, 165, 220], [98, 196, 147, 233], [87, 175, 131, 175]], .1), tap() { acida(262, 0, .07, .02); }, tick(p) { acida(note(Math.round(p * 13)) / 2, 0, .08, .03, 900 + p * 3000); },
-      on() { acida(131, 0, .11, .08); acida(131, .1, .11, .08, 2200); acida(262, .2, .12, .25, 4200); tone(120, 0, .16, .5, "sine", 45); }, off() { acida(262, 0, .12, .1, 2400); acida(98, .1, .14, .3, 700); } },
-    grafite: { ...instrumento(feltro, [[262, 392, 494, 587], [220, 330, 392, 494], [175, 262, 330, 392], [147, 220, 262, 349]], .035), on() { feltro(262, 0, .1, .15); feltro(392, .03, .09, .15); feltro(587, .06, .08, .15); }, off() { feltro(392, 0, .08, .1); feltro(262, .05, .1, .15); } },
-    areia: { ...instrumento(madeira, [[392, 494, 587, 784], [330, 392, 494, 659], [262, 330, 392, 494], [220, 262, 330, 440]], .1), tap() { madeira(262, 0, .06, .02); }, wind() { air(0, 1, .22, 500, 1800, .5, .5); madeira(587, .2, .06, .1); }, calm() { air(0, .9, .2, 1600, 400, .5, .1); madeira(392, 0, .06, .1); } },
+    // Arco-íris: a escala sobe acendendo cor por cor.
+    arcoiris: { ...instrumento(rhodes, [[262, 330, 392, 523], [294, 370, 440, 587], [349, 440, 523, 698], [220, 277, 330, 440]], .07),
+      on() { [262, 294, 330, 392, 440, 523, 587].forEach((f, i) => rhodes(f, i * .045, .06, .08)); }, off() { [587, 523, 440, 392, 330, 294, 262].forEach((f, i) => rhodes(f, i * .04, .05, .05)); } },
+    // Jazz: piano de feltro, contrabaixo e vassourinha.
+    jazz: { ...instrumento(feltro, [[262, 330, 494, 587], [220, 330, 392, 523], [175, 262, 330, 392], [147, 220, 262, 349]], .035), tap() { air(0, .05, .25, 5000, 3500, .7); },
+      on() { tone(98, 0, .5, .3, "triangle"); air(.12, .12, .2, 5200, 3600, .6, .03); [262, 330, 494, 587].forEach((f, i) => feltro(f, .16 + i * .02, .07, .18)); }, off() { feltro(392, 0, .08, .1); feltro(330, .07, .08, .1); tone(73, .14, .5, .3, "triangle"); } },
+    // Bossa: violão de madeira, tamborim e o mar indo e vindo.
+    bossa: { ...instrumento(madeira, [[294, 370, 440, 554], [330, 392, 494, 587], [220, 277, 392, 494], [247, 294, 370, 440]], .1), tap() { madeira(262, 0, .06, .02); },
+      on() { [294, 370, 440, 554, 659].forEach((f, i) => madeira(f, [0, .09, .18, .32, .41][i], .07, .12)); }, off() { madeira(554, 0, .07, .1); madeira(440, .12, .07, .1); madeira(294, .28, .08, .25); },
+      wind() { air(0, 1, .22, 500, 1800, .5, .5); madeira(587, .2, .06, .1); }, calm() { air(0, .9, .2, 1600, 400, .5, .1); madeira(392, 0, .06, .1); } },
   };
   addEventListener("pointerup", () => ctx && wake(), true);   // o iPhone só libera áudio no fim do toque
   const api = {};
@@ -1421,8 +1418,11 @@ const numero = (b, tam, y, cor) => `<text y="${y}" font-size="${tam}"${cor ? ` s
 const DESLIGADO = '<path class="s" d="M0-17V-2M-10-11a15 15 0 1 0 20 0"/>';
 /* temas extras: js */
 const CHEIAS = { cool: "#2bb8ff", heat: "#ff5a3c", auto: "#2dff9d", heat_cool: "#2dff9d", dry: "#ffe03d", fan_only: "#c7a6ff" };   // modos do ar em cor cheia
+const RAYS = 26, SWEEP = 300;           // dimmer: 300° de arco, abertura embaixo
 // As mesmas em tom que se lê em cima de branco.
 const CHEIAS_CLARO = { cool: "#0080c8", heat: "#d8371a", auto: "#00875a", heat_cool: "#00875a", dry: "#957000", fan_only: "#7a48d0" };
+const ARCO = ["#d8322b", "#ee7a22", "#f6b82c", "#5da546", "#1f93a8", "#3a62b8", "#8a4aa8"];   // arco-íris com tinta de capa de disco
+const BRILHO = '<path class="gira" d="M100 100L88 48a54 54 0 0 1 24 0zM100 100l12 52a54 54 0 0 1-24 0z" fill="#fff" fill-opacity=".18"/>';
 const TEMAS = {
   led: { nome: "LED", icones: "led", numeros: "led", rosto: "led",
     raio: () => '<line class="ray" x1="100" y1="36" x2="100" y2="12"/>', corpo: bola(44) },
@@ -1434,6 +1434,16 @@ const TEMAS = {
     raio: i => forma(i % 5 ? "M98 22h4v14h-4z" : "M96.5 12h7v24h-7z"),
     // O brilho do disco anda um pouquinho por batida quando a luz está acesa.
     corpo: '<circle cx="100" cy="100" r="54" fill="#1d120c"/><g fill="none" stroke="#49301f" stroke-width="1.5"><circle cx="100" cy="100" r="49"/><circle cx="100" cy="100" r="44"/><circle cx="100" cy="100" r="39"/></g><path class="gira" d="M100 100L88 48a54 54 0 0 1 24 0zM100 100l12 52a54 54 0 0 1-24 0z" fill="#fff" fill-opacity=".16"/>' + bola(32), rosto: [100, 99, .72] },
+  // Família do Vinil: cada disco tem a sua cor e a sua capa.
+  arcoiris: { nome: "Arco-íris", claro: true, troca: { jantar: "drinque", cinema: "fita" },
+    raio: i => `<path class="ray shape" style="--cor:${ARCO[Math.floor(i * 7 / RAYS)]}" d="${i % 5 ? "M98 22h4v14h-4z" : "M96.5 12h7v24h-7z"}"/>`,
+    corpo: '<circle cx="100" cy="100" r="54.5" fill="#1d1418"/><g fill="none" stroke-width="2.4">' + ARCO.map((c, i) => `<circle cx="100" cy="100" r="${52 - i * 2.9}" stroke="${c}"/>`).join("") + "</g>" + BRILHO + bola(31), rosto: [100, 99, .7] },
+  jazz: { nome: "Jazz", troca: { jantar: "drinque", cinema: "fita" },
+    raio: i => { const a = [24, 13, 18, 10, 21, 15][i % 6]; return forma(`M97.5 ${36 - a}h5v${a}h-5z`); },   // teclas de altura diferente, como um equalizador
+    corpo: '<circle cx="100" cy="100" r="54" fill="#1b4fa3"/><g fill="none" stroke="#5b95e6" stroke-width="1.2" stroke-opacity=".7"><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="46"/><circle cx="100" cy="100" r="42"/><circle cx="100" cy="100" r="38"/></g>' + BRILHO + bola(32), rosto: [100, 99, .72] },
+  bossa: { nome: "Bossa", claro: true, troca: { jantar: "drinque", cinema: "fita" },
+    raio: i => i % 2 ? '<circle class="ray shape" cx="100" cy="29" r="3.2"/>' : forma("M100 11c5 8 5 17 0 25-5-8-5-17 0-25z"),   // folha e semente
+    corpo: '<g class="gira"><path d="M46 100a54 54 0 0 1 108 0z" fill="#0f8a66"/><path d="M46 100a54 54 0 0 0 108 0z" fill="#f2b632"/></g><g fill="none" stroke="#0a2620" stroke-width="1.2" stroke-opacity=".35"><circle cx="100" cy="100" r="50"/><circle cx="100" cy="100" r="45"/><circle cx="100" cy="100" r="40"/></g>' + bola(33), rosto: [100, 99, .74] },
   // Daqui para baixo, sem personagem: miolo(b) desenha o centro; b é o brilho de 1 a 100, ou null apagada.
   hud: { nome: "Interface", modosClaro: CHEIAS_CLARO,
     raio: i => forma(i % 5 ? "M99 18h2v14h-2z" : "M98.5 10h3v22h-3zM96 5h8v2h-8z"),
@@ -1447,24 +1457,11 @@ const TEMAS = {
     raio: () => '<g class="ray"><rect x="95.5" y="11" width="9" height="24" rx="4.5"/><rect class="fio" x="98.7" y="15" width="2.6" height="16" rx="1.3" fill="#fff"/></g>',
     corpo: '<g fill="none"><circle class="acc" cx="100" cy="100" r="51" stroke-width="12" stroke-opacity=".2"/><circle class="acc" cx="100" cy="100" r="51" stroke-width="5"/><circle cx="100" cy="100" r="41" stroke="var(--tubo)" stroke-width="8" stroke-opacity=".18"/><circle cx="100" cy="100" r="41" stroke="var(--tubo)" stroke-width="2.5"/></g>',
     miolo: b => b ? numero(b, 36, 13, "var(--fg)") : DESLIGADO },
-  // As bolas crescem junto com a luz.
-  acido: { nome: "Ácido", modos: CHEIAS,
-    raio: i => `<circle class="ray shape" cx="100" cy="23" r="${(2.5 + i * .19).toFixed(2)}"/>`,
-    corpo: bola(53), miolo: b => b ? numero(b, 46, 16) : DESLIGADO },
-  // Botão de volume: o risco aponta para o brilho.
-  grafite: { nome: "Grafite", modosClaro: CHEIAS_CLARO,
-    raio: () => forma("M91.5 20h17v5h-17z"),
-    corpo: '<circle cx="100" cy="100" r="55" fill="var(--surface-2)"/><circle class="lin" cx="100" cy="100" r="55" stroke-width="1.5"/>',
-    miolo: b => b ? `<path d="M0-49v13" stroke="var(--lr, var(--lc))" stroke-width="5" stroke-linecap="round" transform="rotate(${(-150 + b * 3).toFixed(0)})"/>${numero(b, 34, 12, "var(--fg)")}` : DESLIGADO },
-  // Copo de luz: enche conforme o brilho.
-  areia: { nome: "Areia", claro: true,
-    raio: () => '<circle class="ray shape" cx="100" cy="24" r="4"/>',
-    corpo: '<circle cx="100" cy="100" r="52" fill="var(--surface-2)"/>',
-    miolo: b => { if (!b) return DESLIGADO; const y = 52 - 1.04 * Math.min(b, 99.9), x = Math.sqrt(Math.max(0, 2704 - y * y)); return `<path fill="var(--lc)" d="M${-x.toFixed(1)} ${y.toFixed(1)}A52 52 0 ${b > 50 ? 1 : 0} 0 ${x.toFixed(1)} ${y.toFixed(1)}z"/>${numero(b, 34, 12)}`; } },
 };
 const TEMA = "casa.tema";
 let shown = "home";           // home (Geral), map, ac ou "c:" + cômodo
-let temaId = store.get(TEMA); if (!TEMAS[temaId]) temaId = "led";
+const SAIU = { areia: "bossa", grafite: "jazz", acido: "arcoiris" };   // quem usava um tema que saiu cai no substituto
+let temaId = store.get(TEMA); temaId = SAIU[temaId] || temaId; if (!TEMAS[temaId]) temaId = "led";
 tema = TEMAS[temaId];
 /* Claro ou escuro: enquanto ninguém escolhe, cada tema fica do lado em que nasceu. */
 const MODO = "casa.modo";
@@ -1653,7 +1650,6 @@ function paintPlans() {
 }
 
 /* ================= widget: interruptor dimmer ================= */
-const RAYS = 26, SWEEP = 300;           // 300° de arco, abertura embaixo
 function dimmerWidget(el, id) {
   const l = lights[id];
   el.classList.add("dimmer");
