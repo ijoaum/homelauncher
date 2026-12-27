@@ -40,9 +40,10 @@ APARELHOS = {
 LG = ("{% set ns = namespace(o=[]) %}{% for e in integration_entities('lg_thinq') %}"
       "{% set ns.o = ns.o + [[e, device_id(e), device_attr(e, 'name_by_user') or device_attr(e, 'name'), device_attr(e, 'model') or '']] %}"
       "{% endfor %}{{ ns.o | to_json }}")
-# Todo media_player: [entidade, classe, e do Cast?, nome que o aparelho se da, nome no Home Assistant]
-TOCADORES = ("{% set cast = integration_entities('cast') %}{% set ns = namespace(o=[]) %}{% for s in states.media_player %}{% set e = s.entity_id %}"
-             "{% set ns.o = ns.o + [[e, s.attributes.device_class | default(''), e in cast, device_attr(e, 'name') or e, "
+# Todo media_player e todo controle de Android TV: [entidade, classe (ou "remoto"), e do Cast?, nome que o aparelho se da, nome no Home Assistant]
+TOCADORES = ("{% set cast = integration_entities('cast') %}{% set remotos = integration_entities('androidtv_remote') | select('match', 'remote[.]') | list %}"
+             "{% set ns = namespace(o=[]) %}{% for s in states.media_player | list + states.remote | selectattr('entity_id', 'in', remotos) | list %}{% set e = s.entity_id %}"
+             "{% set ns.o = ns.o + [[e, 'remoto' if e in remotos else s.attributes.device_class | default(''), e in cast, device_attr(e, 'name') or e, "
              "device_attr(e, 'name_by_user') or device_attr(e, 'name') or s.name]] %}{% endfor %}{{ ns.o | to_json }}")
 AREAS = ("{% set ns = namespace(o=[]) %}{% for a in areas() %}{% for e in area_entities(a) %}"
          "{% set ns.o = ns.o + [[e, area_name(a)]] %}{% endfor %}{% endfor %}{{ ns.o | to_json }}")
@@ -56,6 +57,7 @@ COMANDOS = {
     "media_player": {"turn_on": set(), "turn_off": set(), "media_play": set(), "media_pause": set(), "media_play_pause": set(),
                      "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"},
                      "play_media": {"media_content_type", "media_content_id"}},
+    "remote": {"send_command": {"command"}},     # so a tecla HOME, que tira a TV do descanso de tela
 }
 TIPOS = {".html": "text/html; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}
 log = logging.getLogger("casa")
@@ -156,12 +158,13 @@ def tvs(lista):
     sabe o que esta passando. As duas se reconhecem pelo nome que a propria TV da."""
     grupos = {}
     for ent, classe, cast, aparelho, nome in lista:
-        g = grupos.setdefault(aparelho, {"nome": None, "tv": None, "toca": None})
+        g = grupos.setdefault(aparelho, {"nome": None, "tv": None, "toca": None, "remoto": None})
+        if classe == "remoto": g["remoto"] = ent
         if classe == "tv" and (g["tv"] is None or not cast): g["tv"], g["nome"] = ent, nome
         if cast: g["toca"] = ent
     achadas = sorted((g for g in grupos.values() if g["tv"]), key=lambda g: g["tv"])
     return [{"ref": "tv" if n == 1 else f"tv{n}", "tipo": "tv", "nome": g["nome"],
-             "ents": {k: g[k] for k in ("tv", "toca") if g[k]}} for n, g in enumerate(achadas, 1)]
+             "ents": {k: g[k] for k in ("tv", "toca", "remoto") if g[k]}} for n, g in enumerate(achadas, 1)]
 
 
 def descobre():
@@ -195,6 +198,8 @@ def valida(m):
         raise ValueError("dado fora da lista")
     if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(ABRE, str(dados.get("media_content_id")), re.A)):
         raise ValueError("so abre video do YouTube ou entrada da TV")
+    if srv == "send_command" and dados.get("command") != "HOME":
+        raise ValueError("so a tecla HOME")
     for v in dados.values():
         if not isinstance(v, (int, float, str)) and not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)):
             raise ValueError("dado invalido")

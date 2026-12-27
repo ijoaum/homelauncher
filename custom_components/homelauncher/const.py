@@ -27,4 +27,5 @@ COMANDOS = {
     "media_player": {"turn_on": set(), "turn_off": set(), "media_play": set(), "media_pause": set(), "media_play_pause": set(),
                      "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"},
                      "play_media": {"media_content_type", "media_content_id"}},
+    "remote": {"send_command": {"command"}},     # so a tecla HOME, que tira a TV do descanso de tela
 }

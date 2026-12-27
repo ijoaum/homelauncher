@@ -41,7 +41,7 @@ No YouTube, a TV conta o título e o canal, mas não manda a capa. O painel ent�
 
 O botão de colar abre na TV o link do YouTube que você copiou, e liga a TV se precisar. Navegador só deixa ler a área de transferência em HTTPS: nesse caso basta um toque. Em HTTP, o widget vira um campo, você cola nele e o vídeo abre sozinho.
 
-Para ter um botão que troca a TV para um aparelho ligado no HDMI, coloque em `entradas`, no `casa.json`, o nome dele e o endereço da entrada na TV, que muda conforme a marca. O do exemplo é de uma Philips com chip MediaTek, e o número no fim (`HW4`, `HW5`…) muda de modelo para modelo: teste até cair no HDMI certo. Para as outras marcas, veja [esta conversa](https://community.home-assistant.io/t/android-tv-hdmi/234411). Precisa do **Android TV Remote**.
+Para ter um botão que troca a TV para um aparelho ligado no HDMI, coloque em `entradas`, no `casa.json`, o nome dele e o endereço da entrada na TV, que muda conforme a marca. O do exemplo é de uma Philips com chip MediaTek, e o número no fim (`HW4`, `HW5`…) muda de modelo para modelo: teste até cair no HDMI certo. Para as outras marcas, veja [esta conversa](https://community.home-assistant.io/t/android-tv-hdmi/234411). Precisa do **Android TV Remote**. Se a TV estiver no descanso de tela, o painel aperta a tecla Home dela antes, porque ali ela ignora o pedido.
 
 Arraste na barra para mudar o volume. Um toque solto nela não faz nada.
 

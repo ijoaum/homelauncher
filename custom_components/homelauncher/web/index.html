@@ -1867,10 +1867,11 @@ function aparelhoWidget(el, k) {
 
 /* ================= TV =================
  * tv: o controle remoto da TV (liga, desliga, volume de tecla, app aberto). toca: o Cast da mesma TV, que sabe título, imagem e nível do volume. */
+const DESCANSO = /backdrop|dream|screensaver/;
 const APPS = [[/youtube\.tvkids/, "YouTube Kids"], [/youtube\.tvmusic|youtube\.music/, "YouTube Music"], [/youtube/, "YouTube"], [/netflix/, "Netflix"], [/amazonvideo/, "Prime Video"],
   [/globotv|globoplay/, "Globoplay"], [/disney/, "Disney+"], [/wbd\.stream|hbo/, "Max"], [/apple\.atve/, "Apple TV"], [/spotify/, "Spotify"], [/plex/, "Plex"], [/xbmc|kodi/, "Kodi"], [/jellyfin/, "Jellyfin"],
   [/twitch/, "Twitch"], [/pluto/, "Pluto TV"], [/cbs|paramount/, "Paramount+"], [/crunchyroll/, "Crunchyroll"], [/steamlink/, "Steam Link"],
-  [/wwtv|tvcenter|\.tvinput|livetv|tv\.player/, "TV aberta ou HDMI"], [/backdrop|dream|screensaver/, "Descanso de tela"], [/settings/, "Configurações"], [/launcher|tvhome/, "Tela inicial"], [/vending/, "Loja de apps"]];
+  [/wwtv|tvcenter|\.tvinput|livetv|tv\.player/, "TV aberta ou HDMI"], [DESCANSO, "Descanso de tela"], [/settings/, "Configurações"], [/launcher|tvhome/, "Tela inicial"], [/vending/, "Loja de apps"]];
 const nomeApp = (id, nome) => id && APPS.find(([re]) => re.test(id))?.[1] || (nome && !/^[\w]+(\.[\w]+)+$/.test(nome) && nome !== "android" ? nome : null);
 /* O YouTube na TV não manda a capa: o servidor acha o vídeo pelo título e canal. */
 const capas = {};           // título, canal e duração -> endereço da capa, ou "" enquanto não há
@@ -1922,7 +1923,7 @@ async function tvPede(k, q, v, ent, servico, dados) {
     prazos[q] = setTimeout(() => { if (want[q] !== v) return; delete want[q]; if (q === "on") toast(`${APARELHOS[k].nome} não respondeu`); refresh(); }, q === "on" ? 20000 : 4000);
   }
   refresh();
-  try { await command("media_player", servico, ent, dados); }
+  try { await command(ent.split(".")[0], servico, ent, dados); }
   catch (e) { if (q) delete want[q]; toast(e.message === "offline" ? "Sem conexão com o Home Assistant" : `${APARELHOS[k].nome} não respondeu`); refresh(); }
 }
 /* ---------- colar um link do YouTube ---------- */
@@ -1943,8 +1944,18 @@ async function tvFaz(k, texto, pede, demora = 5000) {
   }
   if (!vale()) return;
   if (tvLe(k).on) {
-    await pede(r);
-    await espera(demora);
+    const { tv, remoto } = APARELHOS[k].ents, tela = () => tvEnt(tv)?.attributes.app_id || "", ate = async (n, pronto) => { while (n-- > 0 && vale() && !pronto()) await espera(500); };
+    if (remoto && DESCANSO.test(tela())) {
+      // No descanso de tela, e por uns segundos depois dele, a TV perde o pedido: tira do descanso e insiste até ela mudar de app.
+      await tvPede(k, null, null, remoto, "send_command", { command: "HOME" });
+      await ate(20, () => !DESCANSO.test(tela()));
+      const antes = tela(), foi = () => tela() !== antes;
+      for (let i = 0; i < 8 && vale() && online && !foi(); i++) { await pede(r); await ate(10, foi); }
+      if (vale() && online && !foi()) toast(`${APARELHOS[k].nome} não respondeu`);
+    } else {
+      await pede(r);
+      await espera(demora);
+    }
   }
   if (vale()) { eu.abrindo = false; refresh(); }
 }
