@@ -17,7 +17,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
 from . import capas
-from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, MEDIDAS, NAO_TERMOMETRO, PUBLICOS, RECARREGOU, TERMOMETROS
+from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, MEDIDAS, NAO_TERMOMETRO, PILHA, PUBLICOS, RECARREGOU, TERMOMETROS
 
 log = logging.getLogger(__name__)
 
@@ -49,7 +49,9 @@ def termometros(ents, devs):
         if e.platform not in TERMOMETROS or e.disabled_by or not e.device_id: continue
         g = donos.setdefault(e.device_id, {"doms": set(), "ents": {}})
         g["doms"].add(e.domain)
-        papel = MEDIDAS.get(e.device_class or e.original_device_class) if e.domain == "sensor" else None
+        classe = e.device_class or e.original_device_class
+        papel = MEDIDAS.get(classe) if e.domain == "sensor" else None
+        if e.domain == "sensor" and classe == "enum" and any(p in e.entity_id for p in PILHA): papel = "bateria"
         if papel: g["ents"].setdefault(papel, e.entity_id)
     bons = sorted((i, g["ents"]) for i, g in donos.items() if "temperatura" in g["ents"] and not g["doms"] & NAO_TERMOMETRO)
     saida = []

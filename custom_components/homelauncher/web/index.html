@@ -1901,9 +1901,9 @@ function termoWidget(el, k) {
     const chave = [temaId, txt].join(); setPixel(el.querySelector(".ic"), "termometro", t != null);
     if (chave !== el._t) { el._t = chave; el.querySelector(".graus").innerHTML = txt ? number(txt) : "<small>Sem sinal</small>"; }
     el.querySelector(".pe b").textContent = u == null ? "" : `${Math.round(u)}% umid.`;
-    const fim = el.querySelector(".pe span"), fraca = b != null && b <= 15;
+    const fim = el.querySelector(".pe span"), fraca = b != null ? b <= 15 : outros[ents.bateria]?.state === "low";
     fim.classList.toggle("fraca", fraca);
-    fim.textContent = fraca ? `Pilha ${Math.round(b)}%` : !q ? "" : hoje ? `às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : `em ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
+    fim.textContent = fraca ? b != null ? `Pilha ${Math.round(b)}%` : "Pilha fraca" : !q ? "" : hoje ? `às ${d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : `em ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
   };
   el._update();
 }

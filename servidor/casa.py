@@ -48,6 +48,7 @@ TOCADORES = ("{% set cast = integration_entities('cast') %}{% set remotos = inte
 # Termometro: aparelho destas integracoes que mede temperatura e nao faz mais nada (ar e tomada tambem medem).
 TERMOMETROS = {"tuya", "tuya_local", "zha", "mqtt", "bthome"}
 MEDIDAS = {"temperature": "temperatura", "humidity": "umidade", "battery": "bateria"}
+PILHA = ("bateria", "battery")     # sem porcentagem, a pilha da Tuya vem como lista: low, middle, high
 NAO_TERMOMETRO = {"climate", "fan", "humidifier", "light", "media_player", "switch", "vacuum", "water_heater", "weather"}
 # Cada entidade dessas integracoes: [entidade, aparelho, nome do aparelho, classe]
 MEDEM = ("{% set ns = namespace(o=[]) %}{% for i in " + json.dumps(sorted(TERMOMETROS)) + " %}{% for e in integration_entities(i) %}{% if device_id(e) %}"
@@ -182,7 +183,9 @@ def termometros(lista):
         g = donos.setdefault(dono, {"nome": nome or "Termômetro", "doms": set(), "ents": {}})
         dom = ent.split(".", 1)[0]
         g["doms"].add(dom)
-        if dom == "sensor" and classe in MEDIDAS: g["ents"].setdefault(MEDIDAS[classe], ent)
+        papel = MEDIDAS.get(classe) if dom == "sensor" else None
+        if dom == "sensor" and classe == "enum" and any(p in ent for p in PILHA): papel = "bateria"
+        if papel: g["ents"].setdefault(papel, ent)
     bons = [g for _, g in sorted(donos.items()) if "temperatura" in g["ents"] and not g["doms"] & NAO_TERMOMETRO]
     return [{"ref": "termometro" if n == 1 else f"termometro{n}", "tipo": "termometro", "nome": g["nome"], "ents": g["ents"]}
             for n, g in enumerate(bons, 1)]

@@ -20,6 +20,7 @@ APARELHOS = {
 # Termometro: aparelho destas integracoes que mede temperatura e nao faz mais nada (ar e tomada tambem medem).
 TERMOMETROS = {"tuya", "tuya_local", "zha", "mqtt", "bthome"}
 MEDIDAS = {"temperature": "temperatura", "humidity": "umidade", "battery": "bateria"}
+PILHA = ("bateria", "battery")     # sem porcentagem, a pilha da Tuya vem como lista: low, middle, high
 NAO_TERMOMETRO = {"climate", "fan", "humidifier", "light", "media_player", "switch", "vacuum", "water_heater", "weather"}
 # play_media so abre video do YouTube ou entrada da propria TV (HDMI): nada de app ou endereco qualquer
 ABRE = r"vnd\.youtube://[\w-]{11}|content://android\.media\.tv/passthrough/[\w.%-]+"
