@@ -45,6 +45,15 @@ TOCADORES = ("{% set cast = integration_entities('cast') %}{% set remotos = inte
              "{% set ns = namespace(o=[]) %}{% for s in states.media_player | list + states.remote | selectattr('entity_id', 'in', remotos) | list %}{% set e = s.entity_id %}"
              "{% set ns.o = ns.o + [[e, 'remoto' if e in remotos else s.attributes.device_class | default(''), e in cast, device_attr(e, 'name') or e, "
              "device_attr(e, 'name_by_user') or device_attr(e, 'name') or s.name]] %}{% endfor %}{{ ns.o | to_json }}")
+# Termometro: aparelho destas integracoes que mede temperatura e nao faz mais nada (ar e tomada tambem medem).
+TERMOMETROS = {"tuya", "tuya_local", "zha", "mqtt", "bthome"}
+MEDIDAS = {"temperature": "temperatura", "humidity": "umidade", "battery": "bateria"}
+PILHA = ("bateria", "battery")     # sem porcentagem, a pilha da Tuya vem como lista: low, middle, high
+NAO_TERMOMETRO = {"climate", "fan", "humidifier", "light", "media_player", "switch", "vacuum", "water_heater", "weather"}
+# Cada entidade dessas integracoes: [entidade, aparelho, nome do aparelho, classe]
+MEDEM = ("{% set ns = namespace(o=[]) %}{% for i in " + json.dumps(sorted(TERMOMETROS)) + " %}{% for e in integration_entities(i) %}{% if device_id(e) %}"
+         "{% set ns.o = ns.o + [[e, device_id(e), device_attr(e, 'name_by_user') or device_attr(e, 'name') or '', state_attr(e, 'device_class') or '']] %}"
+         "{% endif %}{% endfor %}{% endfor %}{{ ns.o | to_json }}")
 AREAS = ("{% set ns = namespace(o=[]) %}{% for a in areas() %}{% for e in area_entities(a) %}"
          "{% set ns.o = ns.o + [[e, area_name(a)]] %}{% endfor %}{% endfor %}{{ ns.o | to_json }}")
 # play_media so abre video do YouTube ou entrada da propria TV (HDMI): nada de app ou endereco qualquer
@@ -167,6 +176,21 @@ def tvs(lista):
              "ents": {k: g[k] for k in ("tv", "toca", "remoto") if g[k]}} for n, g in enumerate(achadas, 1)]
 
 
+def termometros(lista):
+    """Os aparelhos que so medem temperatura, com umidade e pilha se tiverem."""
+    donos = {}
+    for ent, dono, nome, classe in lista:
+        g = donos.setdefault(dono, {"nome": nome or "Termômetro", "doms": set(), "ents": {}})
+        dom = ent.split(".", 1)[0]
+        g["doms"].add(dom)
+        papel = MEDIDAS.get(classe) if dom == "sensor" else None
+        if dom == "sensor" and classe == "enum" and any(p in ent for p in PILHA): papel = "bateria"
+        if papel: g["ents"].setdefault(papel, ent)
+    bons = [g for _, g in sorted(donos.items()) if "temperatura" in g["ents"] and not g["doms"] & NAO_TERMOMETRO]
+    return [{"ref": "termometro" if n == 1 else f"termometro{n}", "tipo": "termometro", "nome": g["nome"], "ents": g["ents"]}
+            for n, g in enumerate(bons, 1)]
+
+
 def descobre():
     """Em que comodo do HA fica cada entidade que o dash mostra, os aparelhos que so mostram estado e as TVs."""
     try: lg = le("POST", "/api/template", {"template": LG})
@@ -185,6 +209,8 @@ def descobre():
             aparelhos.append({"ref": tipo if n == 1 else f"{tipo}{n}", "tipo": tipo, **a})
     try: aparelhos += tvs(le("POST", "/api/template", {"template": TOCADORES}))
     except (OSError, ValueError) as e: log.warning("sem TVs: %s", e)
+    try: aparelhos += termometros(le("POST", "/api/template", {"template": MEDEM}))
+    except (OSError, ValueError) as e: log.warning("sem termometros: %s", e)
     olhar = {e for a in aparelhos for e in a["ents"].values()}
     areas = {e: a for e, a in le("POST", "/api/template", {"template": AREAS}) if e.startswith(PUBLICOS) or e in olhar}
     return areas, aparelhos

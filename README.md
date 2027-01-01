@@ -31,6 +31,10 @@ Para um tablet na parede, entre com uma conta que não seja de administrador: o 
 
 Um toque num ar do widget de ares abre esse ar no painel de ares. Solte o dedo sem arrastar e o controle fica aberto, no lugar do widget. Arraste até uma opção e solte para aplicar e fechar. Um toque fora fecha. No computador, o botão direito também abre. As cores favoritas ficam guardadas em cada aparelho.
 
+## Termômetro
+
+Um aparelho que só mede temperatura (Tuya, Tuya Local, Zigbee, MQTT ou BTHome) ganha um widget com a temperatura, a umidade e a hora da última leitura. Sem área no Home Assistant, ele aparece sozinho no Geral, ao lado do relógio; se você tirar, não volta.
+
 ## TV
 
 Toda TV (`media_player` do tipo TV) ganha um widget no cômodo dela: o que está passando, tocar e pausar, volume, sem som, liga e desliga. Numa Android TV, use as duas integrações do Home Assistant: **Android TV Remote** liga, muda o volume e diz qual app está aberto; **Google Cast** conta o título, a imagem e o nível do volume. O painel junta as duas quando têm o mesmo nome de aparelho, e só a primeira precisa estar numa área.
