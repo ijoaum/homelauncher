@@ -17,7 +17,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
 from . import capas
-from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, PUBLICOS, RECARREGOU
+from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, MEDIDAS, NAO_TERMOMETRO, PUBLICOS, RECARREGOU, TERMOMETROS
 
 log = logging.getLogger(__name__)
 
@@ -42,6 +42,24 @@ def tvs(ents, devs):
              "ents": {k: g[k] for k in ("tv", "toca", "remoto") if g[k]}} for n, g in enumerate(achadas, 1)]
 
 
+def termometros(ents, devs):
+    """Os aparelhos que so medem temperatura, com umidade e pilha se tiverem."""
+    donos = {}
+    for e in ents.entities.values():
+        if e.platform not in TERMOMETROS or e.disabled_by or not e.device_id: continue
+        g = donos.setdefault(e.device_id, {"doms": set(), "ents": {}})
+        g["doms"].add(e.domain)
+        papel = MEDIDAS.get(e.device_class or e.original_device_class) if e.domain == "sensor" else None
+        if papel: g["ents"].setdefault(papel, e.entity_id)
+    bons = sorted((i, g["ents"]) for i, g in donos.items() if "temperatura" in g["ents"] and not g["doms"] & NAO_TERMOMETRO)
+    saida = []
+    for n, (i, achados) in enumerate(bons, 1):
+        d = devs.async_get(i)
+        saida.append({"ref": "termometro" if n == 1 else f"termometro{n}", "tipo": "termometro",
+                      "nome": (d and (d.name_by_user or d.name)) or "Termômetro", "ents": achados})
+    return saida
+
+
 def descobre(hass):
     """Em que comodo fica cada entidade que o dash mostra, os aparelhos que so mostram estado e as TVs."""
     ents, devs, comodos = er.async_get(hass), dr.async_get(hass), ar.async_get(hass)
@@ -58,7 +76,7 @@ def descobre(hass):
                 if dom == dp and obj.endswith(finais): a["ents"][papel] = e.entity_id
         for n, a in enumerate((a for _, a in sorted(donos.items()) if a["ents"]), 1):
             aparelhos.append({"ref": tipo if n == 1 else f"{tipo}{n}", "tipo": tipo, **a})
-    aparelhos += tvs(ents, devs)
+    aparelhos += tvs(ents, devs) + termometros(ents, devs)
     olhar = {e for a in aparelhos for e in a["ents"].values()}
     areas = {}
     for e in ents.entities.values():
