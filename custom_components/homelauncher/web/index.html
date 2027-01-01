@@ -1583,10 +1583,27 @@ function loadLayout() {
       // Quem já arrumou este cômodo antes de existir o widget da TV ganha ele uma vez só; se tirar, não volta.
       const avisou = layoutKey() + "/tv", novas = comodo && !store.get(avisou) ? tvsDaqui().filter(k => !widgets.some(w => w.type === "tv" && w.ref === k)) : [];
       if (novas.length) { for (const k of novas) widgets.push(W("tv", shape === "wide" ? "4x1" : "2x1", k)); saveLayout(); }
+      // O mesmo no Geral, com o termômetro que não mora em cômodo nenhum.
+      if (!comodo && !store.get(layoutKey() + "/termo") && poeTermos()) saveLayout();
       return;
     }
   }
   if (comodo) { widgets = arrumaComodo(); return; }
+  arrumaGeral();
+  poeTermos();
+}
+/* Termômetro sem área é móvel: fica ao lado do relógio, que cede metade do lugar se for largo. Sem essa folga, vai para o fim. */
+const moveis = () => termosDaqui().filter(k => !areas[APARELHOS[k].ents.temperatura]);
+function poeTermos() {
+  const novos = moveis().filter(k => !widgets.some(w => w.type === "termometro" && w.ref === k));
+  for (const k of novos) {
+    const i = widgets.findIndex(w => w.type === "clock" && w.size === "2x1"), ares = widgets.find(w => shape === "low" && w.type === "acs" && w.size === "2x2");
+    if (i >= 0) { widgets[i].size = "1x1"; widgets.splice(i + 1, 0, W("termometro", "1x1", k)); }
+    else { if (ares) ares.size = "2x1"; widgets.push(W("termometro", shape === "wide" ? "1x1" : "2x1", k)); }
+  }
+  return novos.length;
+}
+function arrumaGeral() {
   const first = luzes()[0];
   if (shape !== "wide") {
     widgets = [W("clock", "1x1"), W("master", "1x1")];
@@ -1634,6 +1651,7 @@ function arrumaComodo() {
 const saveLayout = () => {
   store.set(layoutKey(), widgets.map(({ type, size, ref }) => ({ type, size, ref })));
   if (comodo && tvsDaqui().length) store.set(layoutKey() + "/tv", 1);   // arrumado já sabendo da TV
+  if (!comodo && moveis().length) store.set(layoutKey() + "/termo", 1);
 };
 
 /* ================= planta ================= */

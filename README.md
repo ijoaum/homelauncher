@@ -33,7 +33,7 @@ Um toque num ar do widget de ares abre esse ar no painel de ares. Solte o dedo s
 
 ## Termômetro
 
-Um aparelho que só mede temperatura (Tuya, Tuya Local, Zigbee, MQTT ou BTHome) ganha um widget com a temperatura, a umidade e a hora da última leitura. Sem área no Home Assistant, ele fica no Geral: toque em **Editar** e em **+ Widget**.
+Um aparelho que só mede temperatura (Tuya, Tuya Local, Zigbee, MQTT ou BTHome) ganha um widget com a temperatura, a umidade e a hora da última leitura. Sem área no Home Assistant, ele aparece sozinho no Geral, ao lado do relógio; se você tirar, não volta.
 
 ## TV
 
