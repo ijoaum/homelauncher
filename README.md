@@ -49,6 +49,8 @@ Para ter um botão que troca a TV para um aparelho ligado no HDMI, coloque em `e
 
 Arraste na barra para mudar o volume. Um toque solto nela não faz nada.
 
+Se o som sai por uma soundbar ou receiver, o número que ele mostra costuma ser outro. Para o painel mostrar o mesmo, coloque em `volume`, no `casa.json`, o volume da TV (0 a 100) em cada número do aparelho, do 0 ao máximo. Num aparelho que vai até 10: `"volume": { "tv": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] }`.
+
 ## Planta e apelidos (opcional)
 
 Copie [`casa.exemplo.json`](casa.exemplo.json) para `homelauncher/casa.json`, dentro da pasta de configuração do Home Assistant, e troque pelos seus cômodos. Os nomes em `comodos` são os das áreas do Home Assistant. Depois de mudar, recarregue a integração. Sem esse arquivo, tudo funciona, mas a aba Mapa não aparece.
