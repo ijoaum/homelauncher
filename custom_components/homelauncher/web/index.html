@@ -255,6 +255,29 @@ body:not(.tall):not(.low) .termo.h2 .graus { --alto: 130px; --n: 128px; flex: 0 
 .pop-link input { width: 100%; min-width: 0; height: 56px; flex: 0 1 56px; padding: 0 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface-2); color: var(--fg); font: 600 16px var(--f-body); user-select: text; -webkit-user-select: text; touch-action: auto; }
 .pop-link input:focus { border-color: var(--light); }
 
+/* ---------- controle da TV, na tela toda ---------- */
+.com-remota > :not(.remota) { visibility: hidden; }
+.remota { --tb: 52px; --pad: min(calc(var(--ch) - 350px), 440px); position: absolute; inset: 0; z-index: 40; display: grid; gap: 16px 32px; padding: 24px; background: var(--wall); background-color: var(--bg);
+  grid-template: "topo topo" auto "capa pad" minmax(0, 1fr) "capa nav" auto "capa midia" auto "apps vol" auto / minmax(0, 1fr) minmax(0, 1fr); touch-action: none; }
+.remota .topo { grid-area: topo; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.remota .quadro { grid-area: capa; } .remota .quadro .ic { width: 260px; height: 260px; max-width: 72%; max-height: 72%; } .remota .pad { grid-area: pad; } .remota .vol-linha { grid-area: vol; }
+.remota .linha { display: flex; gap: 10px; min-width: 0; } .remota .linha button { flex: 1 1 0; width: auto; min-width: 0; }
+.remota .nav { grid-area: nav; } .remota .midia { grid-area: midia; } .remota .apps { grid-area: apps; }
+.remota .apps button { flex: 1 1 auto; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+.remota .vol { flex: 3 1 0; }
+.remota .pad { position: relative; width: var(--pad); height: var(--pad); margin: auto; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+.remota .pad button.seta { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.remota .pad button.seta:not(:disabled):active { background: var(--surface-2); }
+.remota .pad .seta .gl { position: absolute; width: 15%; height: 15%; stroke-width: 2.2; }
+.remota .cima-t { clip-path: polygon(0 0, 100% 0, 50% 50%); } .remota .cima-t .gl { left: 42.5%; top: 7%; }
+.remota .baixo-t { clip-path: polygon(0 100%, 100% 100%, 50% 50%); } .remota .baixo-t .gl { left: 42.5%; bottom: 7%; }
+.remota .esq-t { clip-path: polygon(0 0, 0 100%, 50% 50%); } .remota .esq-t .gl { left: 7%; top: 42.5%; }
+.remota .dir-t { clip-path: polygon(100% 0, 100% 100%, 50% 50%); } .remota .dir-t .gl { right: 7%; top: 42.5%; }
+.remota .pad button.ok { position: absolute; inset: 30%; width: auto; height: auto; border-radius: 50%; font: 700 24px var(--f-display); }
+.remota .escreve { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; gap: 10px; padding: inherit; padding-bottom: 14px; background: var(--bg); }
+.remota .escreve input { flex: 1; min-width: 0; height: var(--tb); padding: 0 16px; border: 2px solid var(--line); border-radius: var(--key-r); background: var(--surface-2); color: var(--fg); font: 600 16px var(--f-body); user-select: text; -webkit-user-select: text; touch-action: auto; }
+.remota .escreve input:focus { border-color: var(--light); }
+
 /* ---------- cor ---------- */
 .swatches { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 1fr; gap: 8px; margin-top: 10px; }
 .w2 .swatches { grid-template-columns: repeat(4, 1fr); }
@@ -668,6 +691,14 @@ g.ray, g.ray.lit, g.ray.edge { stroke: none; }
 :is(.tall, .low) .chips button { height: 34px; }
 .low .ac-pw { width: 40px; height: 40px; } .low .ac-t button { width: 40px; height: 40px; } .low .ac-t .num { height: 24px; } .low .ac header > .ic { width: 40px; height: 40px; } .low .chips button { height: 32px; }
 .sheet-grid { max-height: 60vh; overflow-y: auto; }
+
+/* Controle da TV no celular */
+.tall .remota { --tb: 50px; --pad: min(calc(var(--cw) - 70px), calc(var(--ch) - 392px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 460px); gap: 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  grid-template: "topo" auto "pad" minmax(0, 1fr) "nav" auto "midia" auto "vol" auto "apps" auto / minmax(0, 1fr); }
+.low .remota { --tb: 42px; --pad: calc(var(--ch) - 90px); gap: 10px 16px; padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  grid-template: "topo topo topo" auto "nav pad vol" 1fr "apps pad midia" 1fr / minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+:is(.tall, .low) .remota .quadro { display: none; }
+.low .remota .linha { gap: 6px; } .low .remota .vol { flex-grow: 1.2; } .low .remota .apps { flex-wrap: wrap; } .low .remota .apps button { flex: 1 1 40%; }
 
 /* ---------- gestos: deslizar troca de cômodo; segurar abre um painel junto do dedo ---------- */
 .board, .mapview, .acview { touch-action: none; }
@@ -1560,6 +1591,7 @@ setInterval(() => {
   if (document.hidden || still.matches) return;
   beatNo++;
   if (pop && !gesto && Date.now() - idleSince > 30000) pop.fecha();   // ninguém mexeu: devolve a tela da parede
+  if (remota && Date.now() - idleSince > 600000) remota.fecha();
   if (Date.now() - idleSince > 90000 && beatNo % 8) return;
   const root = shown === "ac" ? acView : shown === "map" ? null : grid; if (!root) return;
   for (const s of root.querySelectorAll('[data-run="1"]')) {
@@ -2045,43 +2077,27 @@ const TV_G = {
   toca: '<path class="cheio" fill="currentColor" d="M8 5l11 7-11 7z"/>', pausa: '<path d="M8.5 5.5v13M15.500 5.5v13" stroke-width="3.500"/>', ambos: '<path class="cheio" fill="currentColor" d="M3.500 6l8 6-8 6z"/><path d="M15.500 6.500v11M20 6.500v11" stroke-width="2.600"/>',
   menos: '<path d="M6 12h12"/>', mais: '<path d="M6 12h12M12 6v12"/>', mudo: '<path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM16 10l4.500 4.500M20.500 10L16 14.500"/>',
 };
-function tvWidget(el, k) {
-  const entradas = ENTRADAS[k] || [];
-  const nome = APARELHOS[k].nome, b = (q, rotulo, g) => `<button data-tv="${q}" class="${q}" aria-label="${rotulo}">${gl(g)}</button>`;
-  el.classList.add("tv"); el.classList.toggle("cheia", !!entradas.length);
-  el.innerHTML = `<div class="corpo"><div class="quadro">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
-    <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${entradas.map((x, i) => `<button data-tv="entrada" data-i="${i}" class="entrada" aria-label="Mudar a TV para ${esc(x.nome)}">${esc(x.nome)}</button>`).join("")}${b("cola", "Abrir na TV o link do YouTube copiado", TV_G.cola)}${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
-    <div class="teclas">${b("toca", "Tocar ou pausar", TV_G.ambos)}${b("menos", "Diminuir o volume", TV_G.menos)}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", TV_G.mais)}${b("mudo", "Tirar o som", TV_G.mudo)}</div></div></div>`;
-  const $ = s => el.querySelector(s), img = $("img"), vol = $(".vol"), ds = DEGRAUS[k], maximo = ds ? ds.length - 1 : 100;
+/* Partes que o widget e o controle de tela cheia dividem */
+const tvApp = (k, [nome, app]) => tvFaz(k, `Abrindo ${nome}…`, r => tvPede(k, null, null, r.quem.liga, "play_media", { media_content_type: "app", media_content_id: app }));
+const tvTexto = (k, r) => [r.gone ? "Sem sinal" : r.on && !r.indo && tvs[k].abrindo ? tvs[k].abrindo : r.indo ? r.on ? "Ligando…" : "Desligando…" : !r.on ? "Desligada" : r.titulo || r.app || "Ligada",
+  r.on && !r.indo && !r.gone ? r.sub || (r.toca === false ? "Pausado" : "") : ""];
+function tvToca(t, r) {
+  const g = r.toca == null ? "ambos" : r.toca ? "pausa" : "toca";
+  if (t.dataset.g !== g) { t.dataset.g = g; t.innerHTML = gl(TV_G[g]); t.setAttribute("aria-label", { ambos: "Tocar ou pausar", pausa: "Pausar", toca: "Tocar" }[g]); }
+}
+function tvCapa(img) {
   // Sem capa grande, o YouTube manda uma figura cinza de 120 px no lugar: aí vale a menor, que sempre existe.
   img.onload = () => { if (img.naturalWidth === 120 && /\/hq720\.jpg$/.test(img.src)) img.src = img.src.replace("hq720", "mqdefault"); else img.hidden = false; }; img.onerror = () => { img.hidden = true; };
-  el._update = () => {
-    const r = tvLe(k);
-    el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);
-    setPixel($(".ic"), "tv", r.on && r.toca === true);
-    $(".cola").hidden = !r.abre; $(".cola").disabled = r.gone; el.querySelectorAll(".entrada").forEach(x => { x.disabled = r.gone; x.hidden = !r.abre; });
-    $(".txt b").textContent = r.gone ? "Sem sinal" : r.on && !r.indo && tvs[k].abrindo ? tvs[k].abrindo : r.indo ? r.on ? "Ligando…" : "Desligando…" : !r.on ? "Desligada" : r.titulo || r.app || "Ligada";
-    $(".txt small").textContent = r.on && !r.indo && !r.gone ? r.sub || (r.toca === false ? "Pausado" : "") : "";
-    if (img.dataset.src !== (r.img || "")) { img.dataset.src = r.img || ""; img.hidden = true; r.img ? img.src = r.img : img.removeAttribute("src"); }
-    const g = r.toca == null ? "ambos" : r.toca ? "pausa" : "toca", t = $(".toca");
-    if (t.dataset.g !== g) { t.dataset.g = g; t.innerHTML = gl(TV_G[g]); t.setAttribute("aria-label", { ambos: "Tocar ou pausar", pausa: "Pausar", toca: "Tocar" }[g]); }
-    el.querySelectorAll(".teclas button").forEach(x => { x.disabled = !r.on || r.gone; }); $(".liga").disabled = r.gone;
-    $(".liga").setAttribute("aria-pressed", String(r.on)); $(".mudo").setAttribute("aria-pressed", String(r.on && r.mudo));
-    vol.classList.toggle("arrasta", r.on && r.vol != null);
-    vol.firstChild.style.width = r.on && r.vol != null && !r.mudo ? tvNum(k, r.vol) / maximo * 100 + "%" : 0;
-    vol.lastChild.textContent = r.on && r.mudo ? "Sem som" : r.on && r.vol != null ? tvNum(k, r.vol) : "Volume";
-  };
-  el.addEventListener("click", e => {
-    const q = e.target.closest("[data-tv]")?.dataset.tv; if (!q || state.editing) return;
-    const r = tvLe(k);
-    if (q === "entrada") { sfx.tap(); tvEntrada(k, entradas[e.target.closest("button").dataset.i]); }
-    else if (q === "cola") { sfx.tap(); tvCola(k, el); }
-    else if (q === "liga") { tvs[k].vez = (tvs[k].vez || 0) + 1; tvs[k].abrindo = false; r.on ? sfx.off() : sfx.on(); tvPede(k, "on", !r.on, r.quem.liga, r.on ? "turn_off" : "turn_on"); }
-    else if (q === "toca") { sfx.tap(); r.toca == null ? tvPede(k, null, null, r.quem.toca, "media_play_pause") : tvPede(k, "toca", !r.toca, r.quem.toca, r.toca ? "media_pause" : "media_play"); }
-    else if (q === "mudo") { sfx.tap(); tvPede(k, "mudo", !r.mudo, r.quem.nivel, "volume_mute", { is_volume_muted: !r.mudo }); }
-    else { sfx.tick(r.vol ?? .5); tvPede(k, null, null, r.quem.liga, q === "mais" ? "volume_up" : "volume_down"); }
-  });
-  // Arrastar na barra muda o volume a partir de onde está. Toque solto não faz nada: ninguém quer a TV no máximo por engano.
+  return r => { if (img.dataset.src !== (r.img || "")) { img.dataset.src = r.img || ""; img.hidden = true; r.img ? img.src = r.img : img.removeAttribute("src"); } };
+}
+function tvBotao(k, q, r) {
+  if (q === "liga") { tvs[k].vez = (tvs[k].vez || 0) + 1; tvs[k].abrindo = false; r.on ? sfx.off() : sfx.on(); tvPede(k, "on", !r.on, r.quem.liga, r.on ? "turn_off" : "turn_on"); }
+  else if (q === "toca") { sfx.tap(); r.toca == null ? tvPede(k, null, null, r.quem.toca, "media_play_pause") : tvPede(k, "toca", !r.toca, r.quem.toca, r.toca ? "media_pause" : "media_play"); }
+  else if (q === "mudo") { sfx.tap(); tvPede(k, "mudo", !r.mudo, r.quem.nivel, "volume_mute", { is_volume_muted: !r.mudo }); }
+}
+// Arrastar na barra muda o volume a partir de onde está. Toque solto não faz nada: ninguém quer a TV no máximo por engano.
+function tvVolume(vol, k) {
+  const ds = DEGRAUS[k], maximo = ds ? ds.length - 1 : 100;
   let g = null;
   vol.addEventListener("pointerdown", e => {
     const r = tvLe(k); if (state.editing || !online || !r.on || r.vol == null) return;
@@ -2096,6 +2112,41 @@ function tvWidget(el, k) {
     if (Date.now() - g.foi > 300) manda(v); else refresh();
   });
   for (const ev of ["pointerup", "pointercancel"]) vol.addEventListener(ev, () => { if (g?.v != null) manda(g.v); g = null; });
+  return r => {
+    vol.classList.toggle("arrasta", r.on && r.vol != null);
+    vol.firstChild.style.width = r.on && r.vol != null && !r.mudo ? tvNum(k, r.vol) / maximo * 100 + "%" : 0;
+    vol.lastChild.textContent = r.on && r.mudo ? "Sem som" : r.on && r.vol != null ? tvNum(k, r.vol) : "Volume";
+  };
+}
+function tvWidget(el, k) {
+  const entradas = ENTRADAS[k] || [];
+  const nome = APARELHOS[k].nome, b = (q, rotulo, g) => `<button data-tv="${q}" class="${q}" aria-label="${rotulo}">${gl(g)}</button>`;
+  el.classList.add("tv"); el.classList.toggle("cheia", !!entradas.length);
+  el.innerHTML = `<div class="corpo"><div class="quadro" data-tv="controle">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
+    <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${entradas.map((x, i) => `<button data-tv="entrada" data-i="${i}" class="entrada" aria-label="Mudar a TV para ${esc(x.nome)}">${esc(x.nome)}</button>`).join("")}${APARELHOS[k].ents.remoto ? b("controle", "Abrir o controle da TV", R_G.controle) : ""}${b("cola", "Abrir na TV o link do YouTube copiado", TV_G.cola)}${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
+    <div class="teclas">${b("toca", "Tocar ou pausar", TV_G.ambos)}${b("menos", "Diminuir o volume", TV_G.menos)}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", TV_G.mais)}${b("mudo", "Tirar o som", TV_G.mudo)}</div></div></div>`;
+  const $ = s => el.querySelector(s), pintaVol = tvVolume($(".vol"), k), pintaCapa = tvCapa($("img"));
+  el._update = () => {
+    const r = tvLe(k);
+    el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);
+    setPixel($(".ic"), "tv", r.on && r.toca === true);
+    $(".cola").hidden = !r.abre; $(".cola").disabled = r.gone; el.querySelectorAll(".entrada").forEach(x => { x.disabled = r.gone; x.hidden = !r.abre; });
+    [$(".txt b").textContent, $(".txt small").textContent] = tvTexto(k, r);
+    pintaCapa(r);
+    tvToca($(".toca"), r);
+    el.querySelectorAll(".teclas button").forEach(x => { x.disabled = !r.on || r.gone; }); $(".liga").disabled = r.gone;
+    $(".liga").setAttribute("aria-pressed", String(r.on)); $(".mudo").setAttribute("aria-pressed", String(r.on && r.mudo));
+    pintaVol(r);
+  };
+  el.addEventListener("click", e => {
+    const q = e.target.closest("[data-tv]")?.dataset.tv; if (!q || state.editing) return;
+    const r = tvLe(k);
+    if (q === "entrada") { sfx.tap(); tvEntrada(k, entradas[e.target.closest("button").dataset.i]); }
+    else if (q === "cola") { sfx.tap(); tvCola(k, el); }
+    else if (q === "controle") { sfx.tab(); abreRemota(k); }
+    else if (q === "liga" || q === "toca" || q === "mudo") tvBotao(k, q, r);
+    else { sfx.tick(r.vol ?? .5); tvPede(k, null, null, r.quem.liga, q === "mais" ? "volume_up" : "volume_down"); }
+  });
   el._update();
 }
 
@@ -2141,7 +2192,7 @@ function render() {
 }
 function refresh() {
   grid.querySelectorAll(".w").forEach(el => el._update?.());
-  paintPlans(); refreshAcs(); pop?._update(); const amb = Object.values(lights).find(l => l.on)?.color || ""; document.body.style.setProperty("--amb", amb); document.body.style.setProperty("--ambr", amb && naTela(amb));
+  paintPlans(); refreshAcs(); pop?._update(); remota?._update(); const amb = Object.values(lights).find(l => l.on)?.color || ""; document.body.style.setProperty("--amb", amb); document.body.style.setProperty("--ambr", amb && naTela(amb));
   const n = Object.values(lights).filter(l => l.on).length;
   const total = Object.keys(lights).length;
   app.classList.toggle("offline", !online);
@@ -2259,6 +2310,96 @@ function setView(v) {
 }
 tabs.onclick = e => { const t = e.target.closest(".tab"); if (!t) return; if (t.dataset.view !== shown) sfx.tab(); setView(t.dataset.view); };
 backBtn.onclick = () => { sfx.tab(); setView(base()); };
+
+/* ================= controle da TV, na tela toda =================
+ * Segurar uma seta ou o volume repete. O volume para sozinho depois de alguns passos, para um toque perdido não levar a TV ao máximo. */
+const R_G = {
+  cima: '<path d="M5 15l7-7 7 7"/>', baixo: '<path d="M5 9l7 7 7-7"/>', esq: '<path d="M15 5l-7 7 7 7"/>', dir: '<path d="M9 5l7 7-7 7"/>',
+  voltar: '<path d="M9 5L4 10l5 5M4.500 10H15a5 5 0 0 1 0 10h-4"/>', inicio: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5.500h4V20"/>',
+  ajustes: '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',
+  teclado: '<rect x="2.500" y="6" width="19" height="12" rx="2.500"/><path d="M6.500 10h.01M10 10h.01M14 10h.01M17.500 10h.01M8 14.500h8"/>',
+  atras: '<path d="M11.500 6.500L4 12l7.500 5.500zM20 6.500L12.500 12l7.500 5.500z"/>', frente: '<path d="M12.500 6.500L20 12l-7.500 5.500zM4 6.500L11.500 12 4 17.500z"/>',
+  apaga: '<path d="M9 6h11v12H9l-6-6zM12 9.500l5 5M17 9.500l-5 5"/>', fecha: '<path d="M6 6l12 12M18 6L6 18"/>',
+  controle: '<rect x="7" y="2.500" width="10" height="19" rx="3.500"/><circle cx="12" cy="8" r="2.200"/><path d="M10.500 14h.01M13.500 14h.01M10.500 17.500h.01M13.500 17.500h.01"/>',
+};
+const R_APPS = [["YouTube", "com.google.android.youtube.tv"], ["Netflix", "com.netflix.ninja"], ["Prime Video", "com.amazon.amazonvideo.livingroom"]];
+const R_TECLADO = { ArrowUp: "DPAD_UP", ArrowDown: "DPAD_DOWN", ArrowLeft: "DPAD_LEFT", ArrowRight: "DPAD_RIGHT", Backspace: "BACK" };
+let remota = null;
+function abreRemota(k) {
+  const a = APARELHOS[k]; if (remota || !a?.ents.remoto) return;
+  pop?.fecha();
+  const entradas = ENTRADAS[k] || [], el = document.createElement("section");
+  const t = (tecla, nome, g, classe = "") => `<button type="button" data-tecla="${tecla}" class="${classe}" aria-label="${nome}">${g}</button>`, b = (q, nome, g) => `<button data-r="${q}" class="${q}" aria-label="${nome}">${g}</button>`;
+  el.className = "tv remota"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Controle da " + a.nome);
+  el.innerHTML = `<div class="topo"><div class="txt"><span class="w-label">${esc(a.nome)}</span><b></b><small></small></div>${b("liga", "Ligar ou desligar", gl(TRACO.power))}${b("fecha", "Fechar o controle", gl(R_G.fecha))}</div>
+    <div class="quadro">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
+    <div class="pad">${t("DPAD_UP", "Para cima", gl(R_G.cima), "seta cima-t")}${t("DPAD_LEFT", "Para a esquerda", gl(R_G.esq), "seta esq-t")}${t("DPAD_RIGHT", "Para a direita", gl(R_G.dir), "seta dir-t")}${t("DPAD_DOWN", "Para baixo", gl(R_G.baixo), "seta baixo-t")}${t("DPAD_CENTER", "OK", "OK", "ok")}</div>
+    <div class="linha nav">${t("BACK", "Voltar", gl(R_G.voltar))}${t("HOME", "Tela inicial", gl(R_G.inicio))}${t("SETTINGS", "Configurações da TV", gl(R_G.ajustes))}${b("teclado", "Escrever na TV", gl(R_G.teclado))}</div>
+    <div class="linha midia">${t("MEDIA_REWIND", "Voltar o vídeo", gl(R_G.atras))}${b("toca", "Tocar ou pausar", gl(TV_G.ambos))}${t("MEDIA_FAST_FORWARD", "Avançar o vídeo", gl(R_G.frente))}</div>
+    <div class="linha vol-linha">${b("mudo", "Tirar o som", gl(TV_G.mudo))}${b("menos", "Diminuir o volume", gl(TV_G.menos))}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", gl(TV_G.mais))}</div>
+    <div class="linha apps">${R_APPS.map(([n], i) => `<button data-r="app" data-i="${i}">${n}</button>`).join("")}${entradas.map((x, i) => `<button data-r="entrada" data-i="${i}">${esc(x.nome)}</button>`).join("")}</div>
+    <form class="escreve" hidden><input type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Abra a busca na TV e escreva" aria-label="Texto para a TV">${t("DEL", "Apagar na TV", gl(R_G.apaga))}<button data-r="escreveu" type="button" aria-label="Fechar o teclado">${gl(R_G.fecha)}</button></form>`;
+  const $ = s => el.querySelector(s), form = $(".escreve"), campo = $("input"), pintaVol = tvVolume($(".vol"), k), pintaCapa = tvCapa($("img"));
+  const tecla = async c => {
+    if (!online) { toast("Sem conexão com o Home Assistant"); return false; }
+    try { await command("remote", "send_command", a.ents.remoto, { command: c }); return true; }
+    catch (e) { toast(e.message === "offline" ? "Sem conexão com o Home Assistant" : `${a.nome} não respondeu`); return false; }
+  };
+  const passo = q => tvPede(k, null, null, tvLe(k).quem.liga, q === "mais" ? "volume_up" : "volume_down").then(() => online);
+  // Um pedido por vez: o próximo só sai depois que o anterior foi aceito.
+  let preso = null;
+  const solta = () => { preso = null; };
+  async function segura(faz, max) {
+    const eu = preso = {}, espera = ms => new Promise(r => setTimeout(r, ms));
+    let ok = await faz(); await espera(350);
+    for (let i = 1; ok && i < max && preso === eu && remota === el && !document.hidden; i++) { ok = await faz(); await espera(130); }
+  }
+  const aperta = bt => {
+    const { tecla: c, r: q } = bt.dataset;
+    sfx.tick(.5);
+    if (c) /^DPAD_[UDLR]|^DEL|^MEDIA/.test(c) ? segura(() => tecla(c), 40) : tecla(c);
+    else segura(() => passo(q), 8);
+  };
+  const REPETE = "[data-tecla], .mais, .menos";
+  el.addEventListener("pointerdown", e => { const bt = e.target.closest(REPETE); if (bt && !bt.disabled && e.isPrimary && !e.button) { bt.setPointerCapture(e.pointerId); aperta(bt); } });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(ev, solta);
+  el.addEventListener("click", e => {
+    const bt = e.target.closest("button"); if (!bt) return;
+    if (bt.matches(REPETE)) { if (e.detail === 0) { aperta(bt); solta(); } return; }   // pelo teclado do computador não há pointerdown
+    const q = bt.dataset.r, r = tvLe(k);
+    if (q === "fecha") { sfx.tab(); el.fecha(); }
+    else if (q === "app") { sfx.tap(); tvApp(k, R_APPS[bt.dataset.i]); }
+    else if (q === "entrada") { sfx.tap(); tvEntrada(k, entradas[bt.dataset.i]); }
+    else if (q === "teclado") { sfx.tap(); form.hidden = false; campo.focus(); }
+    else if (q === "escreveu") { sfx.tap(); campo.blur(); form.hidden = true; }
+    else tvBotao(k, q, r);
+  });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const s = campo.value.trim(), id = videoDoLink(s); if (!s) return;
+    sfx.tap();
+    if (id) { campo.value = ""; tvAbre(k, id); } else if (await tecla("text:" + s)) campo.value = "";
+  };
+  const teclas = e => {
+    if (e.target.matches?.("input") || e.ctrlKey || e.altKey || e.metaKey) return;
+    const c = R_TECLADO[e.key] || (e.key === "Enter" && !e.target.closest?.("button") && "DPAD_CENTER");
+    if (c && tvLe(k).on) { e.preventDefault(); tecla(c); }
+  };
+  addEventListener("keydown", teclas);
+  el.fecha = () => { removeEventListener("keydown", teclas); solta(); el.remove(); remota = null; app.classList.remove("com-remota"); fit(); };
+  el._update = () => {
+    if (!APARELHOS[k]) return el.fecha();
+    const r = tvLe(k);
+    el.classList.toggle("on", r.on); el.classList.toggle("gone", r.gone);
+    setPixel($(".ic"), "tv", r.on && r.toca === true);
+    [$(".txt b").textContent, $(".txt small").textContent] = tvTexto(k, r);
+    tvToca($(".toca"), r); pintaVol(r); pintaCapa(r);
+    el.querySelectorAll("button:not(.fecha, .liga, [data-r=app], [data-r=entrada], [data-r=escreveu])").forEach(x => { x.disabled = !r.on || r.gone; });
+    el.querySelectorAll(".liga, [data-r=app], [data-r=entrada]").forEach(x => { x.disabled = r.gone; });
+    $(".liga").setAttribute("aria-pressed", String(r.on)); $(".mudo").setAttribute("aria-pressed", String(r.on && r.mudo));
+  };
+  remota = el; app.append(el); app.classList.add("com-remota"); el._update();
+}
 
 /* ================= o widget vira o controle =================
  * Segurar abre, dentro do próprio widget. Soltar sem arrastar deixa aberto; arrastar até uma opção e soltar aplica e fecha.
@@ -2507,17 +2648,17 @@ addEventListener("click", e => { if (engole) { engole = false; e.stopPropagation
 // Botão direito e tecla de menu abrem o mesmo painel; no toque, só impede o menu do navegador.
 addEventListener("contextmenu", e => {
   const s = e.target.closest?.("[data-segura]");
-  if (e.target.matches?.("input") || (!s && !e.target.closest?.(TELAS))) return;   // no campo, o menu tem o Colar
+  if (e.target.matches?.("input") || (!s && !e.target.closest?.(TELAS + ", .remota"))) return;   // no campo, o menu tem o Colar
   e.preventDefault();
   if (s && !gesto && !pop && !state.editing) SEGURA[s.dataset.segura](s.dataset.id, s);
 }, true);
-addEventListener("keydown", e => { if (e.key === "Escape") pop?.fecha(); }, true);
+addEventListener("keydown", e => { if (e.key === "Escape") (pop || remota)?.fecha(); }, true);
 
 // A tela sempre ocupa o aparelho inteiro: o formato muda a grade, a escala segura o tamanho mínimo de cada coisa.
 let scale = 1;
 const app = document.getElementById("app");
 function fit() {
-  if (pop?.contains(document.activeElement) && document.activeElement.matches("input")) return document.activeElement.addEventListener("blur", () => setTimeout(fit, 300), { once: true });   // foi só o teclado abrindo
+  if ((pop || remota)?.contains(document.activeElement) && document.activeElement.matches("input")) return document.activeElement.addEventListener("blur", () => setTimeout(fit, 300), { once: true });   // foi só o teclado abrindo
   const w = innerWidth, h = innerHeight, next = w < h * 1.1 ? "tall" : h < 500 ? "low" : "wide";
   const [bw, bh] = next === "wide" ? [1280, 800] : next === "low" ? [740, 360] : w >= 600 ? [620, 1000] : [390, 660];
   scale = Math.min(w / bw, h / bh);

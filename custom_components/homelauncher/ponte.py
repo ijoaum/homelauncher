@@ -17,7 +17,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 import voluptuous as vol
 
 from . import capas
-from .const import ABRE, APARELHOS, COMANDOS, DOMINIO, MEDIDAS, NAO_TERMOMETRO, PILHA, PUBLICOS, RECARREGOU, TERMOMETROS
+from .const import ABRE, APARELHOS, APPS, COMANDOS, DOMINIO, MEDIDAS, NAO_TERMOMETRO, PILHA, PUBLICOS, RECARREGOU, TECLAS, TERMOMETROS
 
 log = logging.getLogger(__name__)
 
@@ -145,10 +145,12 @@ def valida(dom, srv, ent, dados):
         raise ValueError("comando fora da lista")
     if not set(dados) <= COMANDOS[dom][srv]:
         raise ValueError("dado fora da lista")
-    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(ABRE, str(dados.get("media_content_id")), re.A)):
-        raise ValueError("so abre video do YouTube ou entrada da TV")
-    if srv == "send_command" and dados.get("command") != "HOME":
-        raise ValueError("so a tecla HOME")
+    if srv == "play_media":
+        tipo, abre = dados.get("media_content_type"), str(dados.get("media_content_id"))
+        if not (tipo == "url" and re.fullmatch(ABRE, abre, re.A) or tipo == "app" and abre in APPS):
+            raise ValueError("so abre video do YouTube, entrada da TV ou app conhecido")
+    if srv == "send_command" and not re.fullmatch(TECLAS, str(dados.get("command"))):
+        raise ValueError("tecla fora da lista")
 
 
 @websocket_api.websocket_command({
