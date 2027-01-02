@@ -787,10 +787,11 @@ let AC_INFO = {};           // id -> nome curto; a ordem aqui é a ordem na tela
 let COMODOS = {};           // área do HA -> { curto: nome na barra, planta: [pedaços] }
 let SOME = [];              // ares que saem da lista quando estão sem sinal
 let APELIDO = {};           // aparelho -> nome
+let DEGRAUS = {};           // TV -> volume dela (0 a 100) em cada número do aparelho de som, do 0 ao máximo
 let ENTRADAS = {};          // TV -> [{ nome, endereco }], os botões que trocam de entrada
 let PLANTA = null;          // { largura, fora: [pedaços ao ar livre], pedacos: { id: polígono } }
 function usaConfig(c = {}) {
-  LIGHT_INFO = c.luzes || {}; AC_INFO = c.ares || {}; SOME = c.some_sem_sinal || []; APELIDO = c.aparelhos || {}; ENTRADAS = c.entradas || {};
+  LIGHT_INFO = c.luzes || {}; AC_INFO = c.ares || {}; SOME = c.some_sem_sinal || []; APELIDO = c.aparelhos || {}; ENTRADAS = c.entradas || {}; DEGRAUS = c.volume || {};
   COMODOS = Object.fromEntries(Object.entries(c.comodos || {}).map(([k, v]) => [k, { curto: v.curto || k, planta: v.planta || [] }]));
   PLANTA = Object.keys(c.planta?.pedacos || {}).length ? c.planta : null;
   if (PLANTA) { LYING = geometry(([x, y]) => [y, PLANTA.largura - x]); STANDING = geometry(p => p); }   // deitada: 90° anti-horário
@@ -1947,6 +1948,9 @@ function capaDe(id, a) {
   }
   return capas[k];
 }
+/* Com um aparelho de som, o número que ele mostra não é o volume da TV: vale o número com o volume mais próximo. */
+const degrau = (ds, v) => ds.reduce((m, x, i) => Math.abs(x - v * 100) < Math.abs(ds[m] - v * 100) ? i : m, 0);
+const tvNum = (k, v) => DEGRAUS[k] ? degrau(DEGRAUS[k], v) : Math.round(v * 100);
 const tvs = {};             // ref -> { want: o que foi pedido e a TV ainda não confirmou }
 const TV_FORA = ["unavailable", "unknown"], TV_PARADA = ["off", "standby", ...TV_FORA];
 /* O Wi-Fi da TV cai por alguns segundos e volta: nesse meio-tempo vale o último estado bom. */
@@ -1969,7 +1973,7 @@ function tvLe(k) {
   const a = fonte?.attributes || {}, som = [c, t].find(s => s?.attributes.volume_level != null)?.attributes;
   real.toca = fonte ? fonte.state !== "paused" : null;    // null: a TV não conta se está tocando
   real.vol = som?.volume_level ?? null; real.mudo = !!som?.is_volume_muted;
-  for (const q in want) if (want[q] === real[q] || (q === "vol" && real.vol != null && Math.abs(want.vol - real.vol) < .006)) delete want[q];
+  for (const q in want) if (want[q] === real[q] || (q === "vol" && real.vol != null && (DEGRAUS[k] ? tvNum(k, want.vol) === tvNum(k, real.vol) : Math.abs(want.vol - real.vol) < .006))) delete want[q];
   const r = { ...real, ...want };
   return { ...r, gone: (!t || TV_FORA.includes(t.state)) && !real.on, indo: "on" in want, abre: !!(t?.attributes.supported_features & 512), quem: { liga: tv, toca: cast ? toca : tv, nivel: c?.attributes.volume_level != null ? toca : tv },
     titulo: a.media_title || null, sub: [a.media_series_title || a.media_artist || a.media_channel, a.media_title ? appCast && cast ? appCast : appTela : null].filter(Boolean).join(" · "),
@@ -2048,7 +2052,7 @@ function tvWidget(el, k) {
   el.innerHTML = `<div class="corpo"><div class="quadro">${pixel("tv")}<img alt="" referrerpolicy="no-referrer" hidden></div>
     <div class="lado"><div class="cima"><div class="txt"><span class="w-label">${esc(nome)}</span><b></b><small></small></div>${entradas.map((x, i) => `<button data-tv="entrada" data-i="${i}" class="entrada" aria-label="Mudar a TV para ${esc(x.nome)}">${esc(x.nome)}</button>`).join("")}${b("cola", "Abrir na TV o link do YouTube copiado", TV_G.cola)}${b("liga", "Ligar ou desligar " + esc(nome), TRACO.power)}</div>
     <div class="teclas">${b("toca", "Tocar ou pausar", TV_G.ambos)}${b("menos", "Diminuir o volume", TV_G.menos)}<div class="vol"><i></i><span></span></div>${b("mais", "Aumentar o volume", TV_G.mais)}${b("mudo", "Tirar o som", TV_G.mudo)}</div></div></div>`;
-  const $ = s => el.querySelector(s), img = $("img"), vol = $(".vol");
+  const $ = s => el.querySelector(s), img = $("img"), vol = $(".vol"), ds = DEGRAUS[k], maximo = ds ? ds.length - 1 : 100;
   // Sem capa grande, o YouTube manda uma figura cinza de 120 px no lugar: aí vale a menor, que sempre existe.
   img.onload = () => { if (img.naturalWidth === 120 && /\/hq720\.jpg$/.test(img.src)) img.src = img.src.replace("hq720", "mqdefault"); else img.hidden = false; }; img.onerror = () => { img.hidden = true; };
   el._update = () => {
@@ -2064,8 +2068,8 @@ function tvWidget(el, k) {
     el.querySelectorAll(".teclas button").forEach(x => { x.disabled = !r.on || r.gone; }); $(".liga").disabled = r.gone;
     $(".liga").setAttribute("aria-pressed", String(r.on)); $(".mudo").setAttribute("aria-pressed", String(r.on && r.mudo));
     vol.classList.toggle("arrasta", r.on && r.vol != null);
-    vol.firstChild.style.width = r.on && r.vol != null && !r.mudo ? r.vol * 100 + "%" : 0;
-    vol.lastChild.textContent = r.on && r.mudo ? "Sem som" : r.on && r.vol != null ? Math.round(r.vol * 100) : "Volume";
+    vol.firstChild.style.width = r.on && r.vol != null && !r.mudo ? tvNum(k, r.vol) / maximo * 100 + "%" : 0;
+    vol.lastChild.textContent = r.on && r.mudo ? "Sem som" : r.on && r.vol != null ? tvNum(k, r.vol) : "Volume";
   };
   el.addEventListener("click", e => {
     const q = e.target.closest("[data-tv]")?.dataset.tv; if (!q || state.editing) return;
@@ -2081,12 +2085,12 @@ function tvWidget(el, k) {
   let g = null;
   vol.addEventListener("pointerdown", e => {
     const r = tvLe(k); if (state.editing || !online || !r.on || r.vol == null) return;
-    g = { x: e.clientX, de: r.vol, ent: r.quem.nivel, foi: 0 }; vol.setPointerCapture(e.pointerId);
+    g = { x: e.clientX, de: tvNum(k, r.vol), ent: r.quem.nivel, foi: 0 }; vol.setPointerCapture(e.pointerId);
   });
   const manda = v => { g.foi = Date.now(); tvPede(k, "vol", v, g.ent, "volume_set", { volume_level: v }); };
   vol.addEventListener("pointermove", e => {
     if (!g || (g.v == null && Math.abs(e.clientX - g.x) < 7)) return;
-    const v = Math.round(Math.max(0, Math.min(1, g.de + (e.clientX - g.x) / vol.getBoundingClientRect().width)) * 100) / 100;
+    const n = Math.round(Math.max(0, Math.min(maximo, g.de + (e.clientX - g.x) / vol.getBoundingClientRect().width * maximo))), v = (ds ? ds[n] : n) / 100;
     if (v === g.v) return;
     g.v = tvs[k].want.vol = v;
     if (Date.now() - g.foi > 300) manda(v); else refresh();
