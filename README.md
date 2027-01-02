@@ -47,6 +47,8 @@ O botão de colar abre na TV o link do YouTube que você copiou, e liga a TV se 
 
 Para ter um botão que troca a TV para um aparelho ligado no HDMI, coloque em `entradas`, no `casa.json`, o nome dele e o endereço da entrada na TV, que muda conforme a marca. O do exemplo é de uma Philips com chip MediaTek, e o número no fim (`HW4`, `HW5`…) muda de modelo para modelo: teste até cair no HDMI certo. Para as outras marcas, veja [esta conversa](https://community.home-assistant.io/t/android-tv-hdmi/234411). Precisa do **Android TV Remote**. Se a TV estiver no descanso de tela, o painel aperta a tecla Home dela antes, porque ali ela ignora o pedido.
 
+O botão do controle, ou um toque na imagem, abre um controle remoto na tela toda: setas, OK, voltar, tela inicial, configurações, avançar e voltar o vídeo, volume, YouTube, Netflix, Prime Video e as `entradas`. O teclado escreve no campo que estiver aberto na TV. Precisa do **Android TV Remote**.
+
 Arraste na barra para mudar o volume. Um toque solto nela não faz nada.
 
 Se o som sai por uma soundbar ou receiver, o número que ele mostra costuma ser outro. Para o painel mostrar o mesmo, coloque em `volume`, no `casa.json`, o volume da TV (0 a 100) em cada número do aparelho, do 0 ao máximo. Num aparelho que vai até 10: `"volume": { "tv": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] }`.

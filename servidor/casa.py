@@ -58,6 +58,9 @@ AREAS = ("{% set ns = namespace(o=[]) %}{% for a in areas() %}{% for e in area_e
          "{% set ns.o = ns.o + [[e, area_name(a)]] %}{% endfor %}{% endfor %}{{ ns.o | to_json }}")
 # play_media so abre video do YouTube ou entrada da propria TV (HDMI): nada de app ou endereco qualquer
 ABRE = r"vnd\.youtube://[\w-]{11}|content://android\.media\.tv/passthrough/[\w.%-]+"
+# Os apps que o controle da TV abre, e as teclas dele. text: escreve no campo que estiver aberto na TV.
+APPS = {"com.google.android.youtube.tv", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom"}
+TECLAS = r"HOME|BACK|DPAD_(?:UP|DOWN|LEFT|RIGHT|CENTER)|SETTINGS|DEL|MEDIA_REWIND|MEDIA_FAST_FORWARD|text:.{1,200}"
 COMANDOS = {
     "light": {"turn_on": {"brightness_pct", "color_temp_kelvin", "hs_color"}, "turn_off": set()},
     "climate": {"turn_on": set(), "turn_off": set(), "set_temperature": {"temperature"}, "set_hvac_mode": {"hvac_mode"},
@@ -66,7 +69,7 @@ COMANDOS = {
     "media_player": {"turn_on": set(), "turn_off": set(), "media_play": set(), "media_pause": set(), "media_play_pause": set(),
                      "volume_up": set(), "volume_down": set(), "volume_set": {"volume_level"}, "volume_mute": {"is_volume_muted"},
                      "play_media": {"media_content_type", "media_content_id"}},
-    "remote": {"send_command": {"command"}},     # so a tecla HOME, que tira a TV do descanso de tela
+    "remote": {"send_command": {"command"}},
 }
 TIPOS = {".html": "text/html; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}
 log = logging.getLogger("casa")
@@ -222,10 +225,12 @@ def valida(m):
         raise ValueError("comando fora da lista")
     if not set(dados) <= COMANDOS[dom][srv]:
         raise ValueError("dado fora da lista")
-    if srv == "play_media" and not (dados.get("media_content_type") == "url" and re.fullmatch(ABRE, str(dados.get("media_content_id")), re.A)):
-        raise ValueError("so abre video do YouTube ou entrada da TV")
-    if srv == "send_command" and dados.get("command") != "HOME":
-        raise ValueError("so a tecla HOME")
+    if srv == "play_media":
+        tipo, abre = dados.get("media_content_type"), str(dados.get("media_content_id"))
+        if not (tipo == "url" and re.fullmatch(ABRE, abre, re.A) or tipo == "app" and abre in APPS):
+            raise ValueError("so abre video do YouTube, entrada da TV ou app conhecido")
+    if srv == "send_command" and not re.fullmatch(TECLAS, str(dados.get("command"))):
+        raise ValueError("tecla fora da lista")
     for v in dados.values():
         if not isinstance(v, (int, float, str)) and not (isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) for x in v)):
             raise ValueError("dado invalido")
